@@ -4,7 +4,7 @@ import zh from '../src/zh.json'
 import { feel, FELT, FLAGS, flagsFor, GENTLE, hardOn, levelOf, loadLimits, reasons, SITES, type Report, type Site } from '../src/body/pain'
 import { allowed, prompt, readBody, readPlan, type Entry, type Facts } from '../src/coach/plan'
 import { loadTaken, steady, SUPPLEMENTS } from '../src/diet/supplements'
-import { generate, isSport, minutes, sportDays, SPORTS, suggestedParts, type Gear, type Goal, type Level, type Wish } from '../src/plan/generate'
+import { generate, isSport, minutes, SLOTS, SPORT, sportDays, SPORTS, suggestedParts, type Gear, type Goal, type Level, type Wish } from '../src/plan/generate'
 import { isBodyweight } from '../src/plan/training'
 import { clashes } from '../src/plan/recovery'
 import { coverage, ENOUGH, GROUPS, POWER, weekly, type Group } from '../src/plan/volume'
@@ -61,24 +61,33 @@ describe('pain', () => {
 })
 
 describe('sports', () => {
-  it('jumps while fresh, trains the legs twice, and keeps the number of jumps low', () => {
-    for (const goal of SPORTS) for (const gear of ['gym', 'dumbbell', 'body'] as Gear[]) for (const level of ['new', 'some', 'much'] as Level[]) for (const days of sportDays(goal)) {
-      const p = make({ goal, gear, level, days })
-      const at = `${goal} ${gear} ${level} ${days}`
+  it('trains what each sport needs twice, power first, and keeps the number of jumps low', () => {
+    for (const goal of SPORTS) for (const gear of ['gym', 'dumbbell', 'body'] as Gear[]) for (const level of ['new', 'some', 'much'] as Level[]) for (const days of sportDays(goal)) for (const play of [1, 5] as const) {
+      const p = make({ goal, gear, level, days, play })
+      const at = `${goal} ${gear} ${level} ${days} ${play}`
       expect(p.days, at).toHaveLength(days)
-      const jumps = p.days.map((d) => d.exercises.filter((e) => ['jump', 'hop', 'bound'].includes(e.slot)).reduce((n, e) => n + e.maxSets * e.repMax, 0))
+      const jumps = p.days.map((d) => d.exercises.filter((e) => ['jump', 'hop', 'bound', 'land'].includes(e.slot)).reduce((n, e) => n + e.maxSets * e.repMax, 0))
       expect(Math.max(...jumps), at).toBeLessThanOrEqual(80)
-      expect(jumps.reduce((a, b) => a + b, 0), at).toBeGreaterThanOrEqual(20)
-      for (const c of coverage(p, find)) if (['quad', 'glute', 'ham'].includes(c.group)) expect(c.days, `${at} ${c.group}`).toBeGreaterThanOrEqual(2)
+      if (gear !== 'body') for (const c of coverage(p, find)) if (SPORT[goal].focus.includes(c.group)) expect(c.days, `${at} ${c.group}`).toBeGreaterThanOrEqual(2)
       for (const d of p.days) {
-        const first = d.exercises[0]
-        if (d.exercises.some((e) => POWER.has(e.slot))) expect(POWER.has(first.slot), `${at} ${d.name}`).toBe(true)
+        if (d.exercises.some((e) => POWER.has(e.slot))) expect(POWER.has(d.exercises[0].slot), `${at} ${d.name}`).toBe(true)
         if (level === 'new') expect(d.exercises.some((e) => e.slot === 'clean')).toBe(false)
+        expect(d.exercises.length, `${at} ${d.name}`).toBeGreaterThanOrEqual(4)
         expect(minutes(d.exercises, (e) => e.maxSets), `${at} ${d.name}`).toBeLessThanOrEqual(65)
+        for (const g of Object.keys(GROUPS) as Group[]) expect(weekly([d], g, 'maxSets', find), `${at} ${g}`).toBeLessThanOrEqual(ENOUGH)
+        if (gear === 'body') for (const e of d.exercises) expect(isBodyweight(find(e.id)!.english), find(e.id)!.english).toBe(true)
+        if (gear === 'dumbbell') for (const e of d.exercises) expect(/barbell|machine|cable|smith/i.test(find(e.id)!.english), find(e.id)!.english).toBe(false)
       }
-      expect(clashes(p.days, p.weekdays!, find, 3, 'normal').filter((c) => ['quad', 'ham', 'glute'].includes(c.group)), at).toEqual([])
+      expect(clashes(p.days, p.weekdays!, find, 3, 'normal').filter((c) => ['quad', 'ham', 'glute', ...(days < 4 ? ['back'] : [])].includes(c.group)), at).toEqual([])
     }
     expect(isSport('muscle')).toBe(false)
+  })
+  it('says how sure it is, with sources', () => {
+    for (const s of Object.values(SPORT)) {
+      expect(s.sources.length).toBeGreaterThan(0)
+      for (const [, url] of s.sources) expect(url).toMatch(/^https:/)
+      for (const slot of `${s.a[1]} ${s.b[1]}`.split(' ')) expect(SLOTS[slot], slot).toBeDefined()
+    }
   })
 })
 

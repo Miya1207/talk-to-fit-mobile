@@ -32,7 +32,7 @@ export function credit(exercise: Worked | undefined, group: Group) {
 }
 
 /** Jumps, throws and lifts at full speed. They train power, and count half for the size of a muscle. */
-export const POWER = new Set(['jump', 'hop', 'bound', 'clean', 'throw'])
+export const POWER = new Set(['jump', 'hop', 'bound', 'clean', 'throw', 'land'])
 
 type Find = (id: string) => Worked | undefined
 type Days = { exercises: Exercise[] }[]

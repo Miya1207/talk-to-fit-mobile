@@ -1102,3 +1102,6 @@ select {
   stroke-width: 2;
   stroke-linejoin: round;
 }
+#sport a {
+  color: inherit;
+}

@@ -33,7 +33,7 @@ describe('plans', () => {
           }
   })
   it('asks for a weight with every loaded exercise', () => {
-    const loaded = Object.entries(SLOTS).filter(([k]) => !POWER.has(k) && k !== 'groin').map(([, s]) => s).flatMap((s) => [...s.gym, ...s.dumbbell]).filter(isBodyweight)
+    const loaded = Object.entries(SLOTS).filter(([k]) => !POWER.has(k) && !['groin', 'scap', 'nordic', 'cuff', 'twist', 'grip'].includes(k)).map(([, s]) => s).flatMap((s) => [...s.gym, ...s.dumbbell]).filter(isBodyweight)
     expect([...new Set(loaded)]).toEqual(['Stability Ball Leg Curl', 'Pull Ups', 'Hanging Knee Raises', 'Dead Bug', 'Reverse Crunch'])
   })
   it('adds reps without a weight, and never adds weight to them', () => {

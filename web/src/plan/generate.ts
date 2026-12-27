@@ -1,13 +1,11 @@
 import type { Exercise, Program } from './db'
 import { GENTLE, hardOn, type Site } from '../body/pain'
+import { isSport, SPORT, type Sport } from './sports'
 import { layout, type Pace } from './recovery'
-import { credit, fill, GROUPS, often, POWER, weekly, type Group, type Worked } from './volume'
+import { credit, ENOUGH, fill, GROUPS, often, POWER, weekly, type Group, type Worked } from './volume'
 
 export type Goal = 'muscle' | 'strength' | 'fat' | Sport
-/** Training for a sport or an ability, with its own workouts. */
-export type Sport = 'jump' | 'speed' | 'run' | 'ball'
-export const SPORTS: Sport[] = ['jump', 'speed', 'run', 'ball']
-export const isSport = (goal: Goal): goal is Sport => (SPORTS as Goal[]).includes(goal)
+export { isSport, SPORT, SPORTS, SURE } from './sports'
 export type Gear = 'gym' | 'dumbbell' | 'body'
 export type Level = 'new' | 'some' | 'much'
 export interface Wish {
@@ -27,6 +25,8 @@ export interface Wish {
   weekdays: number[]
   /** Places that hurt: exercises that load them are left out. */
   avoid?: Site[]
+  /** Times a week that the person plays the sport itself. */
+  play?: 1 | 3 | 5
 }
 export type Style = 'auto' | 'parts' | 'full' | 'half' | 'ppl' | 'custom'
 export type Part = 'chest' | 'back' | 'shoulder' | 'legs' | 'glute' | 'biceps' | 'triceps' | 'core'
@@ -70,7 +70,13 @@ export const SLOTS: Record<string, { label: string; big?: boolean } & Record<Gea
   bound: { label: '向前、向侧跳', big: true, gym: ['Broad Jump', 'Skater Bound', 'Bounds', 'Single Leg Bound'], dumbbell: ['Broad Jump', 'Skater Bound', 'Bounds'], body: ['Broad Jump', 'Skater Bound', 'Bounds'] },
   clean: { label: '快速提拉', big: true, gym: ['Hang Power Clean', 'Power Clean - no overhead press'], dumbbell: ['Dumbbell Push Press', 'Single Arm Dumbbell Snatch'], body: ['Jump Squats', 'Broad Jump'] },
   throw: { label: '抛掷', gym: ['Medicine Ball Throw'], dumbbell: ['Dumbbell Push Press'], body: ['Push Up'] },
-  groin: { label: '大腿内侧', gym: ['Machine Hip Adduction', 'Slider Adductor Slide'], dumbbell: ['Dumbbell Lateral Lunge'], body: ['Bodyweight Alternating Lateral Lunge'] },
+  groin: { label: '大腿内侧', gym: ['Copenhagen Plank', 'Machine Hip Adduction', 'Slider Adductor Slide'], dumbbell: ['Copenhagen Plank', 'Dumbbell Lateral Lunge'], body: ['Copenhagen Plank', 'Bodyweight Alternating Lateral Lunge'] },
+  land: { label: '落地', big: true, gym: ['2-to-1 Landing', 'Snap Down Landing'], dumbbell: ['2-to-1 Landing', 'Snap Down Landing'], body: ['2-to-1 Landing', 'Snap Down Landing'] },
+  nordic: { label: '大腿后侧慢放', gym: ['Eccentric Nordic Assisted', 'Nordic Hamstring Curl'], dumbbell: ['Eccentric Nordic Assisted', 'Nordic Hamstring Curl'], body: ['Eccentric Nordic Assisted', 'Nordic Hamstring Curl'] },
+  cuff: { label: '肩外旋', gym: ['Cable External Rotation', 'Cable Rope Face Pulls'], dumbbell: ['Dumbbell Lying Single Arm Rear Lateral Raise', 'Dumbbell Rear Delt Fly'], body: ['Prone Y T Raises'] },
+  scap: { label: '肩胛稳定', gym: ['Push-Up Plus', 'Prone Y T Raises'], dumbbell: ['Push-Up Plus', 'Prone Y T Raises'], body: ['Push-Up Plus', 'Prone Y T Raises'] },
+  twist: { label: '转体、抗转体', gym: ['Cable Pallof Press', 'Cable Wood Chopper', 'Cable Standing Low To High Wood Chopper'], dumbbell: ['Dumbbell Russian Twist', 'Bird Dog'], body: ['Bodyweight Russian Twist', 'Bird Dog'] },
+  grip: { label: '小臂', gym: ['Dumbbell Wrist Curl', 'Dumbbell Wrist Extension'], dumbbell: ['Dumbbell Wrist Curl', 'Dumbbell Wrist Extension'], body: ['Towel Isometric Curls'] },
   core: { label: '核心', gym: ['Kneeling Cable Crunch', 'Hanging Knee Raises', 'Cable Pallof Press', 'Dead Bug'], dumbbell: ['Dumbbell Russian Twist', 'Reverse Crunch', 'Dead Bug'], body: ['Reverse Crunch', 'Dead Bug', 'Bicycle Crunches', 'Hanging Knee Raises'] },
 }
 
@@ -103,23 +109,21 @@ export function dayOf(parts: Part[]): string[] {
 
 export const suggestedParts = (days: number) => structuredClone(BY_PART[days])
 
-const UP1 = ['上肢 A', 'chest row shoulder pulldown core']
-const UP2 = ['上肢 B', 'pulldown upperchest row rear core']
-/** Two leg days with jumps while fresh, then heavy strength. More days add the upper body, not more jumps. */
-const FOR: Record<Sport, string[][]> = {
-  jump: [['起跳 A', 'jump squat hop ham row core'], ['起跳 B', 'bound hinge jump lunge chest calf core']],
-  speed: [['速度 A', 'bound squat ham hop row core'], ['速度 B', 'clean hinge jump lunge chest calf core']],
-  run: [['跑步力量 A', 'hop squat ham calf row core'], ['跑步力量 B', 'jump hinge lunge calf chest core']],
-  ball: [['球类 A', 'jump squat chest row ham core'], ['球类 B', 'bound hinge lunge pulldown groin shoulder core']],
+const MORE = {
+  upper: [['上肢 A', 'chest row shoulder pulldown core'], ['上肢 B', 'pulldown upperchest row rear core']],
+  legs: [['腿和核心', 'squat hinge lunge calf core'], ['腿和核心 B', 'hinge squat ham core']],
 }
-export const sportDays = (goal: Sport) => (goal === 'run' ? [2, 3] : [2, 3, 4])
+/** Beginners learn to land before they lift fast. */
+const easy = (slots: string) => slots.replace('clean', 'jump').replace('hinge jump lunge', 'hinge lunge')
+export const sportDays = (goal: Sport) => [2, 3, 4].filter((n) => n <= SPORT[goal].most)
 
 export function split(wish: Wish): string[][] {
   if (isSport(wish.goal)) {
-    const [a, b] = FOR[wish.goal]
-    // Power lifts need practice. Beginners jump instead.
-    const day = ([name, slots]: string[]) => [name, wish.level === 'new' ? slots.replace('clean', 'jump').replace('hinge jump lunge', 'hinge lunge') : slots]
-    return [[day(a), day(b)], [day(a), UP1, day(b)], [day(a), UP1, day(b), UP2]][Math.min(4, Math.max(2, wish.days)) - 2]
+    // The sport comes first in the days and in the workouts. More days add what it leaves out, not more jumps.
+    const { a, b, more, most } = SPORT[wish.goal]
+    const [first, second] = [a, b].map(([name, slots]) => [name, wish.level === 'new' ? easy(slots) : slots])
+    const [x, y] = MORE[more]
+    return [[first, second], [first, x, second], [first, x, second, y]][Math.min(most, Math.max(2, wish.days)) - 2]
   }
   if (wish.style === 'custom') return wish.parts.slice(0, wish.days).map(dayOf)
   if (wish.style === 'parts') return BY_PART[wish.days].map(dayOf)
@@ -135,14 +139,10 @@ export function split(wish: Wish): string[][] {
  * Strength: heavy, about 80% of the maximum or more, with long breaks. Muscle: a wide range of loads works.
  * Losing fat: the same training as for muscle, to keep it. Sources: see the guide.
  */
-const REPS: Record<Goal, { big: [number, number]; small: [number, number]; rest: [number, number] }> = {
+const REPS: Record<Exclude<Goal, Sport>, { big: [number, number]; small: [number, number]; rest: [number, number] }> = {
   muscle: { big: [6, 10], small: [10, 15], rest: [120, 90] },
   strength: { big: [4, 6], small: [8, 12], rest: [180, 90] },
   fat: { big: [6, 10], small: [10, 15], rest: [120, 75] },
-  jump: { big: [4, 6], small: [8, 12], rest: [180, 90] },
-  speed: { big: [4, 6], small: [6, 10], rest: [180, 90] },
-  run: { big: [4, 6], small: [8, 12], rest: [180, 90] },
-  ball: { big: [5, 8], small: [8, 12], rest: [150, 90] },
 }
 /** Weekly sets for each large muscle, in the first and in the last week. Small ones get 60%. */
 const AIM: Record<'size' | 'strength', Record<Level, [number, number]>> = {
@@ -155,11 +155,14 @@ const MOST: Record<Level, { exercise: [number, number]; day: [number, number] }>
   some: { exercise: [4, 5], day: [22, 26] },
   much: { exercise: [4, 5], day: [25, 30] },
 }
-export const aim = (wish: Pick<Wish, 'goal' | 'level'>, group: Group, when: 0 | 1) =>
-  Math.round(AIM[wish.goal === 'strength' || isSport(wish.goal) ? 'strength' : 'size'][wish.level][when] * (GROUPS[group].small ? 0.6 : 1))
+export const aim = (wish: Pick<Wish, 'goal' | 'level'>, group: Group, when: 0 | 1) => {
+  // For a sport, the muscles that it needs get most of the work.
+  const part = !isSport(wish.goal) || group === 'core' ? 1 : SPORT[wish.goal].focus.includes(group) ? (group === 'back' ? 1.6 : 1.25) : 0.6
+  return Math.round(AIM[wish.goal === 'strength' || isSport(wish.goal) ? 'strength' : 'size'][wish.level][when] * (GROUPS[group].small ? 0.6 : 1) * part)
+}
 
 const WEEKS = 6
-const HARD = /^barbell|^pull ups|^front squat|nordic|archer|sissy|^trap bar|pistol/i
+const HARD = /^barbell|^pull ups|^front squat|nordic h|copenhagen|archer|sissy|^trap bar|pistol/i
 
 const FREE = /dumbbell|floor press/i
 const GYM = /barbell|machine|cable|smith|press$|pulldown|leg curl \(|seated leg curl|lying leg curl|pec deck|landmine|belt squat|leg press|leg extension|ball/i
@@ -183,7 +186,8 @@ export function choices(slot: string, wish: Pick<Wish, 'gear' | 'level' | 'avoid
 export function shape(slot: string, wish: Pick<Wish, 'goal' | 'gear' | 'level'>): Pick<Exercise, 'repMin' | 'repMax' | 'rest'> {
   if (slot === 'hop') return { repMin: 8, repMax: 10, rest: 60 }
   if (POWER.has(slot)) return { repMin: 3, repMax: 5, rest: 120 }
-  const plan = REPS[wish.goal]
+  if (slot === 'nordic') return { repMin: 3, repMax: 6, rest: 120 }
+  const plan = isSport(wish.goal) ? { ...SPORT[wish.goal], rest: [150, 90] } : REPS[wish.goal]
   const big = Boolean(SLOTS[slot].big)
   let [repMin, repMax] = big ? plan.big : plan.small
   if (wish.gear === 'body') [repMin, repMax] = big ? [6, 15] : [10, 20]
@@ -195,7 +199,7 @@ export function shape(slot: string, wish: Pick<Wish, 'goal' | 'gear' | 'level'>)
 /** What to add when a large muscle or the core has only one day. */
 const AGAIN: [Group, string, string][] = [['quad', 'squat', '大腿前侧'], ['ham', 'hinge', '大腿后侧'], ['glute', 'glute', '臀'], ['back', 'row', '背'], ['chest', 'chest', '胸'], ['core', 'core', '核心']]
 
-export const GOALS: Record<Goal, string> = { muscle: '增肌', strength: '力量', fat: '减脂', jump: '跳得更高', speed: '跑得更快', run: '长跑耐力', ball: '球类综合' }
+export const GOALS: Record<Goal, string> = { muscle: '增肌', strength: '力量', fat: '减脂', ...(Object.fromEntries(Object.entries(SPORT).map(([k, s]) => [k, s.label])) as Record<Sport, string>) }
 
 type Look = (english: string) => (Worked & { name: string }) | undefined
 
@@ -256,14 +260,23 @@ export function generate(wish: Wish, find: Look, speed: Pace = wish.sleep === 'p
   const most = MOST[wish.level]
   const long = (field: 'startSets' | 'maxSets') => (exercises: Exercise[]) => seconds(exercises, (e) => e[field]) / 60 >= wish.time - 2
   // With slow recovery the sets grow half as much.
-  const last = (g: Group) => (speed === 'slow' ? Math.round((aim(wish, g, 0) + aim(wish, g, 1)) / 2) : aim(wish, g, 1))
+  const last = (g: Group) => (isSport(wish.goal) && (wish.play ?? 1) >= 3 ? aim(wish, g, 0) : speed === 'slow' ? Math.round((aim(wish, g, 0) + aim(wish, g, 1)) / 2) : aim(wish, g, 1))
   for (const d of days) shorten(d.exercises, wish.time, byId)
   fill(days, 'startSets', (g) => aim(wish, g, 0), most.exercise[0], most.day[0], byId, long('startSets'))
   for (const e of days.flatMap((d) => d.exercises)) {
-    if (POWER.has(e.slot)) e.startSets = wish.level === 'new' ? 2 : 3
+    // Who plays often already jumps a lot.
+    if (POWER.has(e.slot)) e.startSets = wish.level === 'new' || (isSport(wish.goal) && (wish.play ?? 1) >= 3) ? 2 : 3
     e.maxSets = e.startSets
   }
-  fill(days, 'maxSets', last, most.exercise[1], most.day[1], byId, long('maxSets'))
+  // Many exercises for one muscle can be too much even with two sets each.
+  for (const d of days)
+    for (const g of Object.keys(GROUPS) as Group[])
+      while (weekly([d], g, 'maxSets', byId) > ENOUGH) {
+        const most = d.exercises.filter((e) => e.maxSets > 1 && credit(byId(e.id), g) > 0).sort((a, b) => b.maxSets - a.maxSets)[0]
+        if (!most) break
+        most.startSets = --most.maxSets
+      }
+  fill(days, 'maxSets', last, isSport(wish.goal) ? 4 : most.exercise[1], most.day[1], byId, long('maxSets'))
   const place = layout(days, byId, 1, speed, start, wish.weekdays.length === wish.days ? wish.weekdays : null, wish.style !== 'custom' || isSport(wish.goal))
   days = place.order.map((i) => days[i])
   return { goal: wish.goal, level: wish.level, sleep: wish.sleep, weekdays: place.weekdays, name: `${GOALS[wish.goal]} · 每周 ${days.length} 天`, weeks: WEEKS, days, status: 'active', createdAt: new Date().toISOString() }

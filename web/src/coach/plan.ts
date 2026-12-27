@@ -1,7 +1,7 @@
 import { GENTLE, hardOn, SITES, type Limit } from '../body/pain'
 import { SUPPLEMENTS, type Supplement, type Taken } from '../diet/supplements'
 import type { Exercise, Program, Session, TrainingDay } from '../plan/db'
-import { choices, GOALS, isSport, shape, SLOTS, type Wish } from '../plan/generate'
+import { choices, GOALS, isSport, shape, SLOTS, SPORT, type Wish } from '../plan/generate'
 import { layout, type Pace } from '../plan/recovery'
 import { ENOUGH, GROUPS, POWER, type Worked } from '../plan/volume'
 import { lines, objectIn } from './service'
@@ -44,6 +44,7 @@ export function prompt(f: Facts, list: ReturnType<typeof allowed>): string {
     .map((s) => `${s.date.slice(0, 10)}：${s.exercises.map((e) => ({ e, sets: e.sets.filter((x) => x.done) })).filter((x) => x.sets.length).map(({ e, sets }) => `${e.name} ${sets.map((x) => `${x.weight ? `${x.weight}kg×` : ''}${x.reps ?? 0}`).join('/')}`).join('；')}`)
   const facts = [
     `目标：${GOALS[w.goal]}`,
+    isSport(w.goal) && `${SPORT[w.goal].about}本人每周练这项运动 ${{ 1: '0–2', 3: '3–4', 5: '5 次以上' }[w.play ?? 1]} 次，力量训练是辅助，不要练到影响运动本身`,
     `每周 ${w.days} 天，每次最多 ${w.time} 分钟`,
     `器械：${{ gym: '健身房', dumbbell: '只有哑铃', body: '徒手，最好有单杠' }[w.gear]}`,
     `经验：${{ new: '不到半年', some: '半年到两年', much: '两年以上' }[w.level]}`,
@@ -66,7 +67,7 @@ ${facts.join('\n')}
 【必须遵守】
 1. 正好 ${w.days} 个训练日，每天 3–9 个动作，时间不超过 ${w.time} 分钟（每组按 40 秒加休息算）。
 2. 只能用下面列表里的动作，原样写它的 id，不能自己编。
-3. 除非本人要求，每个大肌群（胸、背、大腿前侧、大腿后侧、臀）和核心每周至少练 2 次，同一块肌肉中间隔 2 天。
+3. ${isSport(w.goal) ? `${SPORT[w.goal].focus.map((g) => GROUPS[g].label).join('、')}和核心每周至少练 2 次` : '除非本人要求，每个大肌群（胸、背、大腿前侧、大腿后侧、臀）和核心每周至少练 2 次'}，同一块肌肉中间隔 2 天。
 4. 一块肌肉一次不超过 ${ENOUGH} 组。大肌群每周组数：新手 6–10 组，有基础 10–14 组，老手 12–18 组；目标是力量或运动能力时少三分之一左右。
 5. 长力量用 4–6 次的大重量；增肌 5–30 次都可以；新手不低于 5 次。大动作休息 120–180 秒，小动作 60–90 秒。
 6. 跳跃和快速提拉放最前面，每次全力 3–5 次，每次训练不超过 80 跳。

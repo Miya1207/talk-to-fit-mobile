@@ -4,7 +4,8 @@ import { askBody, type Move } from '../body/ui'
 import { aiPlan, aiSettings } from '../coach/ui'
 import { loadTaken, SUPPLEMENTS, type Supplement } from '../diet/supplements'
 import { clashes, between, layout, local, nextDay, pace, tired, verdict, type Check, type Pace } from './recovery'
-import { aim, choices, generate, GOALS, isSport, sportDays, SPORTS, minutes, PARTS, shape, SLOTS, STYLES, suggestedParts, type Gear, type Goal, type Level, type Part, type Style, type Wish } from './generate'
+import { aim, choices, generate, GOALS, isSport, SPORT, sportDays, SPORTS, SURE, minutes, PARTS, shape, SLOTS, STYLES, suggestedParts, type Gear, type Goal, type Level, type Part, type Style, type Wish } from './generate'
+import type { Sport } from './sports'
 import { bestSet, estimated1RM, setsForWeek } from './progression'
 import { coverage, ENOUGH, GROUPS, weekly, type Group } from './volume'
 import { findOrCreateSession, isBodyweight, logFor, nextWorkout, spare } from './training'
@@ -168,6 +169,21 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
     })
   }
 
+  /** What a sport needs, how sure that is, and where to look further. */
+  function sportCard(goal: Sport) {
+    const s = SPORT[goal]
+    const link = (text: string, url: string) => h('a', { href: url, target: '_blank', rel: 'noopener' }, text)
+    return h(
+      'section',
+      { className: 'card', id: 'sport' },
+      h('h2', {}, `${s.label}：练什么`),
+      h('p', {}, s.about),
+      h('p', {}, s.outside),
+      h('details', {}, h('summary', {}, `依据（${SURE[s.sure]}）`), h('p', {}, s.basis), h('p', { className: 'quiet' }, '出处：', ...s.sources.flatMap(([name, url], i) => [i ? '；' : '', link(name, url)]))),
+      h('p', { className: 'quiet' }, '想看教练示范：', link('B 站', `https://search.bilibili.com/all?keyword=${encodeURIComponent(s.video)}`), '、', link('YouTube', `https://www.youtube.com/results?search_query=${encodeURIComponent(s.video)}`), '。视频没有经过我们核对，和这里不一样时以不疼、能控制为准。'),
+    )
+  }
+
   /** What the research would say about a plan. */
   function checkCard(program: Pick<Program, 'days' | 'goal' | 'level'>, on: number[], isOpen = false) {
     const cover = coverage(program, find)
@@ -181,11 +197,11 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
     const close = clashes(program.days, on, find, 1, speed).map((c) => GROUPS[c.group])
     const line = (good: boolean, yes: string, no: string) => h('li', { className: good ? 'yes' : 'no' }, good ? yes : no)
     const sport = isSport(wishOf.goal)
-    const jumps = program.days.map((d) => d.exercises.filter((e) => ['jump', 'hop', 'bound'].includes(e.slot)).reduce((n, e) => n + e.maxSets * e.repMax, 0))
-    const legs = cover.filter((c) => ['quad', 'ham', 'glute'].includes(c.group))
+    const jumps = program.days.map((d) => d.exercises.filter((e) => ['jump', 'hop', 'bound', 'land'].includes(e.slot)).reduce((n, e) => n + e.maxSets * e.repMax, 0))
+    const main = isSport(wishOf.goal) ? cover.filter((c) => SPORT[wishOf.goal as Sport].focus.includes(c.group)) : []
     const sportLines = [
-      line(legs.every((c) => c.days >= 2), '腿和臀每周练力量 2 次以上', '腿和臀每周不到 2 次'),
-      line(jumps.some((n) => n > 0), `每周约 ${jumps.reduce((a, b) => a + b, 0)} 跳`, '没有安排跳跃'),
+      line(main.every((c) => c.days >= 2), `${names(main)}每周练 2 次以上`, `${names(main.filter((c) => c.days < 2))}每周不到 2 次`),
+      jumps.some((n) => n > 0) && h('li', { className: 'yes' }, `每周约 ${jumps.reduce((a, b) => a + b, 0)} 跳`),
       line(jumps.every((n) => n <= 80) && jumps.reduce((a, b) => a + b, 0) <= 250, '跳跃总数不过量（每次 80 跳、每周 250 跳以内）', '跳得太多，容易伤小腿和膝盖'),
     ]
     const sizeLines = [
@@ -193,7 +209,7 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
       line(!few.length, '大肌群每周的组数够', `${names(few)}每周组数偏少。加一天，或每次多练一会儿`),
     ]
     const lines = [
-      ...(sport ? sportLines : sizeLines),
+      ...(sport ? sportLines.filter((l) => l !== false) : sizeLines),
       line(!much.length, `每次训练，一块肌肉不超过 ${ENOUGH} 组`, `${names(much)}一次练得太多，后面的组收益很小`),
       line(!close.length, '同一块肌肉两次之间休息够', `${names(close)}有时隔得太近。换一天练，或减少每周天数`),
       line(core.days >= 2, `核心每周练 ${core.days} 次`, core.end ? '核心每周只练 1 次' : '没有安排核心'),
@@ -204,7 +220,7 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
       { className: 'card', id: 'checked', open: isOpen },
       h('summary', {}, h('b', {}, bad ? `对照研究：${lines.length - bad} 项合适，${bad} 项要注意` : `对照研究：${lines.length} 项都合适`)),
       h('ul', { className: 'checked' }, ...lines),
-      h('p', { className: 'quiet' }, '每一项的论文出处，在“说明 → 训练计划的依据”。'),
+      h('p', { className: 'quiet' }, `每一项的论文出处，在“说明 → ${sport ? '为某项运动健身的依据' : '训练计划的依据'}”。`),
     )
   }
 
@@ -425,6 +441,8 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
       )
     const choose = (change: Partial<Wish>) => {
       wish = { ...wish, ...change }
+      // Playing five times a week leaves room for two workouts.
+      if (change.play === 5 && wish.days > 2) change = { ...change, days: (wish.days = 2) }
       if (isSport(wish.goal) && !sportDays(wish.goal).includes(wish.days)) {
         wish.days = Math.min(Math.max(...sportDays(wish.goal)), wish.days)
         change = { ...change, days: wish.days }
@@ -470,8 +488,10 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
       h('h1', {}, '制定训练计划'),
       h('p', { className: 'quiet' }, '选好下面几项，自动排出 6 周计划。每个动作都能看 3D 演示，也能换。'),
       pick<Goal>('练身材和力量', 'goal', (Object.entries(GOALS) as [Goal, string][]).filter(([g]) => !isSport(g))),
-      pick<Goal>('练运动能力', 'goal', SPORTS.map((g) => [g, GOALS[g]])),
-      isSport(wish.goal) && h('p', { className: 'quiet' }, SPORT_ABOUT[wish.goal]),
+      ...(['ability', 'ball', 'other'] as const).map((kind) => pick<Goal>({ ability: '练运动能力', ball: '为了打球', other: '为了其他运动' }[kind], 'goal', SPORTS.filter((g) => SPORT[g].kind === kind).map((g) => [g, GOALS[g]]))),
+      isSport(wish.goal) && sportCard(wish.goal),
+      isSport(wish.goal) && pick<number>(SPORT[wish.goal].kind === 'ability' ? '跑、跳或打球，每周几次' : `${GOALS[wish.goal]}本身每周练几次`, 'play', [[1, '0–2 次'], [3, '3–4 次'], [5, '5 次以上']]),
+      isSport(wish.goal) && (wish.play ?? 1) >= 3 && h('p', { className: 'hint' }, (wish.play ?? 1) >= 5 ? '已经练得很多了，力量训练每周 2 天就够。跳跃和组数也会少排一些。' : '跳跃会少排一组，组数也不再逐周增加，把体力留给运动本身。'),
       pick<number>(isSport(wish.goal) ? '每周做几次力量训练' : '每周练几天', 'days', (isSport(wish.goal) ? sportDays(wish.goal) : [2, 3, 4, 5, 6]).map((n) => [n, `${n} 天`])),
       !isSport(wish.goal) && pick<Style>('怎么分', 'style', (Object.entries(STYLES) as [Style, string][]).filter(([s]) => s !== 'ppl' || wish.days > 2)),
       !isSport(wish.goal) && h('p', { className: 'quiet' }, about[wish.style]),
@@ -925,6 +945,7 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
     if (old && old.goal in GOALS && old.gear in GEAR && old.level in LEVEL && old.days >= 2 && old.days <= 6) {
       const parts = Array.isArray(old.parts) && old.parts.length >= old.days && old.parts.every((d: unknown) => Array.isArray(d) && d.every((p) => p in PARTS))
       const kept = Array.isArray(old.weekdays) && old.weekdays.length <= old.days && old.weekdays.every((w: unknown) => Number.isInteger(w) && (w as number) >= 0 && (w as number) < 7)
+      if (![1, 3, 5].includes(old.play)) delete old.play
       Object.assign(old, { time: [45, 60, 90].includes(old.time) ? old.time : 60, sleep: old.sleep === 'poor' ? 'poor' : 'good', twice: old.twice !== false, weekdays: kept ? old.weekdays : [] })
       wish = { ...wish, ...old, style: old.style in STYLES ? old.style : 'auto', parts: parts ? old.parts : suggestedParts(old.days) }
     }
@@ -940,13 +961,6 @@ const dayName = (date: string, now: string) => {
   return ahead === 0 ? '今天' : ahead === 1 ? '明天' : `周${'日一二三四五六'[new Date(`${date}T12:00:00`).getDay()]}（${day(`${date}T12:00:00`)}）`
 }
 const setText = (s: SetLog) => (s.weight ? `${s.weight} kg × ${s.reps ?? 0}` : `${s.reps ?? 0} 次`)
-
-const SPORT_ABOUT: Record<string, string> = {
-  jump: '每周 2 天先跳、再练大重量的腿。每次跳跃都用全力，次数不多，中间休息够。更多天数加的是上半身，不是更多跳跃。',
-  speed: '每周 2 天练向前跳、快速提拉和大重量的腿，加上大腿后侧。冲刺本身要在操场上练：每周 1–2 次，跑 4–6 趟 20–30 米，每趟走回来休息够。',
-  run: '每周 2–3 次大重量、少次数的力量，加少量弹跳，帮你跑得更省力。跑步照你自己的计划来；力量课尽量别放在长跑或间歇的前一天。',
-  ball: '篮球、足球、羽毛球这类运动都适合：跳、变向、大腿内外侧、上肢推拉都练到。比赛前一两天不要练腿。',
-}
 
 const EVERY = { each: '每次', week: '每周一次', never: '关闭' }
 export const APPLE = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)

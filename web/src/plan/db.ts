@@ -1,5 +1,6 @@
 // Adapted from https://github.com/Basartemiz/workout-tracker (MIT, © 2026 Basartemiz).
 import Dexie, { type EntityTable } from 'dexie'
+import type { Goal } from './generate'
 
 /** All data lives in the browser's IndexedDB. Nothing is sent to a server. */
 export type Exercise = {
@@ -22,7 +23,7 @@ export type Program = {
   days: TrainingDay[]
   status: 'active' | 'done'
   /** Missing in plans made before December 28, 2026. */
-  goal?: 'muscle' | 'strength' | 'fat' | 'jump' | 'speed' | 'run' | 'ball'
+  goal?: Goal
   /** Written by the assistant that the person connected. */
   ai?: boolean
   level?: 'new' | 'some' | 'much'
