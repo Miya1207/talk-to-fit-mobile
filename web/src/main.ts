@@ -1,5 +1,6 @@
 import { ExercisePlayer, type Mistake, type Sex } from './player'
 import { bindRest, startPlanner } from './plan/ui'
+import { startDiet } from './diet/ui'
 import { drawGuide } from './guide'
 import zh from './zh.json'
 
@@ -142,7 +143,7 @@ function remembered(key = 'last') {
 }
 
 /** The plan covers the player, which then rests to save the battery. */
-type View = 'plan' | 'library' | 'guide'
+type View = 'plan' | 'library' | 'diet' | 'guide'
 function view(name: View) {
   const library = name === 'library'
   const before = document.body.dataset.view
@@ -152,10 +153,12 @@ function view(name: View) {
   } else if (library && before !== 'library' && resume) player.play()
   document.body.dataset.view = name
   if (name !== 'guide') remember('tab', name)
+  if (name === 'diet') freshDiet()
   for (const b of document.querySelectorAll<HTMLElement>('[data-to]')) b.setAttribute('aria-pressed', String(b.dataset.to === name))
   if (current) press()
 }
 let resume = true
+const freshDiet = startDiet($('diet'))
 
 /** The exercise of the library while the plan shows one of its own, or null. */
 let visit: string | null = null
@@ -268,7 +271,7 @@ for (const b of document.querySelectorAll<HTMLElement>('[data-to]')) {
     const to = b.dataset.to as View
     // A second tap on the library opens its list.
     const again = to === 'library' && document.body.dataset.view === 'library'
-    if (to === 'plan' || again) endVisit()
+    if (to !== 'library' || again) endVisit()
     view(to)
     drawer(again && !$('library').classList.contains('open'))
   }
@@ -311,7 +314,7 @@ fetch('./d/catalog.json')
     list()
     const first = !remembered('seen') && location.hash.length < 2
     remember('seen', '1')
-    view(first ? 'guide' : remembered('tab') === 'library' || (location.hash.length > 1 && !remembered('tab')) ? 'library' : 'plan')
+    view(first ? 'guide' : remembered('tab') === 'diet' && location.hash.length < 2 ? 'diet' : remembered('tab') === 'library' || (location.hash.length > 1 && !remembered('tab')) ? 'library' : 'plan')
     startPlanner(all, visitFromPlan, () => view('library'))
     return open()
   })

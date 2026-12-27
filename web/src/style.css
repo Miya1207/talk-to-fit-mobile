@@ -401,7 +401,7 @@ nav {
   grid-row: 3;
   grid-column: 1 / -1;
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-columns: repeat(4, 1fr);
   gap: 8px;
   padding: 8px 16px calc(8px + env(safe-area-inset-bottom));
   background: var(--panel);
@@ -437,6 +437,7 @@ nav button[aria-pressed='true'] {
   color: var(--ink);
 }
 #plan,
+#diet,
 #guide {
   grid-row: 1;
   grid-column: 1 / -1;
@@ -446,6 +447,7 @@ nav button[aria-pressed='true'] {
   -webkit-overflow-scrolling: touch;
 }
 body:not([data-view='plan']) #plan,
+body:not([data-view='diet']) #diet,
 body:not([data-view='guide']) #guide {
   display: none;
 }
@@ -815,4 +817,244 @@ nav button {
 .guide a {
   color: inherit;
   text-underline-offset: 3px;
+}
+
+.days {
+  display: grid;
+  grid-template-columns: 48px 1fr 48px;
+  align-items: center;
+  text-align: center;
+}
+.days button {
+  padding: 0;
+}
+.part {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 8px;
+  margin-top: 4px;
+}
+.bar {
+  grid-column: 1 / -1;
+  height: 8px;
+  border-radius: 4px;
+  background: rgb(255 255 255 / 18%);
+}
+.bar i {
+  display: block;
+  width: var(--part);
+  height: 100%;
+  border-radius: 4px;
+  background: #ff8a73;
+}
+.told {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgb(255 255 255 / 12%);
+}
+.page .item,
+dialog .item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 8px 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  text-align: left;
+}
+.item > :last-child {
+  flex: none;
+  text-align: right;
+}
+.item small {
+  color: var(--quiet);
+  font-size: 13px;
+}
+.item > :last-child small {
+  display: block;
+}
+.fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 8px;
+}
+.field > span {
+  grid-column: 1 / -1;
+  font-weight: 600;
+}
+.field input,
+dialog input[type='text'],
+dialog input[type='password'],
+dialog input[type='search'],
+dialog textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--page);
+  color: inherit;
+  font: inherit;
+  font-size: 17px;
+}
+dialog textarea {
+  padding: 10px 12px;
+}
+.wide input {
+  grid-column: 1 / -1;
+}
+.checks {
+  display: grid;
+}
+.check {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 6px 0;
+}
+.check input {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+}
+.big {
+  font-size: 18px;
+  font-weight: 600;
+}
+.results,
+.steps {
+  display: grid;
+  gap: 8px;
+}
+.steps img {
+  width: 100%;
+  max-height: 34dvh;
+  border-radius: 14px;
+  object-fit: cover;
+}
+.steps ol {
+  margin: 0;
+  padding-left: 22px;
+}
+.guess {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 104px 44px;
+  gap: 6px 8px;
+  align-items: center;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.guess label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.guess button {
+  padding: 0;
+}
+.guess small {
+  grid-column: 1 / -1;
+  color: var(--quiet);
+}
+.guess .odd {
+  color: var(--accent);
+}
+.diet .tools {
+  align-items: end;
+}
+.diet details ul {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0;
+  padding-left: 22px;
+  list-style: revert;
+}
+
+/* The week, and the check against the research. */
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  margin: 10px 0;
+}
+.week div {
+  display: grid;
+  gap: 2px;
+  padding: 8px 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--quiet);
+  font-size: 12px;
+  text-align: center;
+}
+.week b {
+  font-size: 15px;
+}
+.week .on {
+  border-color: transparent;
+  background: #e2f4ea;
+  color: #075c34;
+}
+.week .now {
+  outline: 2px solid var(--ink);
+  outline-offset: -1px;
+}
+.checked {
+  margin: 8px 0;
+  padding: 0;
+  list-style: none;
+}
+.checked li {
+  position: relative;
+  padding: 6px 0 6px 28px;
+}
+.checked li::before {
+  position: absolute;
+  left: 4px;
+  font-weight: 700;
+}
+.checked .yes::before {
+  content: '✓';
+  color: var(--good);
+}
+.checked .no::before {
+  content: '!';
+  left: 7px;
+  color: var(--accent);
+}
+.plain-list {
+  margin: 0 0 12px;
+  padding-left: 1.4em;
+}
+.plain-list li {
+  padding: 3px 0;
+}
+.rich {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.rich button {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  text-align: left;
+}
+.rich span {
+  color: var(--quiet);
+  font-size: 13px;
 }

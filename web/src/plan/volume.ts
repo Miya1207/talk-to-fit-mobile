@@ -41,8 +41,11 @@ export const weekly = (days: Days, group: Group, field: Field, find: Find) =>
 /** Days a week with at least two sets for the muscle. */
 export const often = (days: Days, group: Group, find: Find) => days.filter((d) => weekly([d], group, 'maxSets', find) >= 2).length
 
+/** Beyond about this many sets of a muscle in one workout, studies no longer see a clear gain. */
+export const ENOUGH = 11
+
 /** Adds sets where a muscle is furthest from its goal, within the limits of an exercise and a workout. */
-export function fill(days: Days, field: Field, goal: (group: Group) => number, perExercise: number, perDay: number, find: Find) {
+export function fill(days: Days, field: Field, goal: (group: Group) => number, perExercise: number, perDay: number, find: Find, long: (exercises: Exercise[]) => boolean = () => false) {
   const full = new Set<Group>()
   for (;;) {
     let worst: Group | undefined
@@ -56,10 +59,11 @@ export function fill(days: Days, field: Field, goal: (group: Group) => number, p
     let best: { exercise: Exercise; sets: number; day: number } | undefined
     for (const d of days) {
       const day = d.exercises.reduce((s, e) => s + e[field], 0)
-      if (day >= perDay) continue
+      if (day >= perDay || long(d.exercises)) continue
       for (const exercise of d.exercises) {
         const sets = exercise[field]
         if (sets >= perExercise || credit(find(exercise.id), worst) < 1) continue
+        if ((Object.keys(GROUPS) as Group[]).some((g) => credit(find(exercise.id), g) > 0 && weekly([d], g, field, find) + credit(find(exercise.id), g) > ENOUGH)) continue
         if (!best || sets < best.sets || (sets === best.sets && day < best.day)) best = { exercise, sets, day }
       }
     }

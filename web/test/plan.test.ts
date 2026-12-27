@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import catalog from '../../docs/d/catalog.json'
-import { generate, SLOTS, STYLES, suggestedParts, type Style, type Gear, type Goal, type Level } from '../src/plan/generate'
+import { generate, minutes, SLOTS, STYLES, suggestedParts, type Style, type Gear, type Goal, type Level } from '../src/plan/generate'
 import { isBodyweight, spare, target } from '../src/plan/training'
-import { coverage } from '../src/plan/volume'
+import type { Session, SetLog } from '../src/plan/db'
+import { clashes, layout, nextDay, pace, plus, restDays, tired, verdict, worse } from '../src/plan/recovery'
+import { coverage, ENOUGH, GROUPS, weekly, type Group } from '../src/plan/volume'
+
+const usual = { time: 90, sleep: 'good', twice: true, weekdays: [] as number[] } as const
 
 const names = new Map(catalog.map((e) => [e.name, { id: e.id, name: e.name, muscles: e.muscles.map((m) => ({ english: m.name, share: m.share })) }]))
 const byId = new Map([...names.values()].map((e) => [e.id, e]))
@@ -17,7 +21,7 @@ describe('plans', () => {
       for (const gear of ['gym', 'dumbbell', 'body'] as Gear[])
         for (const level of ['new', 'some', 'much'] as Level[])
           for (const days of [2, 3, 4, 5, 6]) for (const style of Object.keys(STYLES) as Style[]) {
-            const p = generate({ goal, gear, level, days, style, parts: suggestedParts(days) }, (n) => names.get(n))
+            const p = generate({ ...usual, goal, gear, level, days, style, parts: suggestedParts(days) }, (n) => names.get(n))
             expect(p.days).toHaveLength(days)
             for (const d of p.days) {
               expect(d.exercises.length).toBeGreaterThanOrEqual(3)
@@ -39,11 +43,74 @@ describe('plans', () => {
   })
 
   const sums = (days: number, level: Level, goal: Goal = 'muscle', gear: Gear = 'gym', style: Style = 'auto') =>
-    coverage(generate({ goal, gear, level, days, style, parts: suggestedParts(days) }, (n) => names.get(n)), find)
+    coverage(generate({ ...usual, goal, gear, level, days, style, parts: suggestedParts(days) }, (n) => names.get(n)), find)
 
   it('trains every large muscle at least twice a week when it follows the research', () => {
     for (const days of [2, 3, 4, 5, 6]) for (const level of ['new', 'some', 'much'] as Level[]) for (const gear of ['gym', 'dumbbell', 'body'] as Gear[])
-      for (const c of sums(days, level, 'muscle', gear)) if (!c.small) expect(c.days, `${days} ${level} ${gear} ${c.label}`).toBeGreaterThanOrEqual(2)
+      for (const c of sums(days, level, 'muscle', gear)) if (!c.small || c.group === 'core') expect(c.days, `${days} ${level} ${gear} ${c.label}`).toBeGreaterThanOrEqual(2)
+  })
+  const all = (style: Style, days: number, level: Level = 'some', more = {}) =>
+    generate({ ...usual, goal: 'muscle', gear: 'gym', level, days, style, parts: suggestedParts(days), ...more }, (n) => names.get(n), undefined, 1)
+  it('holds every way to split to the same rules', () => {
+    for (const style of Object.keys(STYLES) as Style[]) for (const days of [2, 3, 4, 5, 6]) for (const level of ['new', 'some', 'much'] as Level[]) {
+      if (style === 'ppl' && days === 2) continue
+      const p = all(style, days, level)
+      const at = `${style} ${days} ${level}`
+      for (const c of coverage(p, find)) if (!c.small || c.group === 'core') expect(c.days, `${at} ${c.label}`).toBeGreaterThanOrEqual(2)
+      for (const d of p.days) for (const g of Object.keys(GROUPS) as Group[]) expect(weekly([d], g, 'maxSets', find), `${at} ${g}`).toBeLessThanOrEqual(ENOUGH)
+      expect(new Set(p.weekdays).size).toBe(days)
+      // Only whole-body training on four days or more cannot give every large muscle two days.
+      if (style !== 'full' || days < 4) expect(clashes(p.days, p.weekdays!, find, 1, 'normal').filter((c) => !GROUPS[c.group].small), at).toEqual([])
+    }
+  })
+  it('keeps to the time and the days a person has', () => {
+    for (const style of Object.keys(STYLES) as Style[]) for (const days of [3, 4, 5, 6]) {
+      const p = all(style, days, 'much', { time: 45, weekdays: [0, 1, 3, 4, 5, 6].slice(0, days) })
+      expect([...p.weekdays!].sort()).toEqual([0, 1, 3, 4, 5, 6].slice(0, days))
+      for (const d of p.days) expect(minutes(d.exercises, (e) => e.maxSets), `${style} ${days} ${d.name}`).toBeLessThanOrEqual(50)
+    }
+  })
+  it('gives more rest and fewer sets to a person who recovers slowly', () => {
+    const total = (p: ReturnType<typeof all>) => p.days.reduce((s, d) => s + d.exercises.reduce((n, e) => n + e.maxSets, 0), 0)
+    expect(total(all('auto', 3, 'some', { sleep: 'poor' }))).toBeLessThan(total(all('auto', 3)))
+    expect(restDays(6, 2, 'slow')).toBe(3)
+    expect(restDays(6, 2, 'normal')).toBe(2)
+    expect(restDays(6, 2, 'fast')).toBe(2)
+    expect(restDays(12, 2, 'normal')).toBe(3)
+    expect(restDays(2, 2, 'normal')).toBe(1)
+    expect(restDays(12, 0, 'slow')).toBe(4)
+  })
+
+  const set = (weight: number, reps: number): SetLog => ({ weight, reps, rir: null, done: true })
+  const plan = all('auto', 3)
+  const session = (date: string, reps: number, more: Partial<Session> = {}): Session =>
+    ({ programId: 1, week: 1, dayIndex: 0, date: `${date}T04:00:00.000Z`, finished: true, exercises: plan.days[0].exercises.map((e) => ({ ...e, targetWeight: 40, targetReps: 8, note: '', previous: [], sets: [set(40, reps), set(40, reps), set(40, reps), set(40, reps)] })), ...more })
+  it('learns the recovery from the log', () => {
+    expect(worse([set(40, 10)], [set(42.5, 6)])).toBe(false)
+    expect(worse([set(40, 10)], [set(40, 8)])).toBe(true)
+    expect(worse([set(40, 10)], [set(40, 9)])).toBe(false)
+    const run = (reps: number[]) => reps.map((r, i) => session(plus('2026-12-01', i * 3), r))
+    expect(pace(run([8, 8, 9])).pace).toBe('normal')
+    expect(pace(run([10, 7, 10, 7, 10, 7])).pace).toBe('slow')
+    expect(pace(run([8, 8, 9, 9, 10, 10, 10])).pace).toBe('fast')
+    expect(pace([], 'poor').pace).toBe('slow')
+  })
+  it('waits for tired muscles, and never forever', () => {
+    const today = '2026-12-28'
+    const done = [session(today, 8)]
+    const ready = tired(done, find, 2, 'normal', today)
+    expect(ready.size).toBeGreaterThan(3)
+    for (const day of ready.values()) expect(day > today && day <= plus(today, 4)).toBe(true)
+    const p = { ...plan, id: 1, weekdays: [1, 2, 4] }
+    expect(nextDay(p, done, 1, find, ready, today).day).toBe('2026-12-30')
+    expect(nextDay(p, done, 1, find, new Map(), '2027-01-09').day).toBe('2027-01-09')
+    expect(nextDay({ ...p, weekdays: [9, 9, 9] }, done, 1, find, new Map(), today).day >= today).toBe(true)
+  })
+  it('makes a workout smaller after a bad night', () => {
+    expect(verdict({ sleep: 0, sore: 1, energy: 0 })).toBe('go')
+    expect(verdict({ sleep: 1, sore: 1, energy: 0 })).toBe('less')
+    expect(verdict({ sleep: 0, sore: 2, energy: 0 })).toBe('rest')
+    expect(layout(plan.days, find, 1, 'normal', 1, null, true).weekdays[0]).toBe(1)
   })
   it('reaches about ten weekly sets for growth from three days on', () => {
     for (const days of [3, 4, 5, 6]) for (const level of ['new', 'some', 'much'] as Level[])
@@ -51,7 +118,7 @@ describe('plans', () => {
   })
   it('keeps workouts to a sensible length and never removes sets later', () => {
     for (const style of Object.keys(STYLES) as Style[]) for (const days of [2, 3, 4, 5, 6]) for (const level of ['new', 'some', 'much'] as Level[]) {
-      const p = generate({ goal: 'muscle', gear: 'gym', level, days, style, parts: suggestedParts(days) }, (n) => names.get(n))
+      const p = generate({ ...usual, goal: 'muscle', gear: 'gym', level, days, style, parts: suggestedParts(days) }, (n) => names.get(n))
       for (const d of p.days) {
         expect(d.exercises.reduce((s, e) => s + e.maxSets, 0)).toBeLessThanOrEqual({ new: 22, some: 26, much: 30 }[level])
         for (const e of d.exercises) expect(e.startSets <= e.maxSets && e.maxSets <= 5).toBe(true)

@@ -24,6 +24,9 @@ export type Program = {
   /** Missing in plans made before December 28, 2026. */
   goal?: 'muscle' | 'strength' | 'fat'
   level?: 'new' | 'some' | 'much'
+  /** The day of the week of each workout, 0 is Sunday. Missing in older plans, like the next one. */
+  weekdays?: number[]
+  sleep?: 'good' | 'poor'
   createdAt: string
 }
 export type SetLog = { weight: number | null; reps: number | null; rir: number | null; done: boolean }
@@ -35,16 +38,43 @@ export type Session = {
   dayIndex: number
   date: string
   finished: boolean
+  /** How the person felt before the workout, 0 is fine and 2 is bad. */
+  check?: { sleep: number; sore: number; energy: number }
   exercises: ExerciseLog[]
+}
+
+export interface Eaten {
+  id?: number
+  /** The day, as YYYY-MM-DD in the time of the phone. */
+  date: string
+  meal: 'breakfast' | 'lunch' | 'dinner' | 'snack'
+  name: string
+  grams: number
+  kcal: number
+  protein: number
+  carbs: number
+  fat: number
+  /** Guessed from a photo. */
+  guess?: boolean
+}
+export interface OwnFood {
+  id?: number
+  name: string
+  /** kcal, protein, carbs and fat in 100 g. */
+  per100: [number, number, number, number]
 }
 
 class AppDB extends Dexie {
   programs!: EntityTable<Program, 'id'>
   sessions!: EntityTable<Session, 'id'>
+  eaten!: EntityTable<Eaten, 'id'>
+  foods!: EntityTable<OwnFood, 'id'>
+  weights!: EntityTable<{ date: string; kg: number }, 'date'>
 
   constructor() {
     super('fit3d')
     this.version(1).stores({ programs: '++id, status', sessions: '++id, programId, date' })
+    this.version(2).stores({ eaten: '++id, date', foods: '++id', weights: 'date' })
   }
 }
 

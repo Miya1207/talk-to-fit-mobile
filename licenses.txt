@@ -292,3 +292,7 @@ Apache License
    See the License for the specific language governing permissions and
    limitations under the License.
 
+
+---- 食物营养数据
+Food nutrition data from TempoLife (tempolife.app), CC-BY-4.0. https://creativecommons.org/licenses/by/4.0/
+只使用了其中来自美国农业部 FoodData Central SR Legacy（公有领域）的条目，挑选了 137 种，并加上中文名和常见份量。

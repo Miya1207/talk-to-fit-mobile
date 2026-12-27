@@ -1,5 +1,6 @@
 import type { Exercise, Program } from './db'
-import { fill, GROUPS, type Group, type Worked } from './volume'
+import { layout, type Pace } from './recovery'
+import { credit, fill, GROUPS, often, weekly, type Group, type Worked } from './volume'
 
 export type Goal = 'muscle' | 'strength' | 'fat'
 export type Gear = 'gym' | 'dumbbell' | 'body'
@@ -12,6 +13,13 @@ export interface Wish {
   style: Style
   /** With the style `custom`: the parts of each day. */
   parts: Part[][]
+  /** Minutes for a workout. */
+  time: 45 | 60 | 90
+  sleep: 'good' | 'poor'
+  /** Adds an exercise on another day for every large muscle that would only be trained once a week. */
+  twice: boolean
+  /** Days of the week that suit the person, 0 is Sunday. Only used when there are as many as workouts. */
+  weekdays: number[]
 }
 export type Style = 'auto' | 'parts' | 'full' | 'half' | 'ppl' | 'custom'
 export type Part = 'chest' | 'back' | 'shoulder' | 'legs' | 'glute' | 'biceps' | 'triceps' | 'core'
@@ -55,23 +63,23 @@ export const SLOTS: Record<string, { label: string; big?: boolean } & Record<Gea
 
 const FULL = [
   ['全身 A', 'squat chest row ham side core'],
-  ['全身 B', 'hinge chest pulldown lunge shoulder triceps'],
-  ['全身 C', 'squat upperchest row ham side biceps calf'],
+  ['全身 B', 'hinge chest pulldown lunge shoulder triceps core'],
+  ['全身 C', 'squat upperchest row ham side biceps calf core'],
 ]
 const UPPER = ['上肢 A', 'chest row shoulder pulldown side biceps triceps']
 const LOWER = ['下肢 A', 'squat hinge lunge ham calf core']
 const PUSH = ['推（胸、肩、三头）', 'chest shoulder upperchest side triceps']
-const PULL = ['拉（背、二头）', 'pulldown row rear straight biceps']
-const LEGS = ['腿', 'squat hinge quad ham calf core']
+const PULL = ['拉（背、二头）', 'pulldown row rear straight biceps core']
+const LEGS = ['腿、核心', 'squat hinge quad ham calf core']
 const UPPER2 = ['上肢 B', 'upperchest pulldown fly row side triceps biceps']
 const LOWER2 = ['下肢 B', 'hinge squat quad ham core']
 
 const BY_PART: Record<number, Part[][]> = {
-  2: [['chest', 'shoulder', 'triceps'], ['back', 'legs', 'biceps']],
-  3: [['chest', 'triceps'], ['back', 'biceps'], ['legs', 'shoulder']],
-  4: [['chest', 'triceps'], ['back', 'biceps'], ['legs', 'core'], ['shoulder', 'biceps', 'triceps']],
-  5: [['chest'], ['back'], ['legs'], ['shoulder'], ['biceps', 'triceps', 'core']],
-  6: [['chest'], ['back'], ['legs'], ['shoulder'], ['biceps', 'triceps'], ['glute', 'core']],
+  2: [['chest', 'shoulder', 'triceps', 'core'], ['back', 'legs', 'biceps', 'core']],
+  3: [['chest', 'triceps', 'core'], ['back', 'biceps'], ['legs', 'shoulder', 'core']],
+  4: [['chest', 'triceps'], ['back', 'biceps', 'core'], ['legs'], ['shoulder', 'biceps', 'triceps', 'core']],
+  5: [['chest', 'core'], ['back'], ['legs'], ['shoulder', 'core'], ['biceps', 'triceps', 'core']],
+  6: [['chest', 'core'], ['back'], ['legs'], ['shoulder', 'core'], ['biceps', 'triceps'], ['glute', 'core']],
 }
 
 /** A day of chosen parts: the more parts, the fewer exercises for each. */
@@ -137,13 +145,16 @@ export function shape(slot: string, wish: Pick<Wish, 'goal' | 'gear' | 'level'>)
   return { repMin, repMax, rest: plan.rest[big ? 0 : 1] }
 }
 
+/** What to add when a large muscle or the core has only one day. */
+const AGAIN: [Group, string, string][] = [['quad', 'squat', '大腿前侧'], ['ham', 'hinge', '大腿后侧'], ['glute', 'glute', '臀'], ['back', 'row', '背'], ['chest', 'chest', '胸'], ['core', 'core', '核心']]
+
 export const GOALS: Record<Goal, string> = { muscle: '增肌', strength: '力量', fat: '减脂' }
 
-/** `find` gives the catalog entry of an English name. */
-export function generate(wish: Wish, find: (english: string) => (Worked & { name: string }) | undefined): Program {
+type Look = (english: string) => (Worked & { name: string }) | undefined
+
+function build(plan: string[][], wish: Wish, find: Look, picked: Map<string, Worked>) {
   const used: Record<string, number> = {}
-  const picked = new Map<string, Worked>()
-  const days = split(wish).map(([name, slots]) => {
+  return plan.map(([name, slots]) => {
     const today = new Set<string>()
     const exercises: Exercise[] = []
     for (const slot of slots.split(' ')) {
@@ -158,14 +169,58 @@ export function generate(wish: Wish, find: (english: string) => (Worked & { name
     }
     return { name, exercises }
   })
+}
+
+/** Gives every large muscle that has one day a second one, as far away as possible. */
+function twice(plan: string[][], wish: Wish, find: Look, picked: Map<string, Worked>) {
+  const extra: string[][] = plan.map(() => [])
+  let days = build(plan, wish, find, picked)
   const byId = (id: string) => picked.get(id)
+  const n = plan.length
+  for (const [group, slot, label] of AGAIN) {
+    if (often(days, group, byId) !== 1) continue
+    const has = days.findIndex((d) => weekly([d], group, 'maxSets', byId) >= 2)
+    const far = (i: number) => Math.min((i - has + n) % n, (has - i + n) % n)
+    const to = [...days.keys()].filter((i) => i !== has).sort((a, b) => days[a].exercises.length - days[b].exercises.length + 2 * (far(b) - far(a)))[0]
+    const slots = plan[to][1].split(' ')
+    const core = slots.indexOf('core')
+    slots.splice(core < 0 ? slots.length : core, 0, slot)
+    extra[to].push(label)
+    plan = plan.map((d, i) => (i === to ? [d[0], slots.join(' ')] : d))
+    days = build(plan, wish, find, picked)
+  }
+  return days.map((d, i) => ({ ...d, name: extra[i].length ? `${d.name} · 补${extra[i].join('、')}` : d.name }))
+}
+
+/** `find` gives the catalog entry of an English name, `speed` how fast the person recovers, `start` is the day of the week of today. */
+export function generate(wish: Wish, find: Look, speed: Pace = wish.sleep === 'poor' ? 'slow' : 'normal', start = new Date().getDay()): Program {
+  const picked = new Map<string, Worked>()
+  const byId = (id: string) => picked.get(id)
+  let days = wish.twice ? twice(split(wish), wish, find, picked) : build(split(wish), wish, find, picked)
   const most = MOST[wish.level]
-  fill(days, 'startSets', (g) => aim(wish, g, 0), most.exercise[0], most.day[0], byId)
+  const long = (field: 'startSets' | 'maxSets') => (exercises: Exercise[]) => seconds(exercises, (e) => e[field]) / 60 >= wish.time - 2
+  // With slow recovery the sets grow half as much.
+  const last = (g: Group) => (speed === 'slow' ? Math.round((aim(wish, g, 0) + aim(wish, g, 1)) / 2) : aim(wish, g, 1))
+  for (const d of days) shorten(d.exercises, wish.time, byId)
+  fill(days, 'startSets', (g) => aim(wish, g, 0), most.exercise[0], most.day[0], byId, long('startSets'))
   for (const e of days.flatMap((d) => d.exercises)) e.maxSets = e.startSets
-  fill(days, 'maxSets', (g) => aim(wish, g, 1), most.exercise[1], most.day[1], byId)
-  return { goal: wish.goal, level: wish.level, name: `${GOALS[wish.goal]} · 每周 ${wish.days} 天`, weeks: WEEKS, days, status: 'active', createdAt: new Date().toISOString() }
+  fill(days, 'maxSets', last, most.exercise[1], most.day[1], byId, long('maxSets'))
+  const place = layout(days, byId, 1, speed, start, wish.weekdays.length === wish.days ? wish.weekdays : null, wish.style !== 'custom')
+  days = place.order.map((i) => days[i])
+  return { goal: wish.goal, level: wish.level, sleep: wish.sleep, weekdays: place.weekdays, name: `${GOALS[wish.goal]} · 每周 ${wish.days} 天`, weeks: WEEKS, days, status: 'active', createdAt: new Date().toISOString() }
+}
+
+const seconds = (exercises: Exercise[], sets: (e: Exercise) => number) => exercises.reduce((sum, e) => sum + sets(e) * (40 + e.rest), 0)
+
+/** Drops exercises from the end until two sets of each fit, but keeps one for every muscle that the day trains. */
+function shorten(exercises: Exercise[], time: number, find: (id: string) => Worked | undefined) {
+  for (let i = exercises.length - 1; i >= 0 && seconds(exercises, () => 2) / 60 > time; i--) {
+    const others = exercises.filter((_, k) => k !== i)
+    const groups = (Object.keys(GROUPS) as Group[]).filter((g) => credit(find(exercises[i].id), g) === 1)
+    if (groups.every((g) => others.some((e) => credit(find(e.id), g) === 1))) exercises.splice(i, 1)
+  }
 }
 
 /** Minutes for a workout: about 40 seconds of work per set, and the breaks. */
 export const minutes = (exercises: Exercise[], sets: (e: Exercise) => number) =>
-  Math.round(exercises.reduce((sum, e) => sum + sets(e) * (40 + e.rest), 0) / 60 / 5) * 5
+  Math.round(seconds(exercises, sets) / 60 / 5) * 5
