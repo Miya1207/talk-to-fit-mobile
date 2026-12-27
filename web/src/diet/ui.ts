@@ -2,7 +2,10 @@ import foods from '../foods.json'
 import { db, type Eaten, type OwnFood } from '../plan/db'
 import { local, plus } from '../plan/recovery'
 import { ask, h, note, remember, remembered } from '../plan/ui'
-import { addsUp, PROMPT, QWEN, readAnswer, recognise, shrink, type Guess, type Service } from './photo'
+import { loadService, type Service } from '../coach/service'
+import { aiSettings } from '../coach/ui'
+import { addsUp, PROMPT, readAnswer, recognise, shrink, type Guess } from './photo'
+import { loadTaken, steady, SUPPLEMENTS, type Supplement } from './supplements'
 import { daily, forDay, loadOf, menu, plain, portionOf, type Load } from './day'
 import { advise, measure, targets, trend, type DietGoal, type Profile } from './targets'
 
@@ -61,14 +64,7 @@ function load(): Saved {
   }
 }
 
-function service(): Service | null {
-  try {
-    const s = JSON.parse(remembered('photo') || 'null')
-    return s && typeof s.key === 'string' && s.key && typeof s.base === 'string' && typeof s.model === 'string' ? s : null
-  } catch {
-    return null
-  }
-}
+const service = (): Service | null => loadService(remembered('photo'))
 
 export function startDiet(root: HTMLElement) {
   let day = local()
@@ -76,6 +72,7 @@ export function startDiet(root: HTMLElement) {
   /** The page shows the diary, and the training changed since it was drawn. */
   let diary = false
   let stale = false
+  let suppOpen = false
 
   const show = (...children: (Node | string | null | false)[]) => root.replaceChildren(h('div', { className: 'page diet' }, ...children))
 
@@ -91,7 +88,7 @@ export function startDiet(root: HTMLElement) {
     ]
     const eaten = await db.eaten.where({ date: day }).toArray()
     const profile = saved === 'track' ? null : saved
-    const own28 = profile && measure(await db.eaten.where('date').aboveOrEqual(plus(local(), -28)).toArray(), await db.weights.toArray(), profile, local())
+    const own28 = profile && measure(await db.eaten.where('date').aboveOrEqual(plus(local(), -28)).toArray(), steady(await db.weights.toArray(), loadTaken(remembered('taken')), local()), profile, local())
     const base = profile && targets(profile, own28?.use ?? undefined)
     const training = loadOf(day, local(), await db.sessions.toArray(), await db.programs.toArray(), remembered('next'))
     const goal = base && forDay(base, training)
@@ -108,9 +105,10 @@ export function startDiet(root: HTMLElement) {
       ...(Object.keys(MEALS) as Eaten['meal'][]).map((meal) => list(meal, eaten.filter((e) => e.meal === meal))),
       base && own28 && metabolism(base, own28),
       await scale(profile, own28?.use ?? null),
+      supplements(profile),
       profile && base && how(profile, base, own28?.use != null),
       h('button', { onclick: () => form(saved === 'track' ? null : saved) }, saved === 'track' ? '计算每日建议' : '修改身体数据和目标'),
-      h('button', { className: 'plain', onclick: () => settings() }, '拍照设置'),
+      h('button', { className: 'plain', onclick: () => aiSettings() }, 'AI 设置'),
       h('p', { className: 'quiet' }, '数字都是估算，用来了解大概就好，不用追求一克不差。如果记录饮食让你焦虑，或总想少吃、吃完想补偿，请停下来，和信任的人或医生聊聊。'),
     )
     root.scrollTop = top
@@ -241,6 +239,42 @@ export function startDiet(root: HTMLElement) {
       combo.length > 0 && h('p', { className: 'told' }, `一种搭配（分到剩下的几餐）：${combo.map(({ food, times }) => `${plain(food.zh)} ${amountOf((food.portions as [string, number][])[0][0].replace('中等', ''), times)}`).join(' + ')}。不爱吃或过敏的，换成上面别的。`),
       ...order,
       h('p', { className: 'quiet' }, '脂肪一般不用特意补，炒菜油、鸡蛋、花生里就有。每天再吃 300 克以上蔬菜、200–350 克水果；出汗多就多喝水。'),
+    )
+  }
+
+  /** What the person takes. The page says what it does, and what it does not. */
+  function supplements(profile: Profile | null) {
+    const taken = loadTaken(remembered('taken'))
+    const mine = (Object.keys(SUPPLEMENTS) as Supplement[]).filter((s) => taken[s])
+    const sure = { good: '证据较充分', some: '部分情况有用', weak: '证据不足', bad: '不建议' }
+    const keep = (next: typeof taken) => {
+      remember('taken', JSON.stringify(next))
+      dispatchEvent(new Event('taken'))
+      void draw()
+    }
+    return h(
+      'details',
+      { className: 'card', id: 'supplements', open: suppOpen, ontoggle: (e) => (suppOpen = (e.target as HTMLDetailsElement).open) },
+      h('summary', {}, h('b', {}, mine.length ? `补剂：${mine.map((s) => SUPPLEMENTS[s].label).join('、')}` : '补剂')),
+      h('p', {}, '在吃什么就点什么。补剂不是必需的，睡觉、吃饭和训练更重要。'),
+      h('div', { className: 'chips' }, ...(Object.keys(SUPPLEMENTS) as Supplement[]).map((s) => h('button', { ariaPressed: String(Boolean(taken[s])), data: { taken: s }, onclick: () => { const next = { ...taken }; if (next[s]) delete next[s]; else next[s] = local(); keep(next) } }, SUPPLEMENTS[s].label))),
+      ...mine.map((s) => {
+        const x = SUPPLEMENTS[s]
+        const since = h('input', { type: 'date', value: taken[s]!, max: local(), ariaLabel: `从哪天开始吃${x.label}` })
+        since.onchange = () => /^\d{4}-\d\d-\d\d$/.test(since.value) && since.value <= local() && keep({ ...taken, [s]: since.value })
+        return h(
+          'section',
+          { className: 'rule' },
+          h('h3', {}, `${x.label} · ${sure[x.sure]}`),
+          h('p', {}, x.use),
+          h('p', {}, `恢复：${x.recovery}`),
+          !x.dose ? null : (profile ? h('p', {}, `用量：${x.dose(profile.weight)}。`) : h('p', {}, '你的情况比较特殊，吃之前请先问医生。')),
+          h('label', { className: 'field' }, h('span', {}, '从哪天开始吃'), since),
+        )
+      }),
+      Boolean(taken.creatine) && h('p', { className: 'quiet' }, '刚吃肌酸时体重会因为水分上升，所以开始吃的头 10 天体重不用来计算代谢。'),
+      mine.length > 0 && h('p', { className: 'quiet' }, '你吃了以后恢复有没有变化，会用训练记录前后对比，显示在“训练 → 恢复情况”。'),
+      h('p', { className: 'quiet' }, '选有第三方检测的产品，保健品可能混入没写明的成分。有肾病、高血压、心脏问题、怀孕或在吃药，先问医生。要参加有药检的比赛，更要小心。'),
     )
   }
 
@@ -380,7 +414,7 @@ export function startDiet(root: HTMLElement) {
         h('p', {}, '从斜上方拍，把整份食物拍全。旁边放筷子或手，分量会估得准一些。'),
         h('button', { className: 'main', onclick: () => pick.click() }, '拍照或选照片'),
         h('p', { className: 'quiet' }, s ? '照片会发给你设置的 AI 服务商，不会存在别处。' : '还没有设置自动识别。也能用：把照片发给你常用的 AI App，再把回复贴回来。'),
-        !s ? h('button', { onclick: () => { dialog.close(); settings() } }, '设置自动识别') : '',
+        !s ? h('button', { onclick: () => { dialog.close(); aiSettings() } }, '设置自动识别') : '',
       )
     }
     pick.onchange = async () => {
@@ -415,7 +449,7 @@ export function startDiet(root: HTMLElement) {
           if (stop.signal.aborted) return
           go.disabled = false
           status.className = 'hint'
-          status.textContent = error instanceof TypeError ? '连不上 AI 服务。请检查网络，或到“拍照设置”检查地址。' : (error as Error).message
+          status.textContent = error instanceof TypeError ? '连不上 AI 服务。请检查网络，或到“AI 设置”检查地址。' : (error as Error).message
         }
       }
       body.replaceChildren(view, hint, go, status)
@@ -504,42 +538,6 @@ export function startDiet(root: HTMLElement) {
     ask(dialog)
   }
 
-  function settings() {
-    const now = service()
-    const s: Service = now ?? { ...QWEN, key: '' }
-    const dialog = h('dialog', {})
-    const input = (label: string, key: keyof Service, type = 'text') => {
-      const box = h('input', { type, value: s[key], ariaLabel: label, autocomplete: 'off', spellcheck: false })
-      box.oninput = () => (s[key] = box.value.trim())
-      return h('label', { className: 'field wide' }, h('span', {}, label), box)
-    }
-    const wrong = h('p', { className: 'hint', hidden: true, role: 'alert' })
-    const save = () => {
-      if (!s.key || !s.model || !/^https:\/\/[^/]+\.[^/]+/.test(s.base)) {
-        wrong.textContent = '三项都要填，地址要以 https:// 开头。'
-        wrong.hidden = false
-        return
-      }
-      remember('photo', JSON.stringify(s))
-      dialog.close()
-      note('已保存。现在可以直接拍照识别了。')
-    }
-    dialog.append(
-      h('h2', {}, '拍照设置'),
-      h('p', {}, '填一次密钥，以后拍照就能自动识别。默认用阿里云百炼的通义千问；也可以换成别家兼容 OpenAI 格式、允许网页调用的服务，比如 Kimi 或硅基流动。'),
-      h('p', {}, h('a', { href: 'https://help.aliyun.com/zh/model-studio/get-api-key', target: '_blank', rel: 'noopener' }, '怎么获取通义千问的密钥')),
-      input('API 密钥', 'key', 'password'),
-      input('地址', 'base'),
-      input('模型', 'model'),
-      wrong,
-      h('p', { className: 'quiet' }, '费用由服务商向你收取，建议在那边设一个很低的额度。密钥只存在这台手机里，不进备份。照片只发给你选的服务商。不要把密钥告诉别人。'),
-      h('button', { className: 'main', id: 'key', onclick: save }, '保存'),
-      now && h('button', { className: 'plain', onclick: () => { remember('photo', ''); dialog.close(); note('密钥已从这台手机删除。') } }, '删除密钥') || '',
-      h('button', { className: 'plain', onclick: () => dialog.close() }, '取消'),
-    )
-    ask(dialog)
-  }
-
   async function scale(profile: Profile | null, measured: number | null) {
     const weights = await db.weights.orderBy('date').toArray()
     let kg = NaN
@@ -549,7 +547,7 @@ export function startDiet(root: HTMLElement) {
       if (profile) remember('diet', JSON.stringify({ ...profile, weight: kg }))
       await draw()
     }
-    const change = trend(weights, local())
+    const change = trend(steady(weights, loadTaken(remembered('taken')), local()), local())
     const advice = change !== null && profile && measured === null ? advise(targets(profile).goal, change, weights.at(-1)!.kg) : null
     const apply = async () => {
       const adjust = Math.max(-300, Math.min(400, profile!.adjust + advice!.step))

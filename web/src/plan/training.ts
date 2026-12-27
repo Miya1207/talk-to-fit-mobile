@@ -1,17 +1,18 @@
 // Adapted from https://github.com/Basartemiz/workout-tracker (MIT, © 2026 Basartemiz).
 import { db, type Exercise, type ExerciseLog, type Program, type Session, type SetLog } from './db'
+import { POWER } from './volume'
 import { setsForWeek, suggestNext, targetRir } from './progression'
 
 /** Exercises without a weight to write down. */
 export const isBodyweight = (name: string) =>
-  !/barbell|dumbbell|kettlebell|machine|cable|smith|lat pulldown|pulldown|ez bar|leg curl \(|seated leg curl|lying leg curl|pec deck|landmine|weighted|plate|bar pushdown|calf press|front squat|trap bar|floor press|arnold press/i.test(name)
+  !/barbell|dumbbell|kettlebell|machine|cable|smith|lat pulldown|pulldown|ez bar|leg curl \(|seated leg curl|lying leg curl|pec deck|landmine|weighted|plate|bar pushdown|calf press|front squat|trap bar|floor press|arnold press|clean|snatch|jerk|belt squat|leg press|hip thrust machine/i.test(name)
 
 /**
  * Repetitions to leave in reserve. Growth gains a little from stopping closer to failure, strength does not,
  * and failure itself is not needed.
  */
 export function spare(program: Pick<Program, 'goal' | 'level' | 'weeks'>, week: number) {
-  if (program.goal === 'strength') return 3
+  if (program.goal && !['muscle', 'fat'].includes(program.goal)) return 3
   return Math.max(program.level === 'new' ? 2 : 1, targetRir(week, program.weeks))
 }
 
@@ -46,7 +47,8 @@ export function target(previous: SetLog[], repMin: number, repMax: number, bodyw
 
 export async function logFor(exercise: Exercise, english: string, count: number, except?: number): Promise<ExerciseLog> {
   const previous = await lastSets(exercise.id, except)
-  const next = target(previous, exercise.repMin, exercise.repMax, isBodyweight(english))
+  const jump = POWER.has(exercise.slot) && isBodyweight(english)
+  const next = jump ? { weight: null, reps: exercise.repMax, note: '每次都用全力，落地轻、站稳。跳得没刚才高了，就结束这个动作。' } : target(previous, exercise.repMin, exercise.repMax, isBodyweight(english))
   return {
     ...exercise,
     targetWeight: next.weight,

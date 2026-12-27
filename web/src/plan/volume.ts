@@ -31,12 +31,15 @@ export function credit(exercise: Worked | undefined, group: Group) {
   return share >= 0.75 ? 1 : share >= 0.3 ? 0.5 : 0
 }
 
+/** Jumps, throws and lifts at full speed. They train power, and count half for the size of a muscle. */
+export const POWER = new Set(['jump', 'hop', 'bound', 'clean', 'throw'])
+
 type Find = (id: string) => Worked | undefined
 type Days = { exercises: Exercise[] }[]
 type Field = 'startSets' | 'maxSets'
 
 export const weekly = (days: Days, group: Group, field: Field, find: Find) =>
-  days.reduce((sum, d) => sum + d.exercises.reduce((s, e) => s + e[field] * credit(find(e.id), group), 0), 0)
+  days.reduce((sum, d) => sum + d.exercises.reduce((s, e) => s + e[field] * credit(find(e.id), group) * (POWER.has(e.slot) ? 0.5 : 1), 0), 0)
 
 /** Days a week with at least two sets for the muscle. */
 export const often = (days: Days, group: Group, find: Find) => days.filter((d) => weekly([d], group, 'maxSets', find) >= 2).length
@@ -61,6 +64,7 @@ export function fill(days: Days, field: Field, goal: (group: Group) => number, p
       const day = d.exercises.reduce((s, e) => s + e[field], 0)
       if (day >= perDay || long(d.exercises)) continue
       for (const exercise of d.exercises) {
+        if (POWER.has(exercise.slot)) continue
         const sets = exercise[field]
         if (sets >= perExercise || credit(find(exercise.id), worst) < 1) continue
         if ((Object.keys(GROUPS) as Group[]).some((g) => credit(find(exercise.id), g) > 0 && weekly([d], g, field, find) + credit(find(exercise.id), g) > ENOUGH)) continue

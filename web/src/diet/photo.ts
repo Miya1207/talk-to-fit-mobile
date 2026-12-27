@@ -1,3 +1,5 @@
+import { complete, type Service } from '../coach/service'
+
 export interface Guess {
   name: string
   grams: number
@@ -56,14 +58,6 @@ export async function shrink(file: File): Promise<Blob> {
   }
 }
 
-export interface Service {
-  base: string
-  model: string
-  key: string
-}
-/** Alibaba Cloud Model Studio, which lets web pages call it. */
-export const QWEN = { base: 'https://dashscope.aliyuncs.com/compatible-mode/v1', model: 'qwen3-vl-plus' }
-
 const dataUrl = (blob: Blob) =>
   new Promise<string>((resolve, reject) => {
     const reader = new FileReader()
@@ -74,22 +68,7 @@ const dataUrl = (blob: Blob) =>
 
 export async function recognise(photo: Blob, hint: string, service: Service, signal?: AbortSignal): Promise<Guess[]> {
   const text = hint ? `${PROMPT}\n补充说明：${hint}` : PROMPT
-  const response = await fetch(`${service.base.replace(/\/+$/, '')}/chat/completions`, {
-    method: 'POST',
-    signal,
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${service.key}` },
-    body: JSON.stringify({
-      model: service.model,
-      temperature: 0,
-      messages: [{ role: 'user', content: [{ type: 'image_url', image_url: { url: await dataUrl(photo) } }, { type: 'text', text }] }],
-    }),
-  })
-  if (response.status === 401 || response.status === 403) throw new Error('密钥不对，或者没有开通这个模型。请到“拍照设置”检查。')
-  if (response.status === 429) throw new Error('太频繁，或者账户额度用完了。等一会儿再试，或到服务商那里看看余额。')
-  if (!response.ok) throw new Error(`服务商返回了错误（${response.status}）。请检查模型名称，或稍后再试。`)
-  const answer = (await response.json()) as { choices?: { message?: { content?: unknown } }[] }
-  const content = answer.choices?.[0]?.message?.content
-  if (typeof content !== 'string') throw new Error('没有看懂 AI 的回复，请再试一次。')
+  const content = await complete(service, [{ type: 'image_url', image_url: { url: await dataUrl(photo) } }, { type: 'text', text }], signal)
   try {
     return readAnswer(content)
   } catch {

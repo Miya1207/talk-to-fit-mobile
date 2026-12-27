@@ -22,7 +22,9 @@ export type Program = {
   days: TrainingDay[]
   status: 'active' | 'done'
   /** Missing in plans made before December 28, 2026. */
-  goal?: 'muscle' | 'strength' | 'fat'
+  goal?: 'muscle' | 'strength' | 'fat' | 'jump' | 'speed' | 'run' | 'ball'
+  /** Written by the assistant that the person connected. */
+  ai?: boolean
   level?: 'new' | 'some' | 'much'
   /** The day of the week of each workout, 0 is Sunday. Missing in older plans, like the next one. */
   weekdays?: number[]
@@ -70,11 +72,14 @@ class AppDB extends Dexie {
   eaten!: EntityTable<Eaten, 'id'>
   foods!: EntityTable<OwnFood, 'id'>
   weights!: EntityTable<{ date: string; kg: number }, 'date'>
+  /** Results of jumps, sprints and runs. */
+  tests!: EntityTable<{ id?: number; kind: string; date: string; value: number }, 'id'>
 
   constructor() {
     super('fit3d')
     this.version(1).stores({ programs: '++id, status', sessions: '++id, programId, date' })
     this.version(2).stores({ eaten: '++id, date', foods: '++id', weights: 'date' })
+    this.version(3).stores({ tests: '++id, kind' })
   }
 }
 

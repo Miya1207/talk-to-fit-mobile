@@ -1,12 +1,16 @@
 import { db, type Exercise, type Program, type Session, type SetLog } from './db'
+import { GENTLE, hardOn, loadLimits, SITES, type Limit, type Site } from '../body/pain'
+import { askBody, type Move } from '../body/ui'
+import { aiPlan, aiSettings } from '../coach/ui'
+import { loadTaken, SUPPLEMENTS, type Supplement } from '../diet/supplements'
 import { clashes, between, layout, local, nextDay, pace, tired, verdict, type Check, type Pace } from './recovery'
-import { aim, choices, generate, GOALS, minutes, PARTS, shape, SLOTS, STYLES, suggestedParts, type Gear, type Goal, type Level, type Part, type Style, type Wish } from './generate'
-import { setsForWeek } from './progression'
-import { coverage, ENOUGH, GROUPS, weekly, type Group, type Worked } from './volume'
+import { aim, choices, generate, GOALS, isSport, sportDays, SPORTS, minutes, PARTS, shape, SLOTS, STYLES, suggestedParts, type Gear, type Goal, type Level, type Part, type Style, type Wish } from './generate'
+import { bestSet, estimated1RM, setsForWeek } from './progression'
+import { coverage, ENOUGH, GROUPS, weekly, type Group } from './volume'
 import { findOrCreateSession, isBodyweight, logFor, nextWorkout, spare } from './training'
 import { downloadAll, offlineState, removeAll } from './offline'
 
-type Entry = Worked & { name: string; english: string }
+type Entry = Move
 type Child = Node | string | null | false
 
 const $ = (id: string) => document.getElementById(id)!
@@ -28,7 +32,7 @@ const LEVEL: Record<Level, string> = { new: '新手（不到半年）', some: '�
 let loading: { text: string; tell: (text: string) => void; end: () => void } | null = null
 let failed = false
 
-export function startPlanner(entries: Entry[], openExercise: (id: string) => void, openLibrary: () => void) {
+export function startPlanner(entries: Entry[], openExercise: (id: string, mistake?: string) => void, openLibrary: () => void) {
   const root = $('plan')
   const byEnglish = new Map(entries.map((e) => [e.english, e]))
   const byId = new Map(entries.map((e) => [e.id, e]))
@@ -38,6 +42,9 @@ export function startPlanner(entries: Entry[], openExercise: (id: string) => voi
   const find = (id: string) => byId.get(id)
   /** Workouts that the person started without the questions. */
   const skipped = new Set<number>()
+  const limits = () => loadLimits(remembered('limits'))
+  /** The wish, without what hurts right now. */
+  const wanted = (): Wish => ({ ...wish, avoid: limits().map((l) => l.site) })
   let session: Session | null = null
 
   function draw(...children: Child[]) {
@@ -93,16 +100,21 @@ export function startPlanner(entries: Entry[], openExercise: (id: string) => voi
             h('button', { id: 'start', className: wait ? '' : 'main', onclick: () => void train(program, next.week, next.dayIndex) }, open ? '继续训练' : wait ? '今天就想练' : '开始训练'),
           )
         : h('button', { className: 'main', onclick: () => form() }, '制定下一个计划'),
+      ...limits().map((l) => painCard(program, l, now)),
       weekCard(program),
-      recoveryCard(ready, learned, now),
+      recoveryCard(ready, learned, now, every),
       h('h3', {}, '本计划的训练日'),
       !program.goal && h('p', { className: 'hint' }, '训练规则已经按研究更新。你现在的计划是旧规则生成的，点下面的“重新制定计划”就能用新规则，训练记录会保留。'),
       ...program.days.map((_, i) => dayCard(program, i, next?.week ?? program.weeks)),
       checkCard(program, program.weekdays ?? []),
       volumeCard(program),
+      isSport(program.goal ?? 'muscle') && (await testsCard()),
+      progressCard(every),
       await history(),
+      h('button', { id: 'wrong', onclick: () => trouble(null, program) }, '哪里疼、哪里发力不对'),
       h('button', { onclick: () => form(program) }, '重新制定计划 / 换部位'),
       offline(program),
+      h('button', { className: 'plain', onclick: () => aiSettings() }, 'AI 设置'),
       backup(),
     )
   }
@@ -126,7 +138,7 @@ export function startPlanner(entries: Entry[], openExercise: (id: string) => voi
     )
   }
 
-  function recoveryCard(ready: Map<Group, string>, learned: ReturnType<typeof pace>, now: string) {
+  function recoveryCard(ready: Map<Group, string>, learned: ReturnType<typeof pace>, now: string, sessions: Session[]) {
     const label = { slow: '偏慢', normal: '一般', fast: '偏快' }[learned.pace]
     const why =
       learned.seen < 4
@@ -138,8 +150,22 @@ export function startPlanner(entries: Entry[], openExercise: (id: string) => voi
       h('summary', {}, h('b', {}, ready.size ? `恢复情况：${ready.size} 个部位还没恢复` : '恢复情况：都恢复好了')),
       ...(Object.keys(GROUPS) as Group[]).map((g) => h('div', { className: 'row' }, h('span', {}, GROUPS[g].label), h('span', { className: 'quiet' }, ready.has(g) ? `预计${dayName(ready.get(g)!, now)}恢复` : '可以练'))),
       h('p', {}, `你的恢复速度：${label}`),
+      ...supplementEffect(sessions),
       h('p', { className: 'quiet' }, `${why}这是估计，不是测量；身体觉得累，就多休息。`),
     )
+  }
+
+  /** Compares the workouts before and after a supplement was started. One person's log, no proof. */
+  function supplementEffect(sessions: Session[]) {
+    const taken = loadTaken(remembered('taken'))
+    return (Object.keys(taken) as Supplement[]).map((s) => {
+      const from = taken[s]!
+      const [before, after] = [sessions.filter((x) => local(x.date) < from), sessions.filter((x) => local(x.date) >= from)].map((list) => pace(list))
+      const { label } = SUPPLEMENTS[s]
+      if (before.seen < 4 || after.seen < 4) return h('p', { className: 'quiet' }, `${label}：吃之前和之后各有 4 次能比较的训练，才能看出你的恢复有没有变化（现在 ${before.seen} 次和 ${after.seen} 次）。`)
+      const [a, b] = [before, after].map((x) => Math.round((100 * x.bad) / x.seen))
+      return h('p', {}, `${label}：吃之前没恢复好的占 ${a}%，吃之后 ${b}%。${Math.abs(a - b) < 25 ? '看不出明显差别。' : '有差别，但也可能是睡眠、饮食或训练变了。'}`)
+    })
   }
 
   /** What the research would say about a plan. */
@@ -154,9 +180,20 @@ export function startPlanner(entries: Entry[], openExercise: (id: string) => voi
     const much = (Object.keys(GROUPS) as Group[]).filter((g) => program.days.some((d) => weekly([d], g, 'maxSets', find) > ENOUGH)).map((g) => GROUPS[g])
     const close = clashes(program.days, on, find, 1, speed).map((c) => GROUPS[c.group])
     const line = (good: boolean, yes: string, no: string) => h('li', { className: good ? 'yes' : 'no' }, good ? yes : no)
-    const lines = [
+    const sport = isSport(wishOf.goal)
+    const jumps = program.days.map((d) => d.exercises.filter((e) => ['jump', 'hop', 'bound'].includes(e.slot)).reduce((n, e) => n + e.maxSets * e.repMax, 0))
+    const legs = cover.filter((c) => ['quad', 'ham', 'glute'].includes(c.group))
+    const sportLines = [
+      line(legs.every((c) => c.days >= 2), '腿和臀每周练力量 2 次以上', '腿和臀每周不到 2 次'),
+      line(jumps.some((n) => n > 0), `每周约 ${jumps.reduce((a, b) => a + b, 0)} 跳`, '没有安排跳跃'),
+      line(jumps.every((n) => n <= 80) && jumps.reduce((a, b) => a + b, 0) <= 250, '跳跃总数不过量（每次 80 跳、每周 250 跳以内）', '跳得太多，容易伤小腿和膝盖'),
+    ]
+    const sizeLines = [
       line(!once.length && !none.some((c) => !c.small), '每个大肌群每周练到 2 次以上', `${names([...none.filter((c) => !c.small), ...once])}每周不到 2 次。总组数够的话增肌差别不大，但对力量不利`),
       line(!few.length, '大肌群每周的组数够', `${names(few)}每周组数偏少。加一天，或每次多练一会儿`),
+    ]
+    const lines = [
+      ...(sport ? sportLines : sizeLines),
       line(!much.length, `每次训练，一块肌肉不超过 ${ENOUGH} 组`, `${names(much)}一次练得太多，后面的组收益很小`),
       line(!close.length, '同一块肌肉两次之间休息够', `${names(close)}有时隔得太近。换一天练，或减少每周天数`),
       line(core.days >= 2, `核心每周练 ${core.days} 次`, core.end ? '核心每周只练 1 次' : '没有安排核心'),
@@ -168,6 +205,156 @@ export function startPlanner(entries: Entry[], openExercise: (id: string) => voi
       h('summary', {}, h('b', {}, bad ? `对照研究：${lines.length - bad} 项合适，${bad} 项要注意` : `对照研究：${lines.length} 项都合适`)),
       h('ul', { className: 'checked' }, ...lines),
       h('p', { className: 'quiet' }, '每一项的论文出处，在“说明 → 训练计划的依据”。'),
+    )
+  }
+
+  /** Opens the questions about pain or a strange feeling. */
+  function trouble(id: string | null, program: Program | null) {
+    const moves = [...new Set((program?.days ?? []).flatMap((d) => d.exercises.map((e) => e.id)))].map((x) => byId.get(x)).filter((m): m is Entry => m !== undefined)
+    askBody(id ? (byId.get(id) ?? null) : null, moves, { show: openExercise, protect: (site, score) => protect(site, score, program), rest: () => void home() })
+  }
+
+  /** Takes out the exercises that load a sore place, and remembers them for later. */
+  async function protect(site: Site, score: number, program: Program | null) {
+    const before = limits()
+    const sites = [...new Set([...before.map((l) => l.site), site])]
+    const changed: Limit['changed'] = []
+    const told: string[] = []
+    if (program)
+      program.days.forEach((d, day) => {
+        for (let index = d.exercises.length - 1; index >= 0; index--) {
+          const from = d.exercises[index]
+          if (!hardOn(english(from.id), sites)) continue
+          const taken = new Set(d.exercises.map((x) => x.id))
+          const to = [...choices(from.slot, { gear: wish.gear, level: wish.level, avoid: sites }), ...(GENTLE[from.slot] ?? []).filter((n) => wish.gear === 'gym' && !hardOn(n, sites))].map((n) => byEnglish.get(n)).find((x) => x && !taken.has(x.id))
+          changed.push({ day, index, from, to: to?.id ?? null })
+          if (to) d.exercises[index] = { ...from, id: to.id, name: to.name, ...shape(from.slot, { ...wish, goal: program.goal ?? wish.goal, gear: isBodyweight(to.english) ? 'body' : 'gym' }) }
+          else if (d.exercises.length > 1) d.exercises.splice(index, 1)
+          else changed.pop()
+          told.push(to ? `${from.name} → ${to.name}` : `去掉 ${from.name}`)
+        }
+      })
+    if (program && changed.length) await db.programs.put(program)
+    const old = before.find((l) => l.site === site)
+    const next: Limit = { site, score, since: old?.since ?? local(), asked: local(), programId: program?.id, changed: [...(old?.changed ?? []), ...changed] }
+    remember('limits', JSON.stringify([...before.filter((l) => l.site !== site), next]))
+    if (session && program) {
+      // Today's workout too, except for what is already done.
+      const s = session
+      const kept = []
+      for (const e of s.exercises) {
+        if (!hardOn(english(e.id), sites) || e.sets.some((x) => x.done)) {
+          kept.push(e)
+          continue
+        }
+        const swap = changed.find((c) => c.day === s.dayIndex && c.from.id === e.id)
+        const to = swap?.to && program.days[s.dayIndex].exercises.find((x) => x.id === swap.to)
+        if (to) kept.push(await logFor(to, english(to.id), e.sets.length, s.id))
+      }
+      if (kept.length) s.exercises = kept
+      await save()
+      drawSession(program)
+    } else await home()
+    return [...new Set(told)]
+  }
+
+  /** Asks every day how a sore place is doing. */
+  function painCard(program: Program, l: Limit, now: string) {
+    const place = SITES[l.site]
+    const days = between(l.since, now)
+    const store = (next: Limit[]) => remember('limits', JSON.stringify(next))
+    const better = async () => {
+      if (l.programId === program.id)
+        for (const c of [...l.changed].reverse()) {
+          const list = program.days[c.day]?.exercises
+          if (!list || list.some((e) => e.id === c.from.id)) continue
+          // Something else may hurt still.
+          if (hardOn(english(c.from.id), limits().filter((x) => x.site !== l.site).map((x) => x.site))) continue
+          const at = c.to ? list.findIndex((e) => e.id === c.to) : -1
+          if (at >= 0) list[at] = c.from
+          else if (!c.to) list.splice(Math.min(c.index, list.length), 0, c.from)
+        }
+      await db.programs.put(program)
+      store(limits().filter((x) => x.site !== l.site))
+      await home()
+      note('太好了，原来的动作换回来了。第一周重量先减两成。')
+    }
+    const same = async () => {
+      store(limits().map((x) => (x.site === l.site ? { ...x, asked: now } : x)))
+      await home()
+      note(days >= 14 ? '已经两周多了还疼，建议去骨科或运动医学科看一下。' : '好，继续避开。明天再问你。')
+    }
+    return h(
+      'section',
+      { className: 'card', data: { pain: l.site } },
+      h('h2', {}, `${place}：正在避开加重它的动作`),
+      h('p', {}, l.asked < now ? `今天${place}怎么样？` : `已经 ${days + 1} 天。疼得更厉害、发麻或没力气，就去看医生。`),
+      days >= 14 && h('p', { className: 'hint' }, '超过两周了，建议去骨科或运动医学科看一下。'),
+      h('div', { className: 'tools' }, h('button', { data: { better: l.site }, onclick: () => void better() }, '不疼了'), h('button', { onclick: () => void same() }, '差不多'), h('button', { onclick: () => trouble(null, program) }, '更疼了')),
+    )
+  }
+
+  /** Lighter sets before the first heavy exercises. */
+  function warmup(e: Exercise & { targetWeight: number | null }, index: number) {
+    const w = e.targetWeight ?? 0
+    if (index > 1 || w < 30 || !SLOTS[e.slot].big) return null
+    const at = (part: number) => Math.round((w * part) / 2.5) * 2.5
+    return h('p', { className: 'quiet' }, `热身：${at(0.5)} 公斤 × 8，${at(0.7)} × 4${w >= 60 ? `，${at(0.85)} × 2` : ''}`)
+  }
+
+  /** The estimated best of every exercise, first and now. */
+  function progressCard(sessions: Session[]) {
+    const best = new Map<string, { name: string; list: number[] }>()
+    for (const s of sessions.filter((x) => x.finished).sort((a, b) => a.date.localeCompare(b.date)))
+      for (const e of s.exercises) {
+        const top = bestSet(e.sets.filter((x) => (x.weight ?? 0) > 0))
+        if (!top) continue
+        const row = best.get(e.id) ?? { name: e.name, list: [] }
+        row.list.push(estimated1RM(top))
+        best.set(e.id, row)
+      }
+    const rows = [...best.values()].filter((r) => r.list.length >= 2).sort((a, b) => b.list.length - a.list.length).slice(0, 8)
+    if (!rows.length) return null
+    return h(
+      'details',
+      { className: 'card', id: 'progress' },
+      h('summary', {}, h('b', {}, '力量进步')),
+      ...rows.map((r) => {
+        const [low, high] = [Math.min(...r.list), Math.max(...r.list)]
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+        line.setAttribute('viewBox', '0 0 80 24')
+        line.setAttribute('aria-hidden', 'true')
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'polyline')
+        path.setAttribute('points', r.list.map((v, i) => `${2 + (76 * i) / (r.list.length - 1)},${22 - (20 * (v - low)) / Math.max(high - low, 1)}`).join(' '))
+        line.append(path)
+        const change = Math.round((100 * (r.list.at(-1)! - r.list[0])) / r.list[0])
+        return h('div', { className: 'grow' }, h('span', {}, r.name), line, h('span', {}, `${Math.round(r.list.at(-1)!)} 公斤`, h('small', {}, ` ${change >= 0 ? '+' : ''}${change}%`)))
+      }),
+      h('p', { className: 'quiet' }, '数字是按重量和次数估算的“最多能举一次的重量”，不用真的去试。'),
+    )
+  }
+
+  /** Tests for jumping and running, every few weeks. */
+  async function testsCard() {
+    const KINDS: Record<string, [string, string, boolean]> = { jump: ['原地摸高', '厘米', true], broad: ['立定跳远', '厘米', true], sprint: ['30 米冲刺', '秒', false], run: ['5 公里', '分钟', false] }
+    const all = await db.tests.toArray()
+    return h(
+      'details',
+      { className: 'card', id: 'tests' },
+      h('summary', {}, h('b', {}, '成绩测试')),
+      h('p', { className: 'quiet' }, '每 3–4 周测一次，休息好再测，每次条件尽量一样。'),
+      ...Object.entries(KINDS).map(([kind, [label, unit, up]]) => {
+        const list = all.filter((t) => t.kind === kind).sort((a, b) => a.date.localeCompare(b.date) || a.id! - b.id!)
+        const input = h('input', { type: 'text', inputMode: 'decimal', ariaLabel: label, autocomplete: 'off' })
+        const add = async () => {
+          const value = parseFloat(input.value.replace(/[,，。]/g, '.'))
+          if (!(value > 0 && value < 1000)) return note('请填一个数字。')
+          await db.tests.add({ kind, date: local(), value })
+          await home()
+        }
+        const change = list.length > 1 ? Math.round((list.at(-1)!.value - list[0].value) * 100) / 100 : 0
+        return h('div', {}, h('div', { className: 'tools' }, h('label', { className: 'field' }, h('span', {}, label), input, h('small', {}, unit)), h('button', { data: { test: kind }, onclick: () => void add() }, '记录')), list.length > 0 && h('p', { className: 'quiet' }, `最近：${list.slice(-4).map((t) => t.value).join(' → ')} ${unit}${change ? `，比第一次${change > 0 === up ? '进步' : '退步'} ${Math.abs(change)} ${unit}` : ''}`))
+      }),
     )
   }
 
@@ -238,6 +425,10 @@ export function startPlanner(entries: Entry[], openExercise: (id: string) => voi
       )
     const choose = (change: Partial<Wish>) => {
       wish = { ...wish, ...change }
+      if (isSport(wish.goal) && !sportDays(wish.goal).includes(wish.days)) {
+        wish.days = Math.min(Math.max(...sportDays(wish.goal)), wish.days)
+        change = { ...change, days: wish.days }
+      }
       const usual = suggestedParts(wish.days)
       if (change.days) {
         wish.parts = usual.map((p, i) => wish.parts[i] ?? p)
@@ -263,8 +454,8 @@ export function startPlanner(entries: Entry[], openExercise: (id: string) => voi
           return h('button', { type: 'button', ariaPressed: String(has), data: { part }, onclick: toggle }, PARTS[part].label)
         }),
       )
-    const empty = wish.style === 'custom' && wish.parts.slice(0, wish.days).some((p) => !p.length)
-    const preview = empty ? null : generate(wish, (name) => byEnglish.get(name), paceFor())
+    const empty = !isSport(wish.goal) && wish.style === 'custom' && wish.parts.slice(0, wish.days).some((p) => !p.length)
+    const preview = empty ? null : generate(wanted(), (name) => byEnglish.get(name), paceFor())
     const about: Record<Style, string> = {
       auto: '按你的天数，选最容易做到“每块肌肉每周 2 次、中间休息够”的分法：2–3 天练全身，4 天上下肢分开，5 天混合，6 天推拉腿。',
       parts: '每次集中练一两个部位。总组数一样时，和全身练的增肌效果差不多。',
@@ -278,12 +469,14 @@ export function startPlanner(entries: Entry[], openExercise: (id: string) => voi
       h('button', { className: 'plain back', onclick: openLibrary }, '先看看 3D 动作库 ›'),
       h('h1', {}, '制定训练计划'),
       h('p', { className: 'quiet' }, '选好下面几项，自动排出 6 周计划。每个动作都能看 3D 演示，也能换。'),
-      pick<Goal>('目标', 'goal', Object.entries(GOALS) as [Goal, string][]),
-      pick<number>('每周练几天', 'days', [2, 3, 4, 5, 6].map((n) => [n, `${n} 天`])),
-      pick<Style>('怎么分', 'style', (Object.entries(STYLES) as [Style, string][]).filter(([s]) => s !== 'ppl' || wish.days > 2)),
-      h('p', { className: 'quiet' }, about[wish.style]),
-      ...(wish.style === 'custom' ? wish.parts.slice(0, wish.days).map((_, i) => partsOf(i)) : []),
-      ['parts', 'ppl', 'half', 'custom'].includes(wish.style) &&
+      pick<Goal>('练身材和力量', 'goal', (Object.entries(GOALS) as [Goal, string][]).filter(([g]) => !isSport(g))),
+      pick<Goal>('练运动能力', 'goal', SPORTS.map((g) => [g, GOALS[g]])),
+      isSport(wish.goal) && h('p', { className: 'quiet' }, SPORT_ABOUT[wish.goal]),
+      pick<number>(isSport(wish.goal) ? '每周做几次力量训练' : '每周练几天', 'days', (isSport(wish.goal) ? sportDays(wish.goal) : [2, 3, 4, 5, 6]).map((n) => [n, `${n} 天`])),
+      !isSport(wish.goal) && pick<Style>('怎么分', 'style', (Object.entries(STYLES) as [Style, string][]).filter(([s]) => s !== 'ppl' || wish.days > 2)),
+      !isSport(wish.goal) && h('p', { className: 'quiet' }, about[wish.style]),
+      ...(wish.style === 'custom' && !isSport(wish.goal) ? wish.parts.slice(0, wish.days).map((_, i) => partsOf(i)) : []),
+      !isSport(wish.goal) && ['parts', 'ppl', 'half', 'custom'].includes(wish.style) &&
         h(
           'fieldset',
           {},
@@ -312,6 +505,8 @@ export function startPlanner(entries: Entry[], openExercise: (id: string) => voi
       preview && weekCard(preview),
       preview && checkCard(preview, preview.weekdays ?? [], true),
       h('button', { id: 'make', className: 'main', disabled: empty, onclick: () => void make() }, '生成计划'),
+      h('button', { id: 'custom', disabled: empty, onclick: () => void coach(old) }, '让 AI 按你的情况定制（可选）'),
+      limits().length > 0 && h('p', { className: 'hint' }, `会避开加重${limits().map((l) => SITES[l.site]).join('、')}的动作。`),
       old ? h('button', { className: 'plain', onclick: () => void home() }, '取消') : null,
       old ? h('p', { className: 'quiet' }, '新计划会替换当前计划，训练记录会保留。') : null,
       h('p', { className: 'quiet' }, '计划按固定规则生成，不能代替教练或医生。有伤病、心血管问题或怀孕，先问医生。训练中胸痛、头晕或关节刺痛，请立刻停下。'),
@@ -324,8 +519,23 @@ export function startPlanner(entries: Entry[], openExercise: (id: string) => voi
   /** What the log says about recovery, or else the sleep. */
   const paceFor = (): Pace => (wish.sleep === 'poor' ? 'slow' : speed)
 
+  async function coach(old?: Program) {
+    let body = null
+    try {
+      const d = JSON.parse(remembered('diet') || 'null')
+      if (d && typeof d === 'object' && Number.isFinite(d.weight)) body = { sex: d.sex, age: d.age, height: d.height, weight: d.weight, goal: d.goal }
+    } catch {
+      // Goes on without the numbers.
+    }
+    const facts = { wish: wanted(), pace: paceFor(), limits: limits(), taken: loadTaken(remembered('taken')), body, sessions: await db.sessions.toArray(), now: old ?? null, note: '', answers: [] }
+    aiPlan(facts, byEnglish, (p) => checkCard(p, p.weekdays ?? [], true), (p) => void use(p))
+  }
+
   async function make() {
-    const program = generate(wish, (name) => byEnglish.get(name), paceFor())
+    await use(generate(wanted(), (name) => byEnglish.get(name), paceFor()))
+  }
+
+  async function use(program: Program) {
     await db.transaction('rw', db.programs, async () => {
       await db.programs.where({ status: 'active' }).modify({ status: 'done' })
       await db.programs.add(program)
@@ -409,6 +619,7 @@ export function startPlanner(entries: Entry[], openExercise: (id: string) => voi
       h('h1', {}, program.days[s.dayIndex].name),
       h('p', { className: 'quiet' }, `第 ${s.week} 周 · 每组结束时，感觉还能再做 ${spare(program, s.week) + (s.check && verdict(s.check) !== 'go' ? 1 : 0)} 次左右就停`),
       h('p', { className: 'hint' }, '正式组之前，先用很轻的重量热身 1–2 组。'),
+      isSport(program.goal ?? 'muscle') && program.level !== 'new' && s.exercises.some((e) => e.slot === 'squat') && s.exercises.some((e) => e.slot === 'jump' || e.slot === 'bound') && h('p', { className: 'told' }, '深蹲和跳可以穿插着做：做 1 组深蹲，休息 2–3 分钟，再全力跳 1 组。'),
       ...s.exercises.map((_, i) => exerciseCard(program, i)),
       h('button', { id: 'finish', className: 'main', onclick: () => void finish() }, '完成训练'),
     )
@@ -427,7 +638,8 @@ export function startPlanner(entries: Entry[], openExercise: (id: string) => voi
       h('p', { className: 'quiet' }, `${e.repMin}–${e.repMax} 次 · 休息 ${e.rest} 秒`),
       h('p', {}, e.note),
       e.previous.length > 0 && h('p', { className: 'quiet' }, `上次：${e.previous.map(setText).join('，')}`),
-      h('div', { className: 'tools' }, h('button', { onclick: () => openExercise(e.id) }, '看 3D 动作'), h('button', { onclick: () => swap(program, index) }, '换动作')),
+      h('div', { className: 'tools' }, h('button', { onclick: () => openExercise(e.id) }, '看 3D 动作'), h('button', { onclick: () => swap(program, index) }, '换动作'), h('button', { data: { wrong: e.id }, onclick: () => trouble(e.id, program) }, '不对劲')),
+      warmup(e, index),
       h('div', { className: 'set head' }, h('span', {}, '组'), h('span', {}, body ? '负重 kg' : '重量 kg'), h('span', {}, '次数'), h('span', {}, '完成')),
       ...e.sets.map((set, n) => {
         const weight = number(set.weight, body ? '自重' : '—', 'decimal', (v) => ((set.weight = v), void save()))
@@ -510,6 +722,9 @@ export function startPlanner(entries: Entry[], openExercise: (id: string) => voi
       weights: await db.weights.toArray(),
       // The key of the photo service stays on the phone.
       diet: remembered('diet'),
+      taken: remembered('taken'),
+      limits: remembered('limits'),
+      tests: await db.tests.toArray(),
     })
     return new File([text], `健身备份-${new Date().toLocaleDateString('sv')}.json`, { type: 'application/json' })
   }
@@ -641,25 +856,28 @@ export function startPlanner(entries: Entry[], openExercise: (id: string) => voi
         for (const p of data.programs as Program[]) if (!Array.isArray(p.days) || !p.days.every((d) => Array.isArray(d.exercises))) throw new Error('format')
         for (const s of data.sessions as Session[]) if (!Array.isArray(s.exercises) || !s.exercises.every((e) => Array.isArray(e.sets) && e.slot in SLOTS)) throw new Error('format')
         const nutrients = (x: Record<string, unknown>) => ['kcal', 'protein', 'carbs', 'fat', 'grams'].every((k) => Number.isFinite(x[k]))
-        for (const key of ['eaten', 'foods', 'weights']) if (data[key] !== undefined && !Array.isArray(data[key])) throw new Error('format')
+        for (const key of ['eaten', 'foods', 'weights', 'tests']) if (data[key] !== undefined && !Array.isArray(data[key])) throw new Error('format')
         if (!(data.eaten ?? []).every((x: Record<string, unknown>) => typeof x.date === 'string' && typeof x.name === 'string' && nutrients(x))) throw new Error('format')
         if (!(data.foods ?? []).every((x: { name: unknown; per100: unknown }) => typeof x.name === 'string' && Array.isArray(x.per100) && x.per100.length === 4 && x.per100.every(Number.isFinite))) throw new Error('format')
         if (!(data.weights ?? []).every((x: { date: unknown; kg: unknown }) => typeof x.date === 'string' && Number.isFinite(x.kg))) throw new Error('format')
+        if (!(data.tests ?? []).every((x: { kind: unknown; date: unknown; value: unknown }) => typeof x.kind === 'string' && typeof x.date === 'string' && Number.isFinite(x.value))) throw new Error('format')
         const dialog = h('dialog', {})
         const replace = async () => {
-          await db.transaction('rw', [db.programs, db.sessions, db.eaten, db.foods, db.weights], async () => {
+          await db.transaction('rw', [db.programs, db.sessions, db.eaten, db.foods, db.weights, db.tests], async () => {
             await db.programs.clear()
             await db.sessions.clear()
             await db.programs.bulkAdd(data.programs)
             await db.sessions.bulkAdd(data.sessions)
             // Older backups have no food in them: then what is on the phone stays.
-            for (const key of ['eaten', 'foods', 'weights'] as const) {
+            for (const key of ['eaten', 'foods', 'weights', 'tests'] as const) {
               if (!data[key]) continue
               await db.table(key).clear()
               await db.table(key).bulkAdd(data[key])
             }
           })
           if (typeof data.diet === 'string' && data.diet) remember('diet', data.diet)
+          if (typeof data.taken === 'string') remember('taken', JSON.stringify(loadTaken(data.taken)))
+          if (typeof data.limits === 'string') remember('limits', JSON.stringify(loadLimits(data.limits).filter((l) => l.changed.every((c) => c.from.slot in SLOTS))))
           dispatchEvent(new Event('restored'))
           dialog.close()
           await home()
@@ -722,6 +940,13 @@ const dayName = (date: string, now: string) => {
   return ahead === 0 ? '今天' : ahead === 1 ? '明天' : `周${'日一二三四五六'[new Date(`${date}T12:00:00`).getDay()]}（${day(`${date}T12:00:00`)}）`
 }
 const setText = (s: SetLog) => (s.weight ? `${s.weight} kg × ${s.reps ?? 0}` : `${s.reps ?? 0} 次`)
+
+const SPORT_ABOUT: Record<string, string> = {
+  jump: '每周 2 天先跳、再练大重量的腿。每次跳跃都用全力，次数不多，中间休息够。更多天数加的是上半身，不是更多跳跃。',
+  speed: '每周 2 天练向前跳、快速提拉和大重量的腿，加上大腿后侧。冲刺本身要在操场上练：每周 1–2 次，跑 4–6 趟 20–30 米，每趟走回来休息够。',
+  run: '每周 2–3 次大重量、少次数的力量，加少量弹跳，帮你跑得更省力。跑步照你自己的计划来；力量课尽量别放在长跑或间歇的前一天。',
+  ball: '篮球、足球、羽毛球这类运动都适合：跳、变向、大腿内外侧、上肢推拉都练到。比赛前一两天不要练腿。',
+}
 
 const EVERY = { each: '每次', week: '每周一次', never: '关闭' }
 export const APPLE = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)

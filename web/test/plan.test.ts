@@ -4,7 +4,7 @@ import { generate, minutes, SLOTS, STYLES, suggestedParts, type Style, type Gear
 import { isBodyweight, spare, target } from '../src/plan/training'
 import type { Session, SetLog } from '../src/plan/db'
 import { clashes, layout, nextDay, pace, plus, restDays, tired, verdict, worse } from '../src/plan/recovery'
-import { coverage, ENOUGH, GROUPS, weekly, type Group } from '../src/plan/volume'
+import { coverage, ENOUGH, GROUPS, POWER, weekly, type Group } from '../src/plan/volume'
 
 const usual = { time: 90, sleep: 'good', twice: true, weekdays: [] as number[] } as const
 
@@ -33,7 +33,7 @@ describe('plans', () => {
           }
   })
   it('asks for a weight with every loaded exercise', () => {
-    const loaded = Object.values(SLOTS).flatMap((s) => [...s.gym, ...s.dumbbell]).filter(isBodyweight)
+    const loaded = Object.entries(SLOTS).filter(([k]) => !POWER.has(k) && k !== 'groin').map(([, s]) => s).flatMap((s) => [...s.gym, ...s.dumbbell]).filter(isBodyweight)
     expect([...new Set(loaded)]).toEqual(['Stability Ball Leg Curl', 'Pull Ups', 'Hanging Knee Raises', 'Dead Bug', 'Reverse Crunch'])
   })
   it('adds reps without a weight, and never adds weight to them', () => {

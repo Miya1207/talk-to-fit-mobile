@@ -1058,3 +1058,47 @@ dialog textarea {
   color: var(--quiet);
   font-size: 13px;
 }
+.alarm {
+  border: 2px solid var(--accent);
+  background: #fdeceb;
+  font-weight: 700;
+}
+#body .steps > button,
+#coach .steps > button {
+  width: 100%;
+}
+#coach pre {
+  overflow: auto;
+  max-height: 240px;
+  margin: 8px 0 0;
+  font: 12px/1.5 system-ui, sans-serif;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.field input[type='range'] {
+  flex: 1;
+  min-width: 0;
+}
+select {
+  max-width: 100%;
+}
+.grow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 80px 6.5em;
+  gap: 8px;
+  align-items: center;
+  min-height: 40px;
+}
+.grow > :last-child {
+  text-align: right;
+}
+.grow svg {
+  width: 80px;
+  height: 24px;
+}
+.grow polyline {
+  fill: none;
+  stroke: var(--good);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}

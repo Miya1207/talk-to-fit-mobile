@@ -1,0 +1,132 @@
+import { describe, expect, it } from 'vitest'
+import catalog from '../../docs/d/catalog.json'
+import zh from '../src/zh.json'
+import { feel, FELT, FLAGS, flagsFor, GENTLE, hardOn, levelOf, loadLimits, reasons, SITES, type Report, type Site } from '../src/body/pain'
+import { allowed, prompt, readBody, readPlan, type Entry, type Facts } from '../src/coach/plan'
+import { loadTaken, steady, SUPPLEMENTS } from '../src/diet/supplements'
+import { generate, isSport, minutes, sportDays, SPORTS, suggestedParts, type Gear, type Goal, type Level, type Wish } from '../src/plan/generate'
+import { isBodyweight } from '../src/plan/training'
+import { clashes } from '../src/plan/recovery'
+import { coverage, ENOUGH, GROUPS, POWER, weekly, type Group } from '../src/plan/volume'
+
+const zhOf = (s: string) => (zh as Record<string, string>)[s] ?? s
+const all = new Map<string, Entry>(catalog.map((e) => [e.name, { id: e.id, name: zhOf(e.name), english: e.name, mistakes: e.mistakes, muscles: e.muscles.map((m) => ({ name: zhOf(m.name), english: m.name, share: m.share })) }]))
+const byId = new Map([...all.values()].map((e) => [e.id, e]))
+const find = (id: string) => byId.get(id)
+const base: Wish = { goal: 'muscle', gear: 'gym', level: 'some', days: 3, style: 'auto', parts: suggestedParts(3), time: 60, sleep: 'good', twice: true, weekdays: [] }
+const make = (w: Partial<Wish>) => generate({ ...base, ...w, parts: suggestedParts(w.days ?? 3) }, (n) => all.get(n), undefined, 1)
+const report: Report = { site: 'knee', type: 'dull', when: 'move', score: 2, since: 'today', flags: [] }
+
+describe('pain', () => {
+  it('sends serious signs to a doctor, whatever else is said', () => {
+    for (const site of Object.keys(SITES) as Site[]) for (const f of flagsFor(site)) expect(levelOf({ ...report, site, score: 0, flags: [f.id] })).toBe(f.level)
+    expect(flagsFor('chest').map((f) => f.id)).toContain('heart')
+    expect(flagsFor('lowback').map((f) => f.id)).toContain('cauda')
+    expect(levelOf(report)).toBe('watch')
+    expect(levelOf({ ...report, type: 'sharp' })).toBe('change')
+    expect(levelOf({ ...report, score: 5 })).toBe('change')
+    expect(levelOf({ ...report, score: 8 })).toBe('doctor')
+    expect(levelOf({ ...report, since: 'weeks' })).toBe('doctor')
+    expect(levelOf({ ...report, site: 'chest', when: 'always' })).toBe('doctor')
+    expect(new Set(FLAGS.map((f) => f.id)).size).toBe(FLAGS.length)
+  })
+  it('has a reason for every place, and for every place where a muscle may be felt', () => {
+    for (const site of Object.keys(SITES) as Site[]) for (const e of ['', 'Barbell Squat', 'Lat Pulldown', 'Dumbbell Curl']) expect(reasons(site, e).length, `${site} ${e}`).toBeGreaterThan(0)
+    const names = new Set(catalog.flatMap((e) => e.muscles.map((m) => m.name)))
+    for (const k of Object.keys(FELT)) if (k !== 'none') expect(names.has(k), k).toBe(true)
+    const row = all.get('Lat Pulldown')!
+    expect(feel(row.english, row.muscles, 'Lats').kind).toBe('main')
+    expect(feel(row.english, row.muscles, 'Biceps')).toMatchObject({ kind: 'helper' })
+    expect(feel(row.english, row.muscles, 'Biceps').tips.length).toBeGreaterThan(0)
+    expect(feel(row.english, row.muscles, 'Quads').kind).toBe('other')
+  })
+  it('leaves out what loads a sore place, and still fills the days', () => {
+    for (const n of Object.values(GENTLE).flat()) expect(all.has(n), n).toBe(true)
+    for (const site of Object.keys(SITES) as Site[]) for (const gear of ['gym', 'dumbbell', 'body'] as Gear[]) for (const goal of ['muscle', 'jump', 'ball'] as Goal[]) for (const days of [2, 3, 4]) {
+      const p = make({ avoid: [site], gear, goal, days })
+      for (const d of p.days) {
+        expect(d.exercises.length, `${site} ${gear} ${goal} ${d.name}`).toBeGreaterThanOrEqual(3)
+        for (const e of d.exercises) {
+          expect(hardOn(find(e.id)!.english, [site]), `${site} ${find(e.id)!.english}`).toBe(false)
+          if (gear === 'body') expect(isBodyweight(find(e.id)!.english), find(e.id)!.english).toBe(true)
+        }
+      }
+    }
+  })
+  it('reads only sound notes about pain', () => {
+    expect(loadLimits('nonsense')).toEqual([])
+    expect(loadLimits('[{"site":"moon"}]')).toEqual([])
+    expect(loadLimits('[{"site":"knee","since":"2026-12-28","asked":"2026-12-28","score":4,"changed":[]}]')).toHaveLength(1)
+  })
+})
+
+describe('sports', () => {
+  it('jumps while fresh, trains the legs twice, and keeps the number of jumps low', () => {
+    for (const goal of SPORTS) for (const gear of ['gym', 'dumbbell', 'body'] as Gear[]) for (const level of ['new', 'some', 'much'] as Level[]) for (const days of sportDays(goal)) {
+      const p = make({ goal, gear, level, days })
+      const at = `${goal} ${gear} ${level} ${days}`
+      expect(p.days, at).toHaveLength(days)
+      const jumps = p.days.map((d) => d.exercises.filter((e) => ['jump', 'hop', 'bound'].includes(e.slot)).reduce((n, e) => n + e.maxSets * e.repMax, 0))
+      expect(Math.max(...jumps), at).toBeLessThanOrEqual(80)
+      expect(jumps.reduce((a, b) => a + b, 0), at).toBeGreaterThanOrEqual(20)
+      for (const c of coverage(p, find)) if (['quad', 'glute', 'ham'].includes(c.group)) expect(c.days, `${at} ${c.group}`).toBeGreaterThanOrEqual(2)
+      for (const d of p.days) {
+        const first = d.exercises[0]
+        if (d.exercises.some((e) => POWER.has(e.slot))) expect(POWER.has(first.slot), `${at} ${d.name}`).toBe(true)
+        if (level === 'new') expect(d.exercises.some((e) => e.slot === 'clean')).toBe(false)
+        expect(minutes(d.exercises, (e) => e.maxSets), `${at} ${d.name}`).toBeLessThanOrEqual(65)
+      }
+      expect(clashes(p.days, p.weekdays!, find, 3, 'normal').filter((c) => ['quad', 'ham', 'glute'].includes(c.group)), at).toEqual([])
+    }
+    expect(isSport('muscle')).toBe(false)
+  })
+})
+
+describe('the assistant', () => {
+  const list = allowed(base, all)
+  const facts: Facts = { wish: base, pace: 'normal', limits: [], taken: { creatine: '2026-12-01' }, body: null, sessions: [], now: null, note: '周末打球', answers: [] }
+  const day = (exercises: unknown[]) => ({ name: '一天', exercises })
+  const good = ['machine-leg-press', 'barbell-bench-press', 'machine-seated-cable-row', 'seated-leg-curl'].map((id) => ({ id, sets: 3, setsLast: 4, repMin: 6, repMax: 10, rest: 120 }))
+  it('is told the limits, and only offered fitting exercises', () => {
+    const text = prompt(facts, list)
+    expect(text).toContain('周末打球')
+    expect(text).toContain('正好 3 个训练日')
+    expect(text.length).toBeLessThan(9000)
+    for (const [id] of list) expect(byId.has(id)).toBe(true)
+    const hurt = allowed({ ...base, avoid: ['knee'] }, all)
+    for (const { entry } of hurt.values()) expect(hardOn(entry.english, ['knee'])).toBe(false)
+  })
+  it('keeps a stranger inside the rules', () => {
+    for (const g of good) expect(list.has(g.id), g.id).toBe(true)
+    const wild = [{ id: 'barbell-bench-press', sets: 50, setsLast: 90, repMin: -3, repMax: 999, rest: 1 }, { id: '<img src=x onerror=alert(1)>', sets: 3 }, { id: 'dumbbell-bench-press', sets: 9 }, { id: 'cable-pec-fly', sets: 9 }, { id: 'push-up', sets: 9 }, ...good]
+    const d = readPlan('好的```json\n' + JSON.stringify({ days: [day(wild), day(good), day(good)], why: ['a', 5, 'b'], ask: ['q1', 'q2', 'q3', 'q4'] }) + '```', base, list, 'normal', 1)
+    expect(d.ask).toHaveLength(3)
+    expect(d.why).toEqual(['a', 'b'])
+    expect(d.fixed.length).toBe(2)
+    for (const x of d.program.days) {
+      expect(minutes(x.exercises, (e) => e.maxSets)).toBeLessThanOrEqual(65)
+      for (const g of Object.keys(GROUPS) as Group[]) expect(weekly([x], g, 'maxSets', find)).toBeLessThanOrEqual(ENOUGH)
+      for (const e of x.exercises) expect(e.startSets >= 1 && e.startSets <= e.maxSets && e.maxSets <= 6 && e.repMin >= 1 && e.repMin < e.repMax && e.repMax <= 30 && e.rest >= 45 && list.has(e.id)).toBe(true)
+    }
+    for (const bad of ['', '{}', '{"days":[]}', '{"days":[1,2,3]}', JSON.stringify({ days: [day(good)] })]) expect(() => readPlan(bad, base, list, 'normal')).toThrow()
+  })
+  it('reads advice about the body as plain text', () => {
+    expect(readBody('{"maybe":["a"],"try":["b"],"ask":[],"doctor":"c"}')).toMatchObject({ maybe: ['a'], doctor: 'c' })
+    expect(() => readBody('{"maybe":[]}')).toThrow()
+  })
+})
+
+describe('supplements', () => {
+  it('never promises a faster recovery', () => {
+    for (const s of Object.values(SUPPLEMENTS)) expect(s.recovery.length).toBeGreaterThan(5)
+    expect(SUPPLEMENTS.drugs.dose).toBeUndefined()
+    expect(loadTaken('{"creatine":"2026-12-01","moon":"2026-12-01","caffeine":5}')).toEqual({ creatine: '2026-12-01' })
+    expect(loadTaken('no')).toEqual({})
+  })
+  it('leaves out the weights while creatine fills with water', () => {
+    const w = ['2026-11-28', '2026-12-05', '2026-12-12', '2026-12-20'].map((date) => ({ date }))
+    expect(steady(w, { creatine: '2026-12-01' }, '2026-12-28')).toHaveLength(2)
+    expect(steady(w, { creatine: '2026-06-01' }, '2026-12-28')).toHaveLength(4)
+    expect(steady(w, {}, '2026-12-28')).toHaveLength(4)
+  })
+})

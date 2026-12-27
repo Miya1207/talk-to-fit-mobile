@@ -116,7 +116,10 @@ async function open() {
   const slow = setTimeout(() => current === next && say('3D 动作加载中，网络慢时要等一会儿…'), 300)
   try {
     await player.load(next.id, sex, next.muscles.map((m) => m.share))
-    if (current === next) say('')
+    if (current === next) {
+      say('')
+      if (point) pointOut()
+    }
   } catch (error) {
     if (current !== next || (error instanceof DOMException && error.name === 'AbortError')) return
     console.error(error)
@@ -163,11 +166,23 @@ const freshDiet = startDiet($('diet'))
 /** The exercise of the library while the plan shows one of its own, or null. */
 let visit: string | null = null
 
-function visitFromPlan(id: string) {
+/** The mistake to show when the exercise is there. */
+let point: string | undefined
+
+function visitFromPlan(id: string, wanted?: string) {
   visit ??= place(current!.id, sex)
   $('back').hidden = false
-  go(id)
+  const here = current!.id === id
+  point = wanted
+  if (here) pointOut()
+  else go(id)
   view('library')
+}
+
+function pointOut() {
+  const found = current?.mistakes.find((m) => m.id === point)
+  point = undefined
+  if (found) show(found, true)
 }
 
 /** Back to the workout. The library returns to where it was. */
