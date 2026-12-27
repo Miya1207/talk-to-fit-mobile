@@ -1,4 +1,5 @@
 import type { Exercise, Program } from './db'
+import { fill, GROUPS, type Group, type Worked } from './volume'
 
 export type Goal = 'muscle' | 'strength' | 'fat'
 export type Gear = 'gym' | 'dumbbell' | 'body'
@@ -12,10 +13,10 @@ export interface Wish {
   /** With the style `custom`: the parts of each day. */
   parts: Part[][]
 }
-export type Style = 'parts' | 'full' | 'half' | 'ppl' | 'custom'
+export type Style = 'auto' | 'parts' | 'full' | 'half' | 'ppl' | 'custom'
 export type Part = 'chest' | 'back' | 'shoulder' | 'legs' | 'glute' | 'biceps' | 'triceps' | 'core'
 
-export const STYLES: Record<Style, string> = { parts: '分部位练', full: '每次全身', half: '上下肢分开', ppl: '推 / 拉 / 腿', custom: '自己选部位' }
+export const STYLES: Record<Style, string> = { auto: '按研究推荐', parts: '分部位练', full: '每次全身', half: '上下肢分开', ppl: '推 / 拉 / 腿', custom: '自己选部位' }
 
 /** The most important exercise of a part comes first. */
 export const PARTS: Record<Part, { label: string; slots: string }> = {
@@ -54,15 +55,15 @@ export const SLOTS: Record<string, { label: string; big?: boolean } & Record<Gea
 
 const FULL = [
   ['全身 A', 'squat chest row ham side core'],
-  ['全身 B', 'hinge shoulder pulldown lunge biceps triceps'],
-  ['全身 C', 'squat upperchest row glute rear calf'],
+  ['全身 B', 'hinge chest pulldown lunge shoulder triceps'],
+  ['全身 C', 'squat upperchest row ham side biceps calf'],
 ]
-const UPPER = ['上肢', 'chest row shoulder pulldown biceps triceps']
-const LOWER = ['下肢', 'squat hinge lunge calf core']
+const UPPER = ['上肢 A', 'chest row shoulder pulldown side biceps triceps']
+const LOWER = ['下肢 A', 'squat hinge lunge ham calf core']
 const PUSH = ['推（胸、肩、三头）', 'chest shoulder upperchest side triceps']
-const PULL = ['拉（背、二头）', 'pulldown row rear biceps core']
-const LEGS = ['腿', 'squat hinge quad ham calf']
-const UPPER2 = ['上肢 B', 'pulldown upperchest row side triceps biceps']
+const PULL = ['拉（背、二头）', 'pulldown row rear straight biceps']
+const LEGS = ['腿', 'squat hinge quad ham calf core']
+const UPPER2 = ['上肢 B', 'upperchest pulldown fly row side triceps biceps']
 const LOWER2 = ['下肢 B', 'hinge squat quad ham core']
 
 const BY_PART: Record<number, Part[][]> = {
@@ -84,16 +85,37 @@ export const suggestedParts = (days: number) => structuredClone(BY_PART[days])
 export function split(wish: Wish): string[][] {
   if (wish.style === 'custom') return wish.parts.slice(0, wish.days).map(dayOf)
   if (wish.style === 'parts') return BY_PART[wish.days].map(dayOf)
-  const round = { full: FULL, half: [['上肢 A', UPPER[1]], ['下肢 A', LOWER[1]], UPPER2, LOWER2], ppl: [PUSH, PULL, LEGS] }[wish.style]
+  const half = [UPPER, LOWER, UPPER2, LOWER2]
+  const ppl = [PUSH, PULL, LEGS]
+  // Every large muscle at least twice a week, as the ACSM advises.
+  const auto = wish.days <= 3 ? FULL : wish.days === 4 ? half : wish.days === 5 ? [UPPER, LOWER, ...ppl] : ppl
+  const round = { auto, full: FULL, half, ppl }[wish.style]
   return Array.from({ length: wish.days }, (_, i) => round[i % round.length])
 }
 
+/**
+ * Strength: heavy, about 80% of the maximum or more, with long breaks. Muscle: a wide range of loads works.
+ * Losing fat: the same training as for muscle, to keep it. Sources: see the guide.
+ */
 const REPS: Record<Goal, { big: [number, number]; small: [number, number]; rest: [number, number] }> = {
-  muscle: { big: [6, 10], small: [10, 15], rest: [120, 75] },
-  strength: { big: [3, 6], small: [8, 12], rest: [180, 90] },
-  fat: { big: [8, 12], small: [12, 15], rest: [90, 60] },
+  muscle: { big: [6, 10], small: [10, 15], rest: [120, 90] },
+  strength: { big: [4, 6], small: [8, 12], rest: [180, 90] },
+  fat: { big: [6, 10], small: [10, 15], rest: [120, 75] },
 }
-const SETS: Record<Level, [number, number]> = { new: [2, 3], some: [3, 4], much: [3, 5] }
+/** Weekly sets for each large muscle, in the first and in the last week. Small ones get 60%. */
+const AIM: Record<'size' | 'strength', Record<Level, [number, number]>> = {
+  size: { new: [6, 10], some: [10, 14], much: [12, 18] },
+  strength: { new: [5, 8], some: [6, 10], much: [8, 12] },
+}
+/** The most sets of one exercise and of one workout, in the first and in the last week. */
+const MOST: Record<Level, { exercise: [number, number]; day: [number, number] }> = {
+  new: { exercise: [3, 4], day: [18, 22] },
+  some: { exercise: [4, 5], day: [22, 26] },
+  much: { exercise: [4, 5], day: [25, 30] },
+}
+export const aim = (wish: Pick<Wish, 'goal' | 'level'>, group: Group, when: 0 | 1) =>
+  Math.round(AIM[wish.goal === 'strength' ? 'strength' : 'size'][wish.level][when] * (GROUPS[group].small ? 0.6 : 1))
+
 const WEEKS = 6
 const HARD = /^barbell|^pull ups|^front squat|nordic|archer|sissy|^trap bar|pistol/i
 
@@ -104,21 +126,23 @@ export function choices(slot: string, wish: Pick<Wish, 'gear' | 'level'>) {
   return [...names.filter((n) => !HARD.test(n)), ...names.filter((n) => HARD.test(n))]
 }
 
-export function shape(slot: string, wish: Wish): Omit<Exercise, 'id' | 'name' | 'slot'> {
+/** Repetitions and breaks of an exercise. */
+export function shape(slot: string, wish: Pick<Wish, 'goal' | 'gear' | 'level'>): Pick<Exercise, 'repMin' | 'repMax' | 'rest'> {
   const plan = REPS[wish.goal]
   const big = Boolean(SLOTS[slot].big)
   let [repMin, repMax] = big ? plan.big : plan.small
   if (wish.gear === 'body') [repMin, repMax] = big ? [6, 15] : [10, 20]
-  else if (wish.level === 'new' && repMin < 6) [repMin, repMax] = [5, 8]
-  const [startSets, maxSets] = big ? SETS[wish.level] : [2, Math.max(3, SETS[wish.level][1] - 1)]
-  return { startSets, maxSets, repMin, repMax, rest: plan.rest[big ? 0 : 1] }
+  // Beginners learn the movement with a little less weight.
+  else if (wish.level === 'new' && repMin < 5) [repMin, repMax] = [5, 8]
+  return { repMin, repMax, rest: plan.rest[big ? 0 : 1] }
 }
 
 export const GOALS: Record<Goal, string> = { muscle: '增肌', strength: '力量', fat: '减脂' }
 
 /** `find` gives the catalog entry of an English name. */
-export function generate(wish: Wish, find: (english: string) => { id: string; name: string } | undefined): Program {
+export function generate(wish: Wish, find: (english: string) => (Worked & { name: string }) | undefined): Program {
   const used: Record<string, number> = {}
+  const picked = new Map<string, Worked>()
   const days = split(wish).map(([name, slots]) => {
     const today = new Set<string>()
     const exercises: Exercise[] = []
@@ -129,11 +153,17 @@ export function generate(wish: Wish, find: (english: string) => { id: string; na
       if (!pick) continue
       used[slot] = start + 1
       today.add(pick.id)
-      exercises.push({ id: pick.id, name: pick.name, slot, ...shape(slot, wish) })
+      picked.set(pick.id, pick)
+      exercises.push({ id: pick.id, name: pick.name, slot, startSets: 2, maxSets: 2, ...shape(slot, wish) })
     }
     return { name, exercises }
   })
-  return { name: `${GOALS[wish.goal]} · 每周 ${wish.days} 天`, weeks: WEEKS, days, status: 'active', createdAt: new Date().toISOString() }
+  const byId = (id: string) => picked.get(id)
+  const most = MOST[wish.level]
+  fill(days, 'startSets', (g) => aim(wish, g, 0), most.exercise[0], most.day[0], byId)
+  for (const e of days.flatMap((d) => d.exercises)) e.maxSets = e.startSets
+  fill(days, 'maxSets', (g) => aim(wish, g, 1), most.exercise[1], most.day[1], byId)
+  return { goal: wish.goal, level: wish.level, name: `${GOALS[wish.goal]} · 每周 ${wish.days} 天`, weeks: WEEKS, days, status: 'active', createdAt: new Date().toISOString() }
 }
 
 /** Minutes for a workout: about 40 seconds of work per set, and the breaks. */

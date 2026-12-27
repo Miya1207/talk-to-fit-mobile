@@ -1,10 +1,11 @@
 import { db, type Exercise, type Program, type Session, type SetLog } from './db'
-import { choices, generate, GOALS, minutes, PARTS, shape, SLOTS, STYLES, suggestedParts, type Gear, type Goal, type Level, type Part, type Style, type Wish } from './generate'
+import { aim, choices, generate, GOALS, minutes, PARTS, shape, SLOTS, STYLES, suggestedParts, type Gear, type Goal, type Level, type Part, type Style, type Wish } from './generate'
 import { setsForWeek } from './progression'
+import { coverage, type Worked } from './volume'
 import { findOrCreateSession, isBodyweight, logFor, nextWorkout, spare } from './training'
 import { downloadAll, offlineState, removeAll } from './offline'
 
-type Entry = { id: string; name: string; english: string }
+type Entry = Worked & { name: string; english: string }
 type Child = Node | string | null | false
 
 const $ = (id: string) => document.getElementById(id)!
@@ -31,7 +32,7 @@ export function startPlanner(entries: Entry[], openExercise: (id: string) => voi
   const byEnglish = new Map(entries.map((e) => [e.english, e]))
   const byId = new Map(entries.map((e) => [e.id, e]))
   const english = (id: string) => byId.get(id)?.english ?? ''
-  let wish: Wish = { goal: 'muscle', gear: 'gym', level: 'new', days: 3, style: 'parts', parts: suggestedParts(3) }
+  let wish: Wish = { goal: 'muscle', gear: 'gym', level: 'new', days: 3, style: 'auto', parts: suggestedParts(3) }
   let session: Session | null = null
 
   function draw(...children: Child[]) {
@@ -65,8 +66,10 @@ export function startPlanner(entries: Entry[], openExercise: (id: string) => voi
           )
         : h('button', { className: 'main', onclick: () => form() }, '制定下一个计划'),
       h('h3', {}, '本计划的训练日'),
+      !program.goal && h('p', { className: 'hint' }, '训练规则已经按研究更新。你现在的计划是旧规则生成的，点下面的“重新制定计划”就能用新规则，训练记录会保留。'),
       ...program.days.map((_, i) => dayCard(program, i, next?.week ?? program.weeks)),
       h('p', { className: 'quiet' }, program.days.length <= 3 ? '两次训练之间至少休息一天。' : '每周留出至少一天完全休息。'),
+      volumeCard(program),
       await history(),
       h('button', { onclick: () => form(program) }, '重新制定计划 / 换部位'),
       offline(program),
@@ -90,6 +93,22 @@ export function startPlanner(entries: Entry[], openExercise: (id: string) => voi
         ),
       ),
       h('button', { className: 'plain', onclick: () => void train(program, week, index) }, '练这一天'),
+    )
+  }
+
+  function volumeCard(program: Program) {
+    const wishOf = { goal: program.goal ?? 'muscle', level: program.level ?? 'some' }
+    return h(
+      'details',
+      { className: 'card' },
+      h('summary', {}, h('b', {}, '每块肌肉每周练几组')),
+      h('div', { className: 'volume head' }, h('span', {}, '肌肉'), h('span', {}, '第 1 周 → 最后一周'), h('span', {}, '每周几次')),
+      ...coverage(program, (id) => byId.get(id)).map((c) => {
+        const goal = aim(wishOf, c.group, 1)
+        const state = c.end === 0 ? '没安排' : c.end < goal * 0.85 ? `偏少，目标 ${goal}` : ''
+        return h('div', { className: 'volume' }, h('span', {}, c.label), h('span', {}, `${c.start} → ${c.end} 组`, state && h('small', {}, state)), h('span', {}, `${c.days} 次`))
+      }),
+      h('p', { className: 'quiet' }, '主要发力的肌肉算 1 组，帮忙发力的算半组。“偏少”多半是训练天数或每次的时间不够，加一天就能补上。'),
     )
   }
 
@@ -145,14 +164,17 @@ export function startPlanner(entries: Entry[], openExercise: (id: string) => voi
           return h('button', { type: 'button', ariaPressed: String(has), data: { part }, onclick: toggle }, PARTS[part].label)
         }),
       )
+    const empty = wish.style === 'custom' && wish.parts.slice(0, wish.days).some((p) => !p.length)
+    const preview = empty ? null : generate(wish, (name) => byEnglish.get(name))
+    const once = preview ? coverage(preview, (id) => byId.get(id)).filter((c) => !c.small && c.days < 2) : []
     const about: Record<Style, string> = {
+      auto: `这样安排：${preview?.days.map((d) => d.name).join('、')}。每个大肌群每周至少练 2 次。`,
       parts: '每次集中练一两个部位。',
-      full: '每次把全身练一遍，每块肌肉一周练到多次，适合每周练 2–3 天的新手。',
+      full: '每次把全身练一遍，每块肌肉一周能练到多次。每周 2–3 天最合适。',
       half: '上半身和下半身轮流练。每周 4 天最合适。',
       ppl: '推（胸、肩、三头）、拉（背、二头）、腿轮流练。每周 3 天或 6 天最合适。',
       custom: '自己决定每天练哪些部位，可以多选。',
     }
-    const empty = wish.style === 'custom' && wish.parts.slice(0, wish.days).some((p) => !p.length)
     const top = root.scrollTop
     draw(
       h('button', { className: 'plain back', onclick: openLibrary }, '先看看 3D 动作库 ›'),
@@ -163,10 +185,11 @@ export function startPlanner(entries: Entry[], openExercise: (id: string) => voi
       pick<Style>('怎么分', 'style', Object.entries(STYLES) as [Style, string][]),
       h('p', { className: 'quiet' }, about[wish.style]),
       ...(wish.style === 'custom' ? wish.parts.slice(0, wish.days).map((_, i) => partsOf(i)) : []),
+      once.length > 0 && h('p', { className: 'hint' }, `这样分，${once.map((c) => c.label).join('、')}每周练不到 2 次。${wish.goal === 'strength' ? '想长力量，建议选“按研究推荐”，同一块肌肉每周练 2 次以上。' : '总组数够的话，增肌效果差别不大；但指南建议每个大肌群每周至少练 2 次。喜欢这样练也可以。'}`),
       pick<Gear>('有什么器械', 'gear', Object.entries(GEAR) as [Gear, string][]),
       pick<Level>('训练经验', 'level', Object.entries(LEVEL) as [Level, string][]),
       wish.level === 'new' && wish.days > 4 && h('p', { className: 'hint' }, '新手每周练 3 天通常就够了，恢复也更充分。'),
-      wish.goal === 'fat' && h('p', { className: 'hint' }, '减脂主要靠饮食，力量训练的作用是减脂时尽量保住肌肉。'),
+      wish.goal === 'fat' && h('p', { className: 'hint' }, '减脂主要靠饮食。力量训练帮你在减脂时保住肌肉，所以练法和增肌一样，不用刻意多做次数。另外建议每周做 150 分钟以上的中等强度有氧，比如快走。'),
       empty && h('p', { className: 'hint' }, '每天至少选一个部位。'),
       h('button', { id: 'make', className: 'main', disabled: empty, onclick: () => void make() }, '生成计划'),
       old ? h('button', { className: 'plain', onclick: () => void home() }, '取消') : null,
@@ -213,7 +236,7 @@ export function startPlanner(entries: Entry[], openExercise: (id: string) => voi
     draw(
       h('button', { className: 'plain back', onclick: () => void home() }, '‹ 返回计划'),
       h('h1', {}, program.days[s.dayIndex].name),
-      h('p', { className: 'quiet' }, `第 ${s.week} 周 · 每组结束时，感觉还能再做 ${spare(s.week, program.weeks)} 次左右就停`),
+      h('p', { className: 'quiet' }, `第 ${s.week} 周 · 每组结束时，感觉还能再做 ${spare(program, s.week)} 次左右就停`),
       h('p', { className: 'hint' }, '正式组之前，先用很轻的重量热身 1–2 组。'),
       ...s.exercises.map((_, i) => exerciseCard(program, i)),
       h('button', { id: 'finish', className: 'main', onclick: () => void finish() }, '完成训练'),
@@ -490,7 +513,7 @@ export function startPlanner(entries: Entry[], openExercise: (id: string) => voi
     const old = JSON.parse(localStorage.getItem('wish') ?? 'null')
     if (old && old.goal in GOALS && old.gear in GEAR && old.level in LEVEL && old.days >= 2 && old.days <= 6) {
       const parts = Array.isArray(old.parts) && old.parts.length >= old.days && old.parts.every((d: unknown) => Array.isArray(d) && d.every((p) => p in PARTS))
-      wish = { ...wish, ...old, style: old.style in STYLES ? old.style : 'parts', parts: parts ? old.parts : suggestedParts(old.days) }
+      wish = { ...wish, ...old, style: old.style in STYLES ? old.style : 'auto', parts: parts ? old.parts : suggestedParts(old.days) }
     }
   } catch {
     // Start with the usual choices.

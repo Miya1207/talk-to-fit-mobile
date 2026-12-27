@@ -785,3 +785,34 @@ nav button {
 .hint.good {
   background: #e2f3ea;
 }
+
+.volume {
+  display: grid;
+  grid-template-columns: 5.5em minmax(0, 1fr) 4.5em;
+  gap: 8px;
+  align-items: center;
+  min-height: 36px;
+}
+.volume > :last-child {
+  text-align: right;
+}
+.volume small {
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: #fff4d6;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.volume.head {
+  margin-top: 8px;
+}
+
+.rule {
+  padding: 4px 0 10px;
+  border-bottom: 1px solid var(--line);
+}
+.guide a {
+  color: inherit;
+  text-underline-offset: 3px;
+}

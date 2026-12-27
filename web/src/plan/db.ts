@@ -21,6 +21,9 @@ export type Program = {
   weeks: number
   days: TrainingDay[]
   status: 'active' | 'done'
+  /** Missing in plans made before December 28, 2026. */
+  goal?: 'muscle' | 'strength' | 'fat'
+  level?: 'new' | 'some' | 'much'
   createdAt: string
 }
 export type SetLog = { weight: number | null; reps: number | null; rir: number | null; done: boolean }

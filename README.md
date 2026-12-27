@@ -28,6 +28,10 @@
 
 计划按固定规则生成，不能代替教练或医生。
 
+## 训练计划的依据
+
+每周组数、频率、次数、休息和余力的规则，对照了 [ACSM 2026 年指南](https://pubmed.ncbi.nlm.nih.gov/41843416/)、[Pelland 等 2025](https://pubmed.ncbi.nlm.nih.gov/41343037/) 等研究。完整出处，以及哪些规则没有直接的研究依据，都写在网站的“使用说明 → 训练计划的依据”里。规则代码在 `web/src/plan/generate.ts` 和 `web/src/plan/volume.ts`。
+
 ## 开发
 
 需要 Node.js 22 以上和 Python 3。

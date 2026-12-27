@@ -6,8 +6,14 @@ import { setsForWeek, suggestNext, targetRir } from './progression'
 export const isBodyweight = (name: string) =>
   !/barbell|dumbbell|kettlebell|machine|cable|smith|lat pulldown|pulldown|ez bar|leg curl \(|seated leg curl|lying leg curl|pec deck|landmine|weighted|plate|bar pushdown|calf press|front squat|trap bar|floor press|arnold press/i.test(name)
 
-/** Close to failure at the end, but never all the way: nobody watches the lifter here. */
-export const spare = (week: number, weeks: number) => Math.max(1, targetRir(week, weeks))
+/**
+ * Repetitions to leave in reserve. Growth gains a little from stopping closer to failure, strength does not,
+ * and failure itself is not needed.
+ */
+export function spare(program: Pick<Program, 'goal' | 'level' | 'weeks'>, week: number) {
+  if (program.goal === 'strength') return 3
+  return Math.max(program.level === 'new' ? 2 : 1, targetRir(week, program.weeks))
+}
 
 export async function lastSets(id: string, except?: number): Promise<SetLog[]> {
   const sessions = await db.sessions.orderBy('date').reverse().toArray()

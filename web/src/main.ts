@@ -12,7 +12,7 @@ interface Exercise {
   fps: number
   frames: number
   /** In the order of the clip. The hardest working muscle has a share of 1. */
-  muscles: { name: string; share: number }[]
+  muscles: { name: string; english: string; share: number }[]
   mistakes: (Mistake & { label: string })[]
 }
 
@@ -299,7 +299,10 @@ fetch('./d/catalog.json')
     for (const e of all) {
       e.english = e.name
       e.name = translate(e.name)
-      for (const m of e.muscles) m.name = translate(m.name)
+      for (const m of e.muscles) {
+        m.english = m.name
+        m.name = translate(m.name)
+      }
       for (const m of e.mistakes) m.label = translate(m.label)
     }
     exercises = all
