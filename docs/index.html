@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>3D 健身计划</title>
+    <meta name="claude:search" content="手机版 3D 健身动作库：680 个动作，男女模型可旋转、放慢，查看发力肌肉和常见错误。中文界面，支持中英文搜索。3D exercise library with a rotating anatomical body, muscle highlights and form mistakes." />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="3D 健身" />
+    <meta name="theme-color" content="#f4f6f8" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="./icon-180.png" />
+    <meta name="description" content="680 个 3D 健身动作，可旋转、放慢，并查看常见错误。" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="./icon-192.png" />
+    <script type="module" crossorigin src="./assets/index-BWpn0lVg.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Bkwy7YLY.css">
+  </head>
+  <body data-view="library">
+    <aside id="library">
+      <header>
+        <h1>3D 健身动作</h1>
+        <button id="close">完成</button>
+        <input id="search" type="search" placeholder="搜索（中文或英文）" aria-label="搜索动作" autocomplete="off" />
+        <select id="muscle" aria-label="肌肉"><option value="">全部肌肉</option></select>
+        <p id="count" role="status"></p>
+      </header>
+      <ul id="list"></ul>
+    </aside>
+    <main>
+      <canvas id="stage" aria-label="3D 动作。拖动旋转，滚动缩放。"></canvas>
+      <div id="top">
+        <div>
+          <h2 id="name"></h2>
+          <p id="english" lang="en"></p>
+          <div id="muscles" class="chips" role="group" aria-label="发力肌肉"></div>
+        </div>
+        <div id="side">
+        <button id="browse" aria-controls="library" aria-expanded="false">动作库</button>
+        <div id="sex" class="pair" role="group" aria-label="模型">
+          <button data-sex="male">男</button><button data-sex="female">女</button>
+        </div>
+        </div>
+      </div>
+      <p id="message" role="alert" hidden></p>
+      <div id="bottom">
+        <div id="forms">
+          <div id="form" class="pair" role="group" aria-label="动作形式">
+            <button data-form="good">正确动作</button><button data-form="wrong">错误动作</button>
+          </div>
+          <div id="mistakes" class="chips" role="group" aria-label="常见错误"></div>
+        </div>
+        <div id="transport">
+          <button id="previous" aria-label="上一个动作">‹</button>
+          <button id="play">暂停</button>
+          <button id="next" aria-label="下一个动作">›</button>
+          <input id="time" type="range" min="0" value="0" aria-label="帧" />
+          <output id="frame"></output>
+          <select id="speed" aria-label="速度">
+            <option value="0.25">0.25×</option>
+            <option value="0.5">0.5×</option>
+            <option value="1" selected>1×</option>
+            <option value="2">2×</option>
+          </select>
+        </div>
+      </div>
+    </main>
+    <section id="plan" aria-label="训练计划"></section>
+    <div id="rest" hidden>
+      <span id="left" role="timer"></span>
+      <button id="more">+30 秒</button>
+      <button id="skip">跳过</button>
+    </div>
+    <nav aria-label="主导航">
+      <button data-to="plan">训练计划</button><button data-to="library">3D 动作库</button>
+    </nav>
+  </body>
+</html>

@@ -1,0 +1,27 @@
+{
+  "name": "talk-to-fit-mobile",
+  "private": true,
+  "license": "MIT",
+  "description": "3D 健身动作库和训练计划，手机离线可用",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "vite web",
+    "test": "vitest run --root web",
+    "build": "tsc --noEmit && vite build web",
+    "site": "python3 scripts/build.py"
+  },
+  "dependencies": {
+    "dexie": "^4.4.7",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.188.0",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}

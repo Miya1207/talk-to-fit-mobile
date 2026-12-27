@@ -1,0 +1,42 @@
+# 3D 健身计划
+
+手机上用的中文健身工具：680 个 3D 动作，加上自动生成的 6 周训练计划。下载一次后可以离线使用。
+
+**打开：** https://miya1207.github.io/talk-to-fit-mobile/
+
+## 装到 iPhone
+
+1. 用 Safari 打开上面的网址。
+2. 点“分享”→“添加到主屏幕”。
+3. 从主屏幕打开，在“训练计划”页的“离线使用”里下载男模型或女模型（各约 80 MB）。
+
+请从主屏幕图标打开后再制定计划和下载，Safari 和主屏幕图标的数据可能是分开存的。
+
+## 功能
+
+- 按目标、每周天数、器械和经验生成计划，每个动作都能看 3D 演示，也能换
+- 记录每组重量和次数，自动休息计时，下次训练自动建议重量
+- 计划和记录只存在自己的手机里，可以导出和导入备份
+
+计划按固定规则生成，不能代替教练或医生。
+
+## 开发
+
+需要 Node.js 22 以上和 Python 3。
+
+```bash
+npm ci
+npm test
+npm run site   # 构建到 docs/，GitHub Pages 从这里发布
+```
+
+`docs/d` 里的动作数据由 `scripts/pack.py` 从原项目的 `data` 文件夹打包而来。
+
+## 来源
+
+- 3D 动作、人体模型和播放器：[talktofit-3d-exercises](https://github.com/cihataykas/talktofit-3d-exercises)（MIT，© Mustafa Cihat Aykaş）。本项目是非官方的修改版。
+- 健身器械模型：[gym3d](https://github.com/devteamdrew/gym3d)（MIT）
+- 训练周期、渐进加重和训练顺序的逻辑：[workout-tracker](https://github.com/Basartemiz/workout-tracker)（MIT，© Basartemiz）
+- [three.js](https://threejs.org)（MIT）、[Dexie.js](https://dexie.org)（Apache-2.0）
+
+完整许可证见 [licenses.txt](licenses.txt)。

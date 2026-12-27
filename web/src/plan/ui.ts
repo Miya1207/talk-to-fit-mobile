@@ -1,0 +1,466 @@
+import { db, type Exercise, type Program, type Session, type SetLog } from './db'
+import { choices, generate, GOALS, minutes, shape, SLOTS, type Gear, type Goal, type Level, type Wish } from './generate'
+import { setsForWeek } from './progression'
+import { findOrCreateSession, isBodyweight, logFor, nextWorkout, spare } from './training'
+import { downloadAll, offlineState } from './offline'
+
+type Entry = { id: string; name: string; english: string }
+type Child = Node | string | null | false
+
+const $ = (id: string) => document.getElementById(id)!
+
+/** Text is always text here, never markup. */
+function h<K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLElementTagNameMap[K]> & { data?: Record<string, string> } = {}, ...children: Child[]) {
+  const element = document.createElement(tag)
+  const { data, ...rest } = props
+  Object.assign(element, rest)
+  if (data) Object.assign(element.dataset, data)
+  element.append(...children.filter((c): c is Node | string => c !== null && c !== false))
+  return element
+}
+
+const day = (iso: string) => new Date(iso).toLocaleDateString('zh-CN', { month: 'long', day: 'numeric' })
+const GEAR: Record<Gear, string> = { gym: '健身房', dumbbell: '只有哑铃', body: '徒手（最好有单杠）' }
+const LEVEL: Record<Level, string> = { new: '新手（不到半年）', some: '有基础（半年到两年）', much: '老手（两年以上）' }
+
+export function startPlanner(entries: Entry[], openExercise: (id: string) => void) {
+  const root = $('plan')
+  const byEnglish = new Map(entries.map((e) => [e.english, e]))
+  const byId = new Map(entries.map((e) => [e.id, e]))
+  const english = (id: string) => byId.get(id)?.english ?? ''
+  let wish: Wish = { goal: 'muscle', gear: 'gym', level: 'new', days: 3 }
+  let session: Session | null = null
+
+  function draw(...children: Child[]) {
+    root.replaceChildren(h('div', { className: 'page' }, ...children))
+    root.scrollTop = 0
+  }
+
+  const active = () => db.programs.where({ status: 'active' }).last()
+
+  async function home() {
+    session = null
+    keepAwake(false)
+    const program = await active()
+    if (!program) return form()
+    const sessions = await db.sessions.where({ programId: program.id }).toArray()
+    const open = sessions.filter((s) => !s.finished && s.exercises.some((e) => e.sets.some((x) => x.done))).at(-1)
+    const next = open ?? nextWorkout(program, sessions)
+    const finished = sessions.filter((s) => s.finished)
+    const today = next && program.days[next.dayIndex]
+    draw(
+      h('h1', {}, program.name),
+      h('p', { className: 'quiet' }, next ? `第 ${next.week} 周，共 ${program.weeks} 周 · 已完成 ${finished.length} 次训练` : `${program.weeks} 周计划全部完成 🎉`),
+      next && today
+        ? h(
+            'section',
+            { className: 'next' },
+            h('p', {}, open ? '训练进行中' : '下一次训练'),
+            h('h2', {}, today.name),
+            h('p', {}, `${today.exercises.length} 个动作，约 ${minutes(today.exercises, (e) => setsForWeek(e, next.week, program.weeks))} 分钟`),
+            h('button', { id: 'start', className: 'main', onclick: () => void train(program, next.week, next.dayIndex) }, open ? '继续训练' : '开始训练'),
+          )
+        : h('button', { className: 'main', onclick: () => form() }, '制定下一个计划'),
+      h('h3', {}, '本计划的训练日'),
+      ...program.days.map((_, i) => dayCard(program, i, next?.week ?? program.weeks)),
+      h('p', { className: 'quiet' }, program.days.length <= 3 ? '两次训练之间至少休息一天。' : '每周留出至少一天完全休息。'),
+      await history(),
+      offline(),
+      backup(),
+      h('button', { className: 'plain', onclick: () => form(program) }, '重新制定计划'),
+    )
+  }
+
+  function dayCard(program: Program, index: number, week: number) {
+    const d = program.days[index]
+
+    return h(
+      'details',
+      { className: 'card' },
+      h('summary', {}, h('b', {}, `第 ${index + 1} 天　${d.name}`)),
+      ...d.exercises.map((e) =>
+        h(
+          'div',
+          { className: 'row' },
+          h('button', { className: 'link', onclick: () => openExercise(e.id) }, e.name),
+          h('span', { className: 'quiet' }, `${setsForWeek(e, week, program.weeks)} 组 × ${e.repMin}–${e.repMax}`),
+        ),
+      ),
+      h('button', { className: 'plain', onclick: () => void train(program, week, index) }, '练这一天'),
+    )
+  }
+
+  async function history() {
+    const all = (await db.sessions.orderBy('date').reverse().filter((s) => s.finished).limit(8).toArray())
+    if (!all.length) return null
+    return h(
+      'details',
+      { className: 'card' },
+      h('summary', {}, h('b', {}, '最近的训练')),
+      ...all.map((s) => {
+        const sets = s.exercises.flatMap((e) => e.sets.filter((x) => x.done))
+        const volume = Math.round(sets.reduce((sum, x) => sum + (x.weight ?? 0) * (x.reps ?? 0), 0))
+        return h(
+          'details',
+          { className: 'past' },
+          h('summary', {}, `${day(s.date)}　${sets.length} 组${volume ? `，共 ${volume.toLocaleString('zh-CN')} 公斤` : ''}`),
+          ...s.exercises.filter((e) => e.sets.some((x) => x.done)).map((e) => h('p', {}, `${e.name}：${e.sets.filter((x) => x.done).map(setText).join('，')}`)),
+        )
+      }),
+    )
+  }
+
+  function form(old?: Program) {
+    const pick = <T extends string | number>(title: string, key: keyof Wish, options: [T, string][]) =>
+      h(
+        'fieldset',
+        {},
+        h('legend', {}, title),
+        ...options.map(([value, label]) =>
+          h('button', { type: 'button', ariaPressed: String(wish[key] === value), data: { [key]: String(value) }, onclick: () => ((wish = { ...wish, [key]: value }), form(old)) }, label),
+        ),
+      )
+    const top = root.scrollTop
+    draw(
+      h('h1', {}, '制定训练计划'),
+      h('p', { className: 'quiet' }, '选好四项，自动排出 6 周计划。每个动作都能看 3D 演示，也能换。'),
+      pick<Goal>('目标', 'goal', Object.entries(GOALS) as [Goal, string][]),
+      pick<number>('每周练几天', 'days', [2, 3, 4, 5, 6].map((n) => [n, `${n} 天`])),
+      pick<Gear>('有什么器械', 'gear', Object.entries(GEAR) as [Gear, string][]),
+      pick<Level>('训练经验', 'level', Object.entries(LEVEL) as [Level, string][]),
+      wish.level === 'new' && wish.days > 4 && h('p', { className: 'hint' }, '新手每周练 3 天通常就够了，恢复也更充分。'),
+      wish.goal === 'fat' && h('p', { className: 'hint' }, '减脂主要靠饮食，力量训练的作用是减脂时尽量保住肌肉。'),
+      h('button', { id: 'make', className: 'main', onclick: () => void make() }, '生成计划'),
+      old ? h('button', { className: 'plain', onclick: () => void home() }, '取消') : null,
+      old ? h('p', { className: 'quiet' }, '新计划会替换当前计划，训练记录会保留。') : null,
+      h('p', { className: 'quiet' }, '计划按固定规则生成，不能代替教练或医生。有伤病、心血管问题或怀孕，先问医生。训练中胸痛、头晕或关节刺痛，请立刻停下。'),
+      old ? null : offline(),
+      old ? null : backup(),
+    )
+    root.scrollTop = top
+  }
+
+  async function make() {
+    const program = generate(wish, (name) => byEnglish.get(name))
+    await db.transaction('rw', db.programs, async () => {
+      await db.programs.where({ status: 'active' }).modify({ status: 'done' })
+      await db.programs.add(program)
+    })
+    void navigator.storage?.persist?.()
+    remember('wish', JSON.stringify(wish))
+    await home()
+  }
+
+  async function train(program: Program, week: number, dayIndex: number) {
+    unlockSound()
+    keepAwake(true)
+    let current = await findOrCreateSession(program, week, dayIndex, english)
+    if (current.finished) {
+      // The same day again: a fresh workout beside the finished one.
+      const fresh: Session = { ...structuredClone(current), date: new Date().toISOString(), finished: false }
+      delete fresh.id
+      fresh.exercises = await Promise.all(program.days[dayIndex].exercises.map((e) => logFor(e, english(e.id), setsForWeek(e, week, program.weeks))))
+      fresh.id = await db.sessions.add(fresh)
+      current = fresh
+    }
+    session = current
+    drawSession(program)
+  }
+
+  const save = () => (session ? db.sessions.put(session) : undefined)
+
+  function drawSession(program: Program) {
+    const s = session!
+    const top = root.scrollTop
+    draw(
+      h('button', { className: 'plain back', onclick: () => void home() }, '‹ 返回计划'),
+      h('h1', {}, program.days[s.dayIndex].name),
+      h('p', { className: 'quiet' }, `第 ${s.week} 周 · 每组结束时，感觉还能再做 ${spare(s.week, program.weeks)} 次左右就停`),
+      h('p', { className: 'hint' }, '正式组之前，先用很轻的重量热身 1–2 组。'),
+      ...s.exercises.map((_, i) => exerciseCard(program, i)),
+      h('button', { id: 'finish', className: 'main', onclick: () => void finish() }, '完成训练'),
+    )
+    root.scrollTop = top
+  }
+
+  function exerciseCard(program: Program, index: number) {
+    const s = session!
+    const e = s.exercises[index]
+    const body = isBodyweight(english(e.id))
+    const again = () => drawSession(program)
+    return h(
+      'section',
+      { className: 'card work' },
+      h('h2', {}, e.name),
+      h('p', { className: 'quiet' }, `${e.repMin}–${e.repMax} 次 · 休息 ${e.rest} 秒`),
+      h('p', {}, e.note),
+      e.previous.length > 0 && h('p', { className: 'quiet' }, `上次：${e.previous.map(setText).join('，')}`),
+      h('div', { className: 'tools' }, h('button', { onclick: () => openExercise(e.id) }, '看 3D 动作'), h('button', { onclick: () => swap(program, index) }, '换动作')),
+      h('div', { className: 'set head' }, h('span', {}, '组'), h('span', {}, body ? '负重 kg' : '重量 kg'), h('span', {}, '次数'), h('span', {}, '完成')),
+      ...e.sets.map((set, n) => {
+        const weight = number(set.weight, body ? '自重' : '—', 'decimal', (v) => ((set.weight = v), void save()))
+        const reps = number(set.reps, String(e.targetReps), 'numeric', (v) => ((set.reps = v), void save()))
+        weight.ariaLabel = `${e.name} 第 ${n + 1} 组重量`
+        reps.ariaLabel = `${e.name} 第 ${n + 1} 组次数`
+        return h(
+          'div',
+          { className: `set${set.done ? ' done' : ''}` },
+          h('span', {}, String(n + 1)),
+          weight,
+          reps,
+          h('button', {
+            ariaLabel: `${e.name} 第 ${n + 1} 组完成`,
+            ariaPressed: String(set.done),
+            textContent: '✓',
+            onclick: () => {
+              if (!set.done && set.weight === null && !body) {
+                weight.focus()
+                weight.classList.add('missing')
+                return
+              }
+              set.done = !set.done
+              if (set.done) {
+                set.reps ??= e.targetReps
+                // The next set starts with the same weight.
+                const following = e.sets[n + 1]
+                if (following && !following.done && following.weight === null) following.weight = set.weight
+                rest(e.rest)
+              }
+              void save()
+              again()
+            },
+          }),
+        )
+      }),
+      h(
+        'div',
+        { className: 'tools' },
+        h('button', { onclick: () => (e.sets.push({ weight: e.sets.at(-1)?.weight ?? e.targetWeight, reps: null, rir: null, done: false }), void save(), again()) }, '加一组'),
+        e.sets.length > 1 && h('button', { onclick: () => (e.sets.pop(), void save(), again()) }, '减一组'),
+      ),
+    )
+  }
+
+  function swap(program: Program, index: number) {
+    const s = session!
+    const e = s.exercises[index]
+    const taken = new Set(s.exercises.map((x) => x.id))
+    const names = (['gym', 'dumbbell', 'body'] as Gear[]).flatMap((gear) => choices(e.slot, { gear, level: 'some' }))
+    const options = [...new Set(names)].map((n) => byEnglish.get(n)).filter((x): x is Entry => x !== undefined && !taken.has(x.id))
+    const dialog = h('dialog', {})
+    const change = async (to: Entry) => {
+      const base: Exercise = { id: to.id, name: to.name, slot: e.slot, startSets: e.startSets, maxSets: e.maxSets, repMin: e.repMin, repMax: e.repMax, rest: e.rest }
+      if (isBodyweight(to.english) !== isBodyweight(english(e.id))) Object.assign(base, shape(e.slot, { ...wish, gear: isBodyweight(to.english) ? 'body' : 'gym' }))
+      s.exercises[index] = await logFor(base, to.english, e.sets.length, s.id)
+      const place = program.days[s.dayIndex].exercises.findIndex((x) => x.id === e.id)
+      if (place >= 0) program.days[s.dayIndex].exercises[place] = base
+      await db.programs.put(program)
+      await save()
+      dialog.close()
+      drawSession(program)
+    }
+    dialog.append(
+      h('h2', {}, `换掉「${e.name}」`),
+      h('p', { className: 'quiet' }, `同样练${SLOTS[e.slot].label}的动作，之后的训练也会一起换。`),
+      ...options.map((o) => h('button', { onclick: () => void change(o) }, o.name)),
+      h('button', { className: 'plain', onclick: () => dialog.close() }, '取消'),
+    )
+    ask(dialog)
+  }
+
+  async function finish() {
+    const s = session!
+    const done = s.exercises.flatMap((e) => e.sets).filter((x) => x.done).length
+    const all = s.exercises.flatMap((e) => e.sets).length
+    const end = async () => {
+      s.finished = true
+      await save()
+      rest(0)
+      await home()
+    }
+    if (done === all) return end()
+    const dialog = h('dialog', {})
+    dialog.append(
+      h('h2', {}, done ? `还有 ${all - done} 组没打勾` : '还没有完成任何一组'),
+      done ? h('button', { className: 'main', onclick: () => (dialog.close(), void end()) }, '就到这里，完成训练') : h('p', {}, '做完一组后，点右边的 ✓ 记录。'),
+      h('button', { className: 'plain', onclick: () => dialog.close() }, '继续练'),
+    )
+    ask(dialog)
+  }
+
+  function offline() {
+    const status = h('p', { className: 'quiet' }, '正在检查…')
+    const box = h('section', { className: 'card' }, h('h2', {}, '离线使用'), status)
+    const show = async () => {
+      const state = await offlineState()
+      if (!state) return void (status.textContent = '这个浏览器不支持离线。请用 iPhone 的 Safari 打开。')
+      status.textContent = '下载一次 3D 动作，之后在没有信号的健身房也能看。最好连着 Wi-Fi 下载。'
+      box.querySelectorAll('button').forEach((b) => b.remove())
+      for (const [sex, label] of [['male', '男模型'], ['female', '女模型']] as const) {
+        const { missing, size } = state[sex]
+        const button = h('button', { disabled: !missing, data: { offline: sex } }, missing ? `下载${label}（约 ${size} MB）` : `${label}已下载 ✓`)
+        button.onclick = async () => {
+          box.querySelectorAll('button').forEach((b) => (b.disabled = true))
+          try {
+            await downloadAll(sex, (part) => (button.textContent = `${label}下载中 ${Math.floor(part * 100)}%`))
+          } catch {
+            status.textContent = '下载中断了。已经下好的会保留，再点一次可以继续。'
+            button.textContent = `继续下载${label}`
+            box.querySelectorAll('button').forEach((b) => (b.disabled = false))
+            return
+          }
+          await show()
+        }
+        box.append(button)
+      }
+    }
+    void show().catch(() => (status.textContent = '暂时无法检查离线数据。'))
+    return box
+  }
+
+  function backup() {
+    const file = h('input', { type: 'file', accept: '.json,application/json', hidden: true, ariaLabel: '选择备份文件' })
+    const status = h('p', { className: 'quiet' }, '计划和记录只存在这台手机里。换手机或清除 Safari 数据前，请先导出备份。')
+    file.onchange = async () => {
+      try {
+        const data = JSON.parse(await file.files![0].text())
+        if (data.app !== 'fit3d' || !Array.isArray(data.programs) || !Array.isArray(data.sessions)) throw new Error('format')
+        for (const p of data.programs as Program[]) if (!Array.isArray(p.days) || !p.days.every((d) => Array.isArray(d.exercises))) throw new Error('format')
+        for (const s of data.sessions as Session[]) if (!Array.isArray(s.exercises) || !s.exercises.every((e) => Array.isArray(e.sets) && e.slot in SLOTS)) throw new Error('format')
+        const dialog = h('dialog', {})
+        const replace = async () => {
+          await db.transaction('rw', db.programs, db.sessions, async () => {
+            await db.programs.clear()
+            await db.sessions.clear()
+            await db.programs.bulkAdd(data.programs)
+            await db.sessions.bulkAdd(data.sessions)
+          })
+          dialog.close()
+          await home()
+        }
+        dialog.append(h('h2', {}, '用备份替换现有数据？'), h('p', {}, `备份里有 ${data.sessions.length} 次训练。这台手机上现有的计划和记录会被覆盖。`), h('button', { className: 'main', onclick: () => void replace() }, '替换'), h('button', { className: 'plain', onclick: () => dialog.close() }, '取消'))
+        ask(dialog)
+      } catch {
+        status.textContent = '这不是有效的备份文件，没有改动任何数据。'
+      }
+      file.value = ''
+    }
+    const save = async () => {
+      const text = JSON.stringify({ app: 'fit3d', programs: await db.programs.toArray(), sessions: await db.sessions.toArray() })
+      const out = new File([text], `训练备份-${new Date().toLocaleDateString('sv')}.json`, { type: 'application/json' })
+      if (navigator.canShare?.({ files: [out] })) return void navigator.share({ files: [out] }).catch(() => undefined)
+      const link = h('a', { href: URL.createObjectURL(out), download: out.name })
+      link.click()
+      setTimeout(() => URL.revokeObjectURL(link.href), 60_000)
+    }
+    return h('section', { className: 'card' }, h('h2', {}, '备份'), status, h('button', { onclick: () => void save() }, '导出备份'), h('button', { onclick: () => file.click() }, '导入备份'), file)
+  }
+
+  try {
+    const old = JSON.parse(localStorage.getItem('wish') ?? 'null')
+    if (old && old.goal in GOALS && old.gear in GEAR && old.level in LEVEL && old.days >= 2 && old.days <= 6) wish = old
+  } catch {
+    // Start with the usual choices.
+  }
+  home().catch(() => draw(h('h1', {}, '训练计划'), h('p', {}, '这个浏览器不能保存数据，计划功能用不了。请关闭无痕模式，或用 Safari 打开。')))
+}
+
+const setText = (s: SetLog) => (s.weight ? `${s.weight} kg × ${s.reps ?? 0}` : `${s.reps ?? 0} 次`)
+
+function remember(key: string, value: string) {
+  try {
+    localStorage.setItem(key, value)
+  } catch {
+    // Private windows may not keep anything.
+  }
+}
+
+function number(value: number | null, placeholder: string, inputMode: string, change: (value: number | null) => void) {
+  const input = h('input', { type: 'text', inputMode, placeholder, value: value === null ? '' : String(value), autocomplete: 'off' })
+  input.oninput = () => {
+    const n = parseFloat(input.value.replace(/[,，。]/g, '.'))
+    input.classList.remove('missing')
+    change(Number.isFinite(n) && n >= 0 && n < 1000 ? n : null)
+  }
+  input.onfocus = () => input.select()
+  return input
+}
+
+function ask(dialog: HTMLDialogElement) {
+  dialog.onclose = () => dialog.remove()
+  document.body.append(dialog)
+  dialog.showModal()
+}
+
+// The break between sets.
+let end = 0
+let total = 0
+let ticker = 0
+let audio: AudioContext | undefined
+let lock: WakeLockSentinel | null = null
+let awake = false
+
+function unlockSound() {
+  // Safari only allows sound that starts from a touch.
+  audio ??= 'AudioContext' in window ? new AudioContext() : undefined
+  void audio?.resume()
+}
+
+function beep() {
+  if (!audio) return
+  for (const at of [0, 0.25, 0.5]) {
+    const tone = audio.createOscillator()
+    const gain = audio.createGain()
+    tone.frequency.value = 880
+    gain.gain.value = 0.25
+    tone.connect(gain).connect(audio.destination)
+    tone.start(audio.currentTime + at)
+    tone.stop(audio.currentTime + at + 0.15)
+  }
+  navigator.vibrate?.([200, 100, 200])
+}
+
+function rest(seconds: number) {
+  clearInterval(ticker)
+  end = Date.now() + seconds * 1000
+  total = seconds
+  $('rest').hidden = seconds <= 0
+  if (seconds <= 0) return
+  unlockSound()
+  tick()
+  ticker = window.setInterval(tick, 250)
+}
+
+function tick() {
+  const left = Math.ceil((end - Date.now()) / 1000)
+  if (left <= 0) {
+    clearInterval(ticker)
+    $('left').textContent = '休息结束，开始下一组'
+    $('rest').style.setProperty('--rest', '100%')
+    // Not long after the end, for example when the phone was locked.
+    if (left > -3) beep()
+    ticker = window.setTimeout(() => ($('rest').hidden = true), 6000)
+    return
+  }
+  $('left').textContent = `休息 ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`
+  $('rest').style.setProperty('--rest', `${100 * (1 - left / total)}%`)
+}
+
+export function bindRest() {
+  $('more').onclick = () => {
+    if (end < Date.now()) return rest(30)
+    end += 30_000
+    total += 30
+    tick()
+  }
+  $('skip').onclick = () => rest(0)
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && awake) keepAwake(true)
+  })
+}
+
+function keepAwake(on: boolean) {
+  awake = on
+  if (!on) return void lock?.release().catch(() => undefined)
+  navigator.wakeLock?.request('screen').then((l) => (lock = l)).catch(() => undefined)
+}

@@ -1,0 +1,274 @@
+import { ExercisePlayer, type Mistake, type Sex } from './player'
+import { bindRest, startPlanner } from './plan/ui'
+import zh from './zh.json'
+
+const translate = (text: string) => (zh as Record<string, string>)[text] ?? text
+
+interface Exercise {
+  id: string
+  name: string
+  english: string
+  fps: number
+  frames: number
+  /** In the order of the clip. The hardest working muscle has a share of 1. */
+  muscles: { name: string; share: number }[]
+  mistakes: (Mistake & { label: string })[]
+}
+
+const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
+const time = $<HTMLInputElement>('time')
+const search = $<HTMLInputElement>('search')
+const filter = $<HTMLSelectElement>('muscle')
+const message = $('message')
+
+let exercises: Exercise[] = []
+let shown: Exercise[] = []
+let current: Exercise | undefined
+let sex: Sex = 'male'
+let muscle = 0
+let mistake: Mistake | null = null
+let wrong = false
+
+const player = new ExercisePlayer($<HTMLCanvasElement>('stage'), {
+  data: './d',
+  onFrame(frame) {
+    time.value = String(frame)
+    time.style.setProperty('--at', `${(100 * frame) / Math.max(1, player.frames - 1)}%`)
+    $('frame').textContent = `${frame + 1} / ${player.frames}`
+  },
+  onMuscle: (hit) => pickMuscle(hit === muscle ? 0 : hit),
+})
+
+function say(text: string) {
+  message.textContent = text
+  message.hidden = !text
+}
+
+function chip(text: string, onclick: () => void) {
+  const button = document.createElement('button')
+  button.textContent = text
+  button.onclick = onclick
+  return button
+}
+
+function pickMuscle(index: number) {
+  // The mark of a mistake would hide the muscle.
+  if (index && mistake) {
+    mistake = null
+    wrong = false
+    player.compare(null)
+  }
+  muscle = index
+  player.select(index)
+  press()
+}
+
+/** Shows a mistake, or the good form at the same place. Without a mistake the whole body is shown. */
+function show(next: Mistake | null, bad: boolean) {
+  mistake = next
+  wrong = Boolean(next) && bad
+  player.compare(mistake, wrong)
+  press()
+}
+
+function press() {
+  ;[...$('muscles').children].forEach((b, i) => b.setAttribute('aria-pressed', String(muscle === i + 1)))
+  ;[...$('mistakes').children].forEach((b, i) => {
+    b.setAttribute('aria-pressed', String(mistake?.id === current!.mistakes[i].id))
+    b.classList.toggle('good', !wrong)
+  })
+  for (const b of document.querySelectorAll<HTMLElement>('[data-form]')) {
+    b.setAttribute('aria-pressed', String((b.dataset.form === 'wrong') === wrong))
+  }
+  for (const b of document.querySelectorAll<HTMLElement>('[data-sex]')) {
+    b.setAttribute('aria-pressed', String(b.dataset.sex === sex))
+  }
+  $('play').textContent = player.playing ? '暂停' : '播放'
+}
+
+async function open() {
+  const [id, body] = (location.hash.slice(1) || remembered()).split('--')
+  const next = exercises.find((e) => e.id === id) ?? exercises[0]
+  sex = body === 'female' ? 'female' : 'male'
+  current = next
+  muscle = 0
+  mistake = null
+  wrong = false
+  $('forms').hidden = !next.mistakes.length
+  document.title = `${next.name} · TalktoFit 3D 健身动作`
+  $('name').textContent = next.name
+  $('english').textContent = next.english
+  $('muscles').replaceChildren(...next.muscles.map((m, i) => chip(m.name, () => pickMuscle(muscle === i + 1 ? 0 : i + 1))))
+  $('mistakes').replaceChildren(...next.mistakes.map((m) => chip(m.label, () => (mistake?.id === m.id && wrong ? show(null, false) : show(m, true)))))
+  time.max = String(next.frames - 1)
+  mark()
+  press()
+  remember(`${next.id}${sex === 'female' ? '--female' : ''}`)
+  say('')
+  const slow = setTimeout(() => current === next && say('加载中…'), 400)
+  try {
+    await player.load(next.id, sex, next.muscles.map((m) => m.share))
+    if (current === next) say('')
+  } catch (error) {
+    if (current !== next || (error instanceof DOMException && error.name === 'AbortError')) return
+    console.error(error)
+    say('这个动作加载失败，请检查网络后重试。')
+  } finally {
+    clearTimeout(slow)
+  }
+}
+
+function remember(place: string) {
+  try {
+    localStorage.setItem('last', place)
+  } catch {
+    // Private windows may not keep anything.
+  }
+}
+
+function remembered() {
+  try {
+    return localStorage.getItem('last') ?? ''
+  } catch {
+    return ''
+  }
+}
+
+/** The plan covers the player, which then rests to save the battery. */
+function view(name: 'plan' | 'library') {
+  const plan = name === 'plan'
+  if (plan && document.body.dataset.view !== 'plan') {
+    resume = player.playing
+    player.pause()
+  } else if (!plan && document.body.dataset.view === 'plan' && resume) player.play()
+  document.body.dataset.view = name
+  for (const b of document.querySelectorAll<HTMLElement>('[data-to]')) b.setAttribute('aria-pressed', String(b.dataset.to === name))
+  if (current) press()
+}
+let resume = true
+
+function drawer(open: boolean) {
+  $('library').classList.toggle('open', open)
+  $('browse').setAttribute('aria-expanded', String(open))
+  if (open) mark()
+}
+
+function go(id: string) {
+  location.hash = place(id, sex)
+}
+
+function place(id: string, body: string) {
+  return body === 'female' ? `${id}--female` : id
+}
+
+function mark() {
+  $('list').querySelector('[aria-current]')?.removeAttribute('aria-current')
+  const link = $('list').querySelector(`[data-id="${current?.id}"]`)
+  link?.setAttribute('aria-current', 'true')
+  link?.scrollIntoView({ block: 'nearest' })
+}
+
+function list() {
+  const words = search.value.toLowerCase().split(/\s+/)
+  shown = exercises.filter(
+    (e) => words.every((w) => `${e.name} ${e.english}`.toLowerCase().includes(w)) && (!filter.value || e.muscles.some((m) => m.name === filter.value)),
+  )
+  $('count').textContent = `${shown.length} 个动作`
+  $('list').replaceChildren(
+    ...shown.map((e) => {
+      const item = document.createElement('li')
+      const link = document.createElement('a')
+      link.href = `#${place(e.id, sex)}`
+      link.dataset.id = e.id
+      link.textContent = e.name
+      link.title = e.english
+      link.onclick = (event) => {
+        if (event.metaKey || event.ctrlKey) return
+        event.preventDefault()
+        go(e.id)
+        drawer(false)
+      }
+      item.append(link)
+      return item
+    }),
+  )
+  mark()
+}
+
+function step(by: number) {
+  if (!shown.length) return
+  const at = shown.findIndex((e) => e.id === current?.id)
+  go(shown[at < 0 ? 0 : (at + by + shown.length) % shown.length].id)
+}
+
+function toggle() {
+  if (player.playing) player.pause()
+  else player.play()
+  press()
+}
+
+$('previous').onclick = () => step(-1)
+$('next').onclick = () => step(1)
+$('play').onclick = toggle
+$('browse').onclick = () => drawer(true)
+$('close').onclick = () => drawer(false)
+time.oninput = () => {
+  player.pause()
+  player.seek(Number(time.value))
+  press()
+}
+$<HTMLSelectElement>('speed').onchange = (e) => (player.speed = Number((e.target as HTMLSelectElement).value))
+search.oninput = filter.onchange = list
+for (const b of document.querySelectorAll<HTMLElement>('[data-sex]')) {
+  b.onclick = () => (location.hash = place(current!.id, b.dataset.sex!))
+}
+for (const b of document.querySelectorAll<HTMLElement>('[data-form]')) {
+  // A second click on the good form goes back to the whole body.
+  b.onclick = () => (b.dataset.form === 'wrong' ? show(mistake ?? current!.mistakes[0], true) : show(wrong ? mistake : null, false))
+}
+for (const b of document.querySelectorAll<HTMLElement>('[data-to]')) {
+  b.onclick = () => {
+    drawer(false)
+    view(b.dataset.to as 'plan' | 'library')
+  }
+}
+bindRest()
+addEventListener('hashchange', open)
+addEventListener('keydown', (e) => {
+  if (e.target !== document.body || document.body.dataset.view === 'plan') return
+  if (e.key === ' ') {
+    e.preventDefault()
+    toggle()
+  } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+    player.pause()
+    player.seek(player.frame + (e.key === 'ArrowLeft' ? -1 : 1))
+    press()
+  }
+})
+
+fetch('./d/catalog.json')
+  .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+  .then((all: Exercise[]) => {
+    for (const e of all) {
+      e.english = e.name
+      e.name = translate(e.name)
+      for (const m of e.muscles) m.name = translate(m.name)
+      for (const m of e.mistakes) m.label = translate(m.label)
+    }
+    exercises = all
+    player.library.order = new Map(all.map((e, i) => [e.id, i]))
+    for (const name of [...new Set(all.flatMap((e) => e.muscles.map((m) => m.name)))].sort((a, b) => a.localeCompare(b, 'zh'))) filter.add(new Option(name))
+    list()
+    view(location.hash.length > 1 ? 'library' : 'plan')
+    startPlanner(all, (id) => {
+      go(id)
+      view('library')
+    })
+    return open()
+  })
+  .catch((error) => {
+    console.error(error)
+    say('动作列表加载失败。')
+  })
+
+if (import.meta.env.PROD && 'serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(console.error)
