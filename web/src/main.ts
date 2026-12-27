@@ -103,7 +103,7 @@ async function open() {
   time.max = String(next.frames - 1)
   mark()
   press()
-  remember(`${next.id}${sex === 'female' ? '--female' : ''}`)
+  if (visit === null) remember('last', place(next.id, sex))
   say('')
   const slow = setTimeout(() => current === next && say('3D 动作加载中，网络慢时要等一会儿…'), 300)
   try {
@@ -118,17 +118,17 @@ async function open() {
   }
 }
 
-function remember(place: string) {
+function remember(key: string, value: string) {
   try {
-    localStorage.setItem('last', place)
+    localStorage.setItem(key, value)
   } catch {
     // Private windows may not keep anything.
   }
 }
 
-function remembered() {
+function remembered(key = 'last') {
   try {
-    return localStorage.getItem('last') ?? ''
+    return localStorage.getItem(key) ?? ''
   } catch {
     return ''
   }
@@ -142,10 +142,30 @@ function view(name: 'plan' | 'library') {
     player.pause()
   } else if (!plan && document.body.dataset.view === 'plan' && resume) player.play()
   document.body.dataset.view = name
+  remember('tab', name)
   for (const b of document.querySelectorAll<HTMLElement>('[data-to]')) b.setAttribute('aria-pressed', String(b.dataset.to === name))
   if (current) press()
 }
 let resume = true
+
+/** The exercise of the library while the plan shows one of its own, or null. */
+let visit: string | null = null
+
+function visitFromPlan(id: string) {
+  visit ??= place(current!.id, sex)
+  $('back').hidden = false
+  go(id)
+  view('library')
+}
+
+/** Back to the workout. The library returns to where it was. */
+function endVisit() {
+  if (visit === null) return
+  const own = visit
+  visit = null
+  $('back').hidden = true
+  location.hash = own
+}
 
 function drawer(open: boolean) {
   $('library').classList.toggle('open', open)
@@ -228,11 +248,20 @@ for (const b of document.querySelectorAll<HTMLElement>('[data-form]')) {
 }
 for (const b of document.querySelectorAll<HTMLElement>('[data-to]')) {
   b.onclick = () => {
-    drawer(false)
-    view(b.dataset.to as 'plan' | 'library')
+    const to = b.dataset.to as 'plan' | 'library'
+    // A second tap on the library opens its list.
+    const again = to === 'library' && document.body.dataset.view === 'library'
+    if (to === 'plan' || again) endVisit()
+    view(to)
+    drawer(again && !$('library').classList.contains('open'))
   }
 }
 bindRest()
+$('back').onclick = () => {
+  drawer(false)
+  endVisit()
+  view('plan')
+}
 addEventListener('hashchange', open)
 addEventListener('keydown', (e) => {
   if (e.target !== document.body || document.body.dataset.view === 'plan') return
@@ -259,11 +288,8 @@ fetch('./d/catalog.json')
     player.library.order = new Map(all.map((e, i) => [e.id, i]))
     for (const name of [...new Set(all.flatMap((e) => e.muscles.map((m) => m.name)))].sort((a, b) => a.localeCompare(b, 'zh'))) filter.add(new Option(name))
     list()
-    view(location.hash.length > 1 ? 'library' : 'plan')
-    startPlanner(all, (id) => {
-      go(id)
-      view('library')
-    }, () => view('library'))
+    view(remembered('tab') === 'library' || (location.hash.length > 1 && !remembered('tab')) ? 'library' : 'plan')
+    startPlanner(all, visitFromPlan, () => view('library'))
     return open()
   })
   .catch((error) => {
