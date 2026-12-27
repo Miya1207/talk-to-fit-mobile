@@ -1,7 +1,7 @@
 // Makes the site work without a network. The page itself is asked for first, so updates arrive.
-const SHELL = 'fit3d-shell-c4841207ca82'
+const SHELL = 'fit3d-shell-015de9c699dc'
 const DATA = 'fit3d-data-v1'
-const FILES = ["./", "manifest.webmanifest", "icon-192.png", "d/catalog.json", "d/files.json", "assets/index-BcJVMOse.js", "assets/index-jAd3u4Hu.css"]
+const FILES = ["./", "manifest.webmanifest", "icon-192.png", "d/catalog.json", "d/files.json", "assets/index-C4fSnroZ.css", "assets/index-CxI9owU6.js"]
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

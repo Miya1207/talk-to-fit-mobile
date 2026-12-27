@@ -1,5 +1,6 @@
 import { ExercisePlayer, type Mistake, type Sex } from './player'
 import { bindRest, startPlanner } from './plan/ui'
+import { drawGuide } from './guide'
 import zh from './zh.json'
 
 const translate = (text: string) => (zh as Record<string, string>)[text] ?? text
@@ -141,14 +142,16 @@ function remembered(key = 'last') {
 }
 
 /** The plan covers the player, which then rests to save the battery. */
-function view(name: 'plan' | 'library') {
-  const plan = name === 'plan'
-  if (plan && document.body.dataset.view !== 'plan') {
+type View = 'plan' | 'library' | 'guide'
+function view(name: View) {
+  const library = name === 'library'
+  const before = document.body.dataset.view
+  if (!library && before === 'library') {
     resume = player.playing
     player.pause()
-  } else if (!plan && document.body.dataset.view === 'plan' && resume) player.play()
+  } else if (library && before !== 'library' && resume) player.play()
   document.body.dataset.view = name
-  remember('tab', name)
+  if (name !== 'guide') remember('tab', name)
   for (const b of document.querySelectorAll<HTMLElement>('[data-to]')) b.setAttribute('aria-pressed', String(b.dataset.to === name))
   if (current) press()
 }
@@ -262,7 +265,7 @@ for (const b of document.querySelectorAll<HTMLElement>('[data-form]')) {
 }
 for (const b of document.querySelectorAll<HTMLElement>('[data-to]')) {
   b.onclick = () => {
-    const to = b.dataset.to as 'plan' | 'library'
+    const to = b.dataset.to as View
     // A second tap on the library opens its list.
     const again = to === 'library' && document.body.dataset.view === 'library'
     if (to === 'plan' || again) endVisit()
@@ -276,9 +279,10 @@ $('back').onclick = () => {
   endVisit()
   view('plan')
 }
+drawGuide($('guide'), view)
 addEventListener('hashchange', open)
 addEventListener('keydown', (e) => {
-  if (e.target !== document.body || document.body.dataset.view === 'plan') return
+  if (e.target !== document.body || document.body.dataset.view !== 'library') return
   if (e.key === ' ') {
     e.preventDefault()
     toggle()
@@ -302,7 +306,9 @@ fetch('./d/catalog.json')
     player.library.order = new Map(all.map((e, i) => [e.id, i]))
     for (const name of [...new Set(all.flatMap((e) => e.muscles.map((m) => m.name)))].sort((a, b) => a.localeCompare(b, 'zh'))) filter.add(new Option(name))
     list()
-    view(remembered('tab') === 'library' || (location.hash.length > 1 && !remembered('tab')) ? 'library' : 'plan')
+    const first = !remembered('seen') && location.hash.length < 2
+    remember('seen', '1')
+    view(first ? 'guide' : remembered('tab') === 'library' || (location.hash.length > 1 && !remembered('tab')) ? 'library' : 'plan')
     startPlanner(all, visitFromPlan, () => view('library'))
     return open()
   })

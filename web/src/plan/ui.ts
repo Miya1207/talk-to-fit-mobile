@@ -10,7 +10,7 @@ type Child = Node | string | null | false
 const $ = (id: string) => document.getElementById(id)!
 
 /** Text is always text here, never markup. */
-function h<K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLElementTagNameMap[K]> & { data?: Record<string, string> } = {}, ...children: Child[]) {
+export function h<K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLElementTagNameMap[K]> & { data?: Record<string, string> } = {}, ...children: Child[]) {
   const element = document.createElement(tag)
   const { data, ...rest } = props
   Object.assign(element, rest)
@@ -501,7 +501,7 @@ export function startPlanner(entries: Entry[], openExercise: (id: string) => voi
 const setText = (s: SetLog) => (s.weight ? `${s.weight} kg × ${s.reps ?? 0}` : `${s.reps ?? 0} 次`)
 
 const EVERY = { each: '每次', week: '每周一次', never: '关闭' }
-const APPLE = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)
+export const APPLE = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)
 
 /** Gives the file to the phone. False when the person closed the sheet without saving. */
 async function deliver(file: File) {
