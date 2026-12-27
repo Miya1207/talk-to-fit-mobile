@@ -306,6 +306,38 @@ export function startPlanner(entries: Entry[], openExercise: (id: string) => voi
     ask(dialog)
   }
 
+  async function backupFile() {
+    const text = JSON.stringify({ app: 'fit3d', programs: await db.programs.toArray(), sessions: await db.sessions.toArray() })
+    return new File([text], `健身备份-${new Date().toLocaleDateString('sv')}.json`, { type: 'application/json' })
+  }
+
+  /** After a workout, when the last backup is too old. */
+  async function backupIfDue() {
+    const every = remembered('every') || 'week'
+    const last = Date.parse(remembered('backup'))
+    if (every === 'never' || (every === 'week' && Date.now() - last < 6.5 * 86_400_000)) return
+    const file = await backupFile()
+    if (!APPLE) {
+      await deliver(file)
+      note('备份已开始下载，在手机的“下载”文件夹里')
+      return
+    }
+    const dialog = h('dialog', {})
+    const go = async () => {
+      if (await deliver(file)) {
+        dialog.close()
+        await home()
+      }
+    }
+    dialog.append(
+      h('h2', {}, '训练完成，备份一下？'),
+      h('p', {}, '点下面的按钮，再选“存储到文件”，建议存到 iCloud 云盘。'),
+      h('button', { className: 'main', data: { backup: '' }, onclick: () => void go() }, '保存备份'),
+      h('button', { className: 'plain', onclick: () => dialog.close() }, '这次不用'),
+    )
+    ask(dialog)
+  }
+
   async function finish() {
     const s = session!
     const done = s.exercises.flatMap((e) => e.sets).filter((x) => x.done).length
@@ -314,6 +346,7 @@ export function startPlanner(entries: Entry[], openExercise: (id: string) => voi
       s.finished = true
       await save()
       rest(0)
+      await backupIfDue()
       await home()
     }
     if (done === all) return end()
@@ -347,7 +380,7 @@ export function startPlanner(entries: Entry[], openExercise: (id: string) => voi
       const sex = sexNow()
       const packs = packsOf(program)
       const state = await offlineState(sex, packs)
-      if (!state) return void (status.textContent = '这个浏览器不支持离线。请用 iPhone 的 Safari 打开。')
+      if (!state) return void (status.textContent = '这个浏览器不支持离线。苹果手机请用 Safari，安卓手机请用 Chrome 打开。')
       status.textContent = failed ? '下载中断了。已经下好的会保留，再点一次可以继续。' : '不下载也能用：联网时点到哪个动作，就加载哪个，每个约 1–2 MB。健身房信号不好时，再提前下载，只下计划里的就够了。'
       buttons().forEach((b) => b.remove())
       const who = sex === 'female' ? '女模型' : '男模型'
@@ -397,7 +430,7 @@ export function startPlanner(entries: Entry[], openExercise: (id: string) => voi
 
   function backup() {
     const file = h('input', { type: 'file', accept: '.json,application/json', hidden: true, ariaLabel: '选择备份文件' })
-    const status = h('p', { className: 'quiet' }, '计划和记录只存在这台手机里。换手机或清除 Safari 数据前，请先导出备份。')
+    const status = h('p', { className: 'quiet' }, '计划和记录只存在这台手机的这个浏览器里。有了备份文件，换手机或数据丢了都能恢复。')
     file.onchange = async () => {
       try {
         const data = JSON.parse(await file.files![0].text())
@@ -422,15 +455,35 @@ export function startPlanner(entries: Entry[], openExercise: (id: string) => voi
       }
       file.value = ''
     }
+    const last = remembered('backup')
+    const every = remembered('every') || 'week'
+    const options = Object.entries(EVERY).map(([key, label]) =>
+      h('button', {
+        ariaPressed: String(key === every),
+        data: { every: key },
+        onclick: (event) => {
+          remember('every', key)
+          const buttons = (event.currentTarget as HTMLElement).parentElement!.querySelectorAll('button')
+          buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.every === key)))
+        },
+      }, label),
+    )
     const save = async () => {
-      const text = JSON.stringify({ app: 'fit3d', programs: await db.programs.toArray(), sessions: await db.sessions.toArray() })
-      const out = new File([text], `训练备份-${new Date().toLocaleDateString('sv')}.json`, { type: 'application/json' })
-      if (navigator.canShare?.({ files: [out] })) return void navigator.share({ files: [out] }).catch(() => undefined)
-      const link = h('a', { href: URL.createObjectURL(out), download: out.name })
-      link.click()
-      setTimeout(() => URL.revokeObjectURL(link.href), 60_000)
+      if (await deliver(await backupFile())) when.textContent = '上次备份：刚刚'
     }
-    return h('section', { className: 'card' }, h('h2', {}, '备份'), status, h('button', { onclick: () => void save() }, '导出备份'), h('button', { onclick: () => file.click() }, '导入备份'), file)
+    const when = h('p', {}, last ? `上次备份：${day(last)}` : '还没有备份过')
+    return h(
+      'section',
+      { className: 'card' },
+      h('h2', {}, '备份'),
+      status,
+      when,
+      h('fieldset', {}, h('legend', {}, APPLE ? '练完后提醒我备份' : '练完后自动备份'), ...options),
+      h('p', { className: 'quiet' }, APPLE ? '苹果手机不让网页自己存文件，所以练完会弹出提示，选“存储到文件”就行。' : '备份会下载到手机的“下载”文件夹。'),
+      h('button', { onclick: () => void save() }, '现在备份'),
+      h('button', { onclick: () => file.click() }, '用备份恢复'),
+      file,
+    )
   }
 
   try {
@@ -442,10 +495,46 @@ export function startPlanner(entries: Entry[], openExercise: (id: string) => voi
   } catch {
     // Start with the usual choices.
   }
-  home().catch(() => draw(h('h1', {}, '训练计划'), h('p', {}, '这个浏览器不能保存数据，计划功能用不了。请关闭无痕模式，或用 Safari 打开。')))
+  home().catch(() => draw(h('h1', {}, '训练计划'), h('p', {}, '这个浏览器不能保存数据，计划功能用不了。请关闭无痕模式，或换用 Safari（苹果）、Chrome（安卓）打开。')))
 }
 
 const setText = (s: SetLog) => (s.weight ? `${s.weight} kg × ${s.reps ?? 0}` : `${s.reps ?? 0} 次`)
+
+const EVERY = { each: '每次', week: '每周一次', never: '关闭' }
+const APPLE = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)
+
+/** Gives the file to the phone. False when the person closed the sheet without saving. */
+async function deliver(file: File) {
+  if (APPLE && navigator.canShare?.({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file] })
+    } catch {
+      return false
+    }
+  } else {
+    const link = h('a', { href: URL.createObjectURL(file), download: file.name })
+    document.body.append(link)
+    link.click()
+    link.remove()
+    setTimeout(() => URL.revokeObjectURL(link.href), 60_000)
+  }
+  remember('backup', new Date().toISOString())
+  return true
+}
+
+function note(text: string) {
+  const box = h('p', { className: 'note', role: 'status' }, text)
+  document.body.append(box)
+  setTimeout(() => box.remove(), 6000)
+}
+
+function remembered(key: string) {
+  try {
+    return localStorage.getItem(key) ?? ''
+  } catch {
+    return ''
+  }
+}
 
 function remember(key: string, value: string) {
   try {

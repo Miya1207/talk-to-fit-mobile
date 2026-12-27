@@ -743,3 +743,17 @@ nav {
   border-color: var(--ink);
   color: var(--panel);
 }
+
+.note {
+  position: fixed;
+  z-index: 3;
+  left: 16px;
+  right: 16px;
+  bottom: calc(84px + env(safe-area-inset-bottom));
+  width: fit-content;
+  margin: 0 auto;
+  padding: 12px 18px;
+  border-radius: 16px;
+  background: var(--ink);
+  color: var(--panel);
+}
