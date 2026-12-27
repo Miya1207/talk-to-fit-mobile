@@ -14,8 +14,8 @@
     <meta name="description" content="680 个 3D 健身动作，可旋转、放慢，并查看常见错误。" />
     <meta name="color-scheme" content="light" />
     <link rel="icon" href="./icon-192.png" />
-    <script type="module" crossorigin src="./assets/index-_5uBHYsg.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-BhyQL3SU.css">
+    <script type="module" crossorigin src="./assets/index-BXXSnJAp.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-ByFQ_vRA.css">
   </head>
   <body data-view="library">
     <aside id="library">
@@ -30,6 +30,11 @@
     </aside>
     <main>
       <div id="room"><canvas id="stage" aria-label="3D 动作。拖动旋转，滚动缩放。"></canvas></div>
+      <div id="turning">
+        <span aria-hidden="true">旋转</span>
+        <input id="turn" type="range" min="-180" max="180" value="0" aria-label="旋转角度" />
+        <button id="spin" aria-pressed="false">自动</button>
+      </div>
       <div id="top">
         <div>
           <h2 id="name"></h2>

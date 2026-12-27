@@ -36,6 +36,12 @@ const player = new ExercisePlayer($<HTMLCanvasElement>('stage'), {
     time.style.setProperty('--at', `${(100 * frame) / Math.max(1, player.frames - 1)}%`)
     $('frame').textContent = `${frame + 1} / ${player.frames}`
   },
+  onTurn(degrees, turning) {
+    const turn = $<HTMLInputElement>('turn')
+    turn.value = String(Math.round(degrees))
+    turn.setAttribute('aria-valuetext', `${Math.round(degrees)} 度`)
+    $('spin').setAttribute('aria-pressed', String(turning))
+  },
   onMuscle: (hit) => pickMuscle(hit === muscle ? 0 : hit),
 })
 
@@ -236,6 +242,14 @@ time.oninput = () => {
   player.pause()
   player.seek(Number(time.value))
   press()
+}
+$('turn').oninput = () => player.turn(Number($<HTMLInputElement>('turn').value))
+$('spin').onclick = () => {
+  const on = $('spin').getAttribute('aria-pressed') !== 'true'
+  // The body only turns while the movement plays and no mistake is marked.
+  if (on && mistake) show(null, false)
+  if (on && !player.playing) toggle()
+  player.spin(on)
 }
 $<HTMLSelectElement>('speed').onchange = (e) => (player.speed = Number((e.target as HTMLSelectElement).value))
 search.oninput = filter.onchange = list

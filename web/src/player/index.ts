@@ -25,6 +25,8 @@ export interface PlayerOptions {
   onFrame?: (frame: number) => void
   /** A click on the body: 1 is the first muscle, 0 is none. */
   onMuscle?: (muscle: number) => void
+  /** The side the camera looks from, in degrees from -180 to 180, and whether the body turns by itself. */
+  onTurn?: (degrees: number, turning: boolean) => void
 }
 
 const FOV = 6
@@ -198,6 +200,23 @@ export class ExercisePlayer {
     this.repaint()
     this.wake()
     return true
+  }
+
+  /** Look from another side, at the same height and distance. */
+  turn(degrees: number) {
+    this.move = null
+    this.controls.autoRotate = false
+    const from = this.camera.position.clone().sub(this.controls.target)
+    from.applyAxisAngle(up, THREE.MathUtils.degToRad(degrees) - Math.atan2(from.x, from.z))
+    this.camera.position.copy(this.controls.target).add(from)
+    this.controls.update()
+    this.wake()
+  }
+
+  /** Let the body turn by itself, or stop it. */
+  spin(on: boolean) {
+    this.controls.autoRotate = on
+    this.wake()
   }
 
   play() {
@@ -410,6 +429,8 @@ export class ExercisePlayer {
       if (this.running && !this.mistake && !this.move) this.controls.update(dt)
     }
     this.renderer.render(this.scene, this.camera)
+    const { x, z } = this.camera.position.clone().sub(this.controls.target)
+    this.options.onTurn?.(THREE.MathUtils.radToDeg(Math.atan2(x, z)), this.controls.autoRotate)
     if (this.loaded && (this.running || this.change || this.move)) this.wake()
     else this.last = 0
   }

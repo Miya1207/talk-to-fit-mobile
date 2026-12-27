@@ -114,7 +114,7 @@ button:hover {
 main {
   position: relative;
   display: grid;
-  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+  grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1fr);
   min-width: 0;
   min-height: 0;
 }
@@ -151,7 +151,7 @@ main {
   gap: 16px;
 }
 #bottom {
-  grid-row: 3;
+  grid-row: 4;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 12px;
@@ -690,4 +690,56 @@ nav {
   #library {
     z-index: 2;
   }
+}
+
+#turning {
+  grid-row: 3;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 0 20px;
+  color: var(--quiet);
+  font-size: 14px;
+}
+#turn {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  margin: 0;
+  appearance: none;
+  /* The mark in the middle is the front. */
+  background:
+    linear-gradient(var(--quiet), var(--quiet)) center / 2px 12px no-repeat,
+    linear-gradient(var(--line), var(--line)) center / 100% 4px no-repeat;
+  cursor: pointer;
+  touch-action: none;
+}
+#turn::-webkit-slider-thumb {
+  appearance: none;
+  width: 28px;
+  height: 28px;
+  border: 4px solid var(--panel);
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: 0 1px 5px rgb(23 32 43 / 35%);
+}
+#turn::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border: 4px solid var(--panel);
+  border-radius: 50%;
+  background: var(--ink);
+}
+#spin {
+  min-height: 40px;
+  font-size: 14px;
+}
+#spin[aria-pressed='true'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--panel);
 }
