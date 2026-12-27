@@ -8,6 +8,25 @@ export interface Wish {
   gear: Gear
   level: Level
   days: number
+  style: Style
+  /** With the style `custom`: the parts of each day. */
+  parts: Part[][]
+}
+export type Style = 'parts' | 'full' | 'half' | 'ppl' | 'custom'
+export type Part = 'chest' | 'back' | 'shoulder' | 'legs' | 'glute' | 'biceps' | 'triceps' | 'core'
+
+export const STYLES: Record<Style, string> = { parts: '分部位练', full: '每次全身', half: '上下肢分开', ppl: '推 / 拉 / 腿', custom: '自己选部位' }
+
+/** The most important exercise of a part comes first. */
+export const PARTS: Record<Part, { label: string; slots: string }> = {
+  chest: { label: '胸', slots: 'chest upperchest fly chest' },
+  back: { label: '背', slots: 'pulldown row straight row' },
+  shoulder: { label: '肩', slots: 'shoulder side rear side' },
+  legs: { label: '腿', slots: 'squat hinge quad ham lunge calf' },
+  glute: { label: '臀', slots: 'glute lunge hinge glute' },
+  biceps: { label: '二头', slots: 'biceps biceps' },
+  triceps: { label: '三头', slots: 'triceps triceps' },
+  core: { label: '核心', slots: 'core core' },
 }
 
 /** Names from the catalog, best first. `big` lifts get fewer reps and longer breaks. */
@@ -24,6 +43,8 @@ export const SLOTS: Record<string, { label: string; big?: boolean } & Record<Gea
   shoulder: { label: '肩部推', big: true, gym: ['Barbell Overhead Press', 'Dumbbell Seated Overhead Press', 'Selectorized Overhead Press Machine'], dumbbell: ['Dumbbell Seated Overhead Press', 'Standing Dumbbell Overhead Press', 'Arnold Press'], body: ['Pike Push-Up'] },
   pulldown: { label: '背部下拉', big: true, gym: ['Pull Ups', 'Lat Pulldown', 'Neutral-Grip Lat Pulldown', 'Machine Assisted Pull Up'], dumbbell: ['Dumbbell Pullover', 'Dumbbell Row Unilateral'], body: ['Pull Ups', 'Chin Ups', 'Band Assisted Pull-Up', 'Foot Assisted Pull-Up'] },
   row: { label: '背部划船', big: true, gym: ['Barbell Bent Over Row', 'Machine Seated Cable Row', 'Chest-Supported Dumbbell Row', 'Dumbbell Single Arm Row'], dumbbell: ['Dumbbell Single Arm Row', 'Dumbbell Row Bilateral', 'Chest-Supported Dumbbell Row'], body: ['Inverted Row', 'Towel Doorframe Row'] },
+  fly: { label: '夹胸', gym: ['Cable Pec Fly', 'Machine Pec Fly', 'Dumbbell Chest Fly'], dumbbell: ['Dumbbell Chest Fly', 'Dumbbell Incline Chest Fly'], body: ['Wide Push-Up', 'Incline Push Up'] },
+  straight: { label: '背阔肌', gym: ['Straight-Arm Lat Pulldown', 'Cable Rope Pullover', 'Machine Lat Pullover'], dumbbell: ['Dumbbell Pullover'], body: ['Scapular Pull-Up', 'Supermans'] },
   side: { label: '肩中束', gym: ['Dumbbell Lateral Raise', 'Cable Low Single Arm Lateral Raise', 'Machine Lateral Raise'], dumbbell: ['Dumbbell Lateral Raise', 'Dumbbell Seated Lateral Raises'], body: ['Side Plank Lateral Raise', 'Pike Push-Up'] },
   rear: { label: '肩后束', gym: ['Cable Rope Face Pulls', 'Reverse Pec Deck', 'Dumbbell Rear Delt Fly'], dumbbell: ['Dumbbell Rear Delt Fly', 'Dumbbell Seated Rear Delt Fly'], body: ['Prone Y T Raises', 'Supermans'] },
   biceps: { label: '肱二头肌', gym: ['Dumbbell Curl', 'Cable Bar Curl', 'EZ Bar Preacher Curl', 'Dumbbell Hammer Curl'], dumbbell: ['Dumbbell Curl', 'Dumbbell Hammer Curl', 'Dumbbell Incline Curl'], body: ['Chin Ups', 'Towel Isometric Curls'] },
@@ -44,12 +65,27 @@ const LEGS = ['腿', 'squat hinge quad ham calf']
 const UPPER2 = ['上肢 B', 'pulldown upperchest row side triceps biceps']
 const LOWER2 = ['下肢 B', 'hinge squat quad ham core']
 
-export const SPLITS: Record<number, string[][]> = {
-  2: FULL.slice(0, 2),
-  3: FULL,
-  4: [['上肢 A', UPPER[1]], ['下肢 A', LOWER[1]], UPPER2, LOWER2],
-  5: [PUSH, PULL, LEGS, UPPER, LOWER],
-  6: [PUSH, PULL, LEGS, [`${PUSH[0]} B`, PUSH[1]], [`${PULL[0]} B`, PULL[1]], [`${LEGS[0]} B`, LEGS[1]]],
+const BY_PART: Record<number, Part[][]> = {
+  2: [['chest', 'shoulder', 'triceps'], ['back', 'legs', 'biceps']],
+  3: [['chest', 'triceps'], ['back', 'biceps'], ['legs', 'shoulder']],
+  4: [['chest', 'triceps'], ['back', 'biceps'], ['legs', 'core'], ['shoulder', 'biceps', 'triceps']],
+  5: [['chest'], ['back'], ['legs'], ['shoulder'], ['biceps', 'triceps', 'core']],
+  6: [['chest'], ['back'], ['legs'], ['shoulder'], ['biceps', 'triceps'], ['glute', 'core']],
+}
+
+/** A day of chosen parts: the more parts, the fewer exercises for each. */
+export function dayOf(parts: Part[]): string[] {
+  const each = parts.length === 1 ? 6 : parts.length === 2 ? 4 : parts.length === 3 ? 3 : parts.length === 4 ? 2 : 1
+  return [parts.map((p) => PARTS[p].label).join(' + '), parts.map((p) => PARTS[p].slots.split(' ').slice(0, each).join(' ')).join(' ')]
+}
+
+export const suggestedParts = (days: number) => structuredClone(BY_PART[days])
+
+export function split(wish: Wish): string[][] {
+  if (wish.style === 'custom') return wish.parts.slice(0, wish.days).map(dayOf)
+  if (wish.style === 'parts') return BY_PART[wish.days].map(dayOf)
+  const round = { full: FULL, half: [['上肢 A', UPPER[1]], ['下肢 A', LOWER[1]], UPPER2, LOWER2], ppl: [PUSH, PULL, LEGS] }[wish.style]
+  return Array.from({ length: wish.days }, (_, i) => round[i % round.length])
 }
 
 const REPS: Record<Goal, { big: [number, number]; small: [number, number]; rest: [number, number] }> = {
@@ -83,7 +119,7 @@ export const GOALS: Record<Goal, string> = { muscle: '增肌', strength: '力量
 /** `find` gives the catalog entry of an English name. */
 export function generate(wish: Wish, find: (english: string) => { id: string; name: string } | undefined): Program {
   const used: Record<string, number> = {}
-  const days = SPLITS[wish.days].map(([name, slots]) => {
+  const days = split(wish).map(([name, slots]) => {
     const today = new Set<string>()
     const exercises: Exercise[] = []
     for (const slot of slots.split(' ')) {

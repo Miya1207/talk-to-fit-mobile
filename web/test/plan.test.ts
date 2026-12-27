@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import catalog from '../../docs/d/catalog.json'
-import { generate, SLOTS, type Gear, type Goal, type Level } from '../src/plan/generate'
+import { generate, SLOTS, STYLES, suggestedParts, type Style, type Gear, type Goal, type Level } from '../src/plan/generate'
 import { isBodyweight, target } from '../src/plan/training'
 
 const names = new Map(catalog.map((e) => [e.name, { id: e.id, name: e.name }]))
@@ -13,11 +13,11 @@ describe('plans', () => {
     for (const goal of ['muscle', 'strength', 'fat'] as Goal[])
       for (const gear of ['gym', 'dumbbell', 'body'] as Gear[])
         for (const level of ['new', 'some', 'much'] as Level[])
-          for (const days of [2, 3, 4, 5, 6]) {
-            const p = generate({ goal, gear, level, days }, (n) => names.get(n))
+          for (const days of [2, 3, 4, 5, 6]) for (const style of Object.keys(STYLES) as Style[]) {
+            const p = generate({ goal, gear, level, days, style, parts: suggestedParts(days) }, (n) => names.get(n))
             expect(p.days).toHaveLength(days)
             for (const d of p.days) {
-              expect(d.exercises.length).toBeGreaterThanOrEqual(4)
+              expect(d.exercises.length).toBeGreaterThanOrEqual(3)
               expect(new Set(d.exercises.map((e) => e.id)).size).toBe(d.exercises.length)
               for (const e of d.exercises) expect(e.startSets <= e.maxSets && e.repMin < e.repMax).toBe(true)
               if (gear === 'body') for (const e of d.exercises) expect(isBodyweight(e.name), e.name).toBe(true)

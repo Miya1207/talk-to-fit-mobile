@@ -40,4 +40,6 @@ rig=0
 for f in sorted({x[:-5] for x in os.listdir(R+'rigs') if x.endswith('.json')}):
     rig+=pack(f'{f}.bin',[f'rigs/{f}.json',f'rigs/{f}.bin'])
 print(N,len(sizes),'files',sum(sizes)/1e6,'MB; avg',sum(sizes)/len(sizes)/1e6,'max',max(sizes)/1e6,'rigs',rig/1e6)
-for f in('catalog.json','skins/male.jpg','skins/female.jpg'): shutil.copy(R+f,O)
+shutil.copy(R+'catalog.json',O)
+from PIL import Image
+for s in('male','female'): Image.open(R+f'skins/{s}.jpg').convert('RGB').resize((1024,1024),Image.LANCZOS).save(f'{O}/{s}-1024.jpg','JPEG',quality=85)

@@ -1,8 +1,8 @@
 import { db, type Exercise, type Program, type Session, type SetLog } from './db'
-import { choices, generate, GOALS, minutes, shape, SLOTS, type Gear, type Goal, type Level, type Wish } from './generate'
+import { choices, generate, GOALS, minutes, PARTS, shape, SLOTS, STYLES, suggestedParts, type Gear, type Goal, type Level, type Part, type Style, type Wish } from './generate'
 import { setsForWeek } from './progression'
 import { findOrCreateSession, isBodyweight, logFor, nextWorkout, spare } from './training'
-import { downloadAll, offlineState } from './offline'
+import { downloadAll, offlineState, removeAll } from './offline'
 
 type Entry = { id: string; name: string; english: string }
 type Child = Node | string | null | false
@@ -23,12 +23,15 @@ const day = (iso: string) => new Date(iso).toLocaleDateString('zh-CN', { month: 
 const GEAR: Record<Gear, string> = { gym: '健身房', dumbbell: '只有哑铃', body: '徒手（最好有单杠）' }
 const LEVEL: Record<Level, string> = { new: '新手（不到半年）', some: '有基础（半年到两年）', much: '老手（两年以上）' }
 
-export function startPlanner(entries: Entry[], openExercise: (id: string) => void) {
+let loading: { text: string; tell: (text: string) => void; end: () => void } | null = null
+let failed = false
+
+export function startPlanner(entries: Entry[], openExercise: (id: string) => void, openLibrary: () => void) {
   const root = $('plan')
   const byEnglish = new Map(entries.map((e) => [e.english, e]))
   const byId = new Map(entries.map((e) => [e.id, e]))
   const english = (id: string) => byId.get(id)?.english ?? ''
-  let wish: Wish = { goal: 'muscle', gear: 'gym', level: 'new', days: 3 }
+  let wish: Wish = { goal: 'muscle', gear: 'gym', level: 'new', days: 3, style: 'parts', parts: suggestedParts(3) }
   let session: Session | null = null
 
   function draw(...children: Child[]) {
@@ -65,9 +68,9 @@ export function startPlanner(entries: Entry[], openExercise: (id: string) => voi
       ...program.days.map((_, i) => dayCard(program, i, next?.week ?? program.weeks)),
       h('p', { className: 'quiet' }, program.days.length <= 3 ? '两次训练之间至少休息一天。' : '每周留出至少一天完全休息。'),
       await history(),
-      offline(),
+      h('button', { onclick: () => form(program) }, '重新制定计划 / 换部位'),
+      offline(program),
       backup(),
-      h('button', { className: 'plain', onclick: () => form(program) }, '重新制定计划'),
     )
   }
 
@@ -117,20 +120,55 @@ export function startPlanner(entries: Entry[], openExercise: (id: string) => voi
         {},
         h('legend', {}, title),
         ...options.map(([value, label]) =>
-          h('button', { type: 'button', ariaPressed: String(wish[key] === value), data: { [key]: String(value) }, onclick: () => ((wish = { ...wish, [key]: value }), form(old)) }, label),
+          h('button', { type: 'button', ariaPressed: String(wish[key] === value), data: { [key]: String(value) }, onclick: () => choose({ [key]: value }) }, label),
         ),
       )
+    const choose = (change: Partial<Wish>) => {
+      wish = { ...wish, ...change }
+      const usual = suggestedParts(wish.days)
+      if (change.days) wish.parts = usual.map((p, i) => wish.parts[i] ?? p)
+      form(old)
+    }
+    const partsOf = (index: number) =>
+      h(
+        'fieldset',
+        {},
+        h('legend', {}, `第 ${index + 1} 天练什么`),
+        ...(Object.keys(PARTS) as Part[]).map((part) => {
+          const has = wish.parts[index].includes(part)
+          const toggle = () => {
+            const now = has ? wish.parts[index].filter((p) => p !== part) : [...wish.parts[index], part]
+            // In the usual order, big muscles first.
+            const sorted = (Object.keys(PARTS) as Part[]).filter((p) => now.includes(p))
+            choose({ parts: wish.parts.map((p, i) => (i === index ? sorted : p)) })
+          }
+          return h('button', { type: 'button', ariaPressed: String(has), data: { part }, onclick: toggle }, PARTS[part].label)
+        }),
+      )
+    const about: Record<Style, string> = {
+      parts: '每次集中练一两个部位。',
+      full: '每次把全身练一遍，每块肌肉一周练到多次，适合每周练 2–3 天的新手。',
+      half: '上半身和下半身轮流练。每周 4 天最合适。',
+      ppl: '推（胸、肩、三头）、拉（背、二头）、腿轮流练。每周 3 天或 6 天最合适。',
+      custom: '自己决定每天练哪些部位，可以多选。',
+    }
+    const empty = wish.style === 'custom' && wish.parts.slice(0, wish.days).some((p) => !p.length)
     const top = root.scrollTop
     draw(
+      h('button', { className: 'plain back', onclick: openLibrary }, '先看看 3D 动作库 ›'),
       h('h1', {}, '制定训练计划'),
-      h('p', { className: 'quiet' }, '选好四项，自动排出 6 周计划。每个动作都能看 3D 演示，也能换。'),
+      h('p', { className: 'quiet' }, '选好下面几项，自动排出 6 周计划。每个动作都能看 3D 演示，也能换。'),
       pick<Goal>('目标', 'goal', Object.entries(GOALS) as [Goal, string][]),
       pick<number>('每周练几天', 'days', [2, 3, 4, 5, 6].map((n) => [n, `${n} 天`])),
+      pick<Style>('怎么分', 'style', Object.entries(STYLES) as [Style, string][]),
+      h('p', { className: 'quiet' }, about[wish.style]),
+      ...(wish.style === 'custom' ? wish.parts.slice(0, wish.days).map((_, i) => partsOf(i)) : []),
       pick<Gear>('有什么器械', 'gear', Object.entries(GEAR) as [Gear, string][]),
       pick<Level>('训练经验', 'level', Object.entries(LEVEL) as [Level, string][]),
       wish.level === 'new' && wish.days > 4 && h('p', { className: 'hint' }, '新手每周练 3 天通常就够了，恢复也更充分。'),
       wish.goal === 'fat' && h('p', { className: 'hint' }, '减脂主要靠饮食，力量训练的作用是减脂时尽量保住肌肉。'),
-      h('button', { id: 'make', className: 'main', onclick: () => void make() }, '生成计划'),
+      empty && h('p', { className: 'hint' }, '每天至少选一个部位。'),
+      h('button', { id: 'make', className: 'main', disabled: empty, onclick: () => void make() }, '生成计划'),
       old ? h('button', { className: 'plain', onclick: () => void home() }, '取消') : null,
       old ? h('p', { className: 'quiet' }, '新计划会替换当前计划，训练记录会保留。') : null,
       h('p', { className: 'quiet' }, '计划按固定规则生成，不能代替教练或医生。有伤病、心血管问题或怀孕，先问医生。训练中胸痛、头晕或关节刺痛，请立刻停下。'),
@@ -288,30 +326,69 @@ export function startPlanner(entries: Entry[], openExercise: (id: string) => voi
     ask(dialog)
   }
 
-  function offline() {
+  /** The packs with the exercises of the plan. */
+  const packsOf = (program?: Program) => new Set((program?.days ?? []).flatMap((d) => d.exercises.map((e) => Math.floor(entries.findIndex((x) => x.id === e.id) / 6))))
+  const sexNow = () => (document.querySelector('[data-sex=female][aria-pressed=true]') ? 'female' : 'male')
+
+  function offline(program?: Program) {
     const status = h('p', { className: 'quiet' }, '正在检查…')
-    const box = h('section', { className: 'card' }, h('h2', {}, '离线使用'), status)
+    const box = h('section', { className: 'card' }, h('h2', {}, '离线下载（可选）'), status)
+    const buttons = () => box.querySelectorAll('button')
     const show = async () => {
-      const state = await offlineState()
+      if (loading) {
+        // The box is drawn again while a download goes on.
+        const button = h('button', { disabled: true }, loading.text)
+        loading.tell = (text) => (button.textContent = text)
+        loading.end = () => void show()
+        status.textContent = '下载时请保持这个页面打开。'
+        buttons().forEach((b) => b.remove())
+        return box.append(button)
+      }
+      const sex = sexNow()
+      const packs = packsOf(program)
+      const state = await offlineState(sex, packs)
       if (!state) return void (status.textContent = '这个浏览器不支持离线。请用 iPhone 的 Safari 打开。')
-      status.textContent = '下载一次 3D 动作，之后在没有信号的健身房也能看。最好连着 Wi-Fi 下载。'
-      box.querySelectorAll('button').forEach((b) => b.remove())
-      for (const [sex, label] of [['male', '男模型'], ['female', '女模型']] as const) {
-        const { missing, size } = state[sex]
-        const button = h('button', { disabled: !missing, data: { offline: sex } }, missing ? `下载${label}（约 ${size} MB）` : `${label}已下载 ✓`)
+      status.textContent = failed ? '下载中断了。已经下好的会保留，再点一次可以继续。' : '不下载也能用：联网时点到哪个动作，就加载哪个，每个约 1–2 MB。健身房信号不好时，再提前下载，只下计划里的就够了。'
+      buttons().forEach((b) => b.remove())
+      const who = sex === 'female' ? '女模型' : '男模型'
+      const add = (key: string, label: string, part: { missing: number; size: number }, of: 'male' | 'female', only?: Set<number>) => {
+        const button = h('button', { disabled: !part.missing, data: { offline: key } }, part.missing ? `下载${label}（约 ${part.size} MB）` : `${label}已下载 ✓`)
+        if (key === 'plan') button.className = part.missing ? 'main' : ''
         button.onclick = async () => {
-          box.querySelectorAll('button').forEach((b) => (b.disabled = true))
-          try {
-            await downloadAll(sex, (part) => (button.textContent = `${label}下载中 ${Math.floor(part * 100)}%`))
-          } catch {
-            status.textContent = '下载中断了。已经下好的会保留，再点一次可以继续。'
-            button.textContent = `继续下载${label}`
-            box.querySelectorAll('button').forEach((b) => (b.disabled = false))
-            return
-          }
+          const job = { text: `${label}下载中 0%`, tell: (_: string) => {}, end: () => {} }
+          loading = job
+          failed = false
           await show()
+          try {
+            await downloadAll(of, (done) => job.tell((job.text = `${label}下载中 ${Math.floor(done * 100)}%`)), only)
+          } catch {
+            failed = true
+          }
+          loading = null
+          job.end()
         }
         box.append(button)
+      }
+      if (state.plan) add('plan', `计划里的动作 · ${who}`, state.plan, sex, packs)
+      add('male', '全部动作 · 男模型', state.male, 'male')
+      add('female', '全部动作 · 女模型', state.female, 'female')
+      if (state.kept) {
+        const confirmRemoval = () => {
+          const dialog = h('dialog', {})
+          const remove = async () => {
+            await removeAll()
+            dialog.close()
+            await show()
+          }
+          dialog.append(
+            h('h2', {}, '删除已下载的模型？'),
+            h('p', {}, `会腾出约 ${state.kept} MB。训练计划和记录不会删除，联网时仍然可以看 3D 动作。`),
+            h('button', { className: 'main', onclick: () => void remove() }, '删除'),
+            h('button', { className: 'plain', onclick: () => dialog.close() }, '取消'),
+          )
+          ask(dialog)
+        }
+        box.append(h('button', { className: 'plain', data: { remove: '' }, onclick: confirmRemoval }, `删除已下载的模型（${state.kept} MB）`))
       }
     }
     void show().catch(() => (status.textContent = '暂时无法检查离线数据。'))
@@ -358,7 +435,10 @@ export function startPlanner(entries: Entry[], openExercise: (id: string) => voi
 
   try {
     const old = JSON.parse(localStorage.getItem('wish') ?? 'null')
-    if (old && old.goal in GOALS && old.gear in GEAR && old.level in LEVEL && old.days >= 2 && old.days <= 6) wish = old
+    if (old && old.goal in GOALS && old.gear in GEAR && old.level in LEVEL && old.days >= 2 && old.days <= 6) {
+      const parts = Array.isArray(old.parts) && old.parts.length >= old.days && old.parts.every((d: unknown) => Array.isArray(d) && d.every((p) => p in PARTS))
+      wish = { ...wish, ...old, style: old.style in STYLES ? old.style : 'parts', parts: parts ? old.parts : suggestedParts(old.days) }
+    }
   } catch {
     // Start with the usual choices.
   }

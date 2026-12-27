@@ -89,6 +89,9 @@ export function readClip(bytes: ArrayBuffer): Asset<ClipHeader> {
   return new Asset(header, bytes, start)
 }
 
+/** Downloads for later wait while the exercise on the screen loads. */
+export const traffic = { urgent: 0 }
+
 type Pack = { index: Record<string, [offset: number, bytes: number]>; bytes: ArrayBuffer }
 
 async function get(url: string, signal?: AbortSignal) {
@@ -99,6 +102,15 @@ async function get(url: string, signal?: AbortSignal) {
 
 /** A pack is gzip: the size of the index, the index as JSON, then the files. */
 async function readPack(url: string): Promise<Pack> {
+  traffic.urgent++
+  try {
+    return await unpack(url)
+  } finally {
+    traffic.urgent--
+  }
+}
+
+async function unpack(url: string): Promise<Pack> {
   const response = await get(url)
   const stream = response.body!.pipeThrough(new DecompressionStream('gzip'))
   const all = await new Response(stream).arrayBuffer()
@@ -133,7 +145,7 @@ export class Library {
   }
 
   async skin(sex: Sex) {
-    return URL.createObjectURL(await (await get(`${this.base}/${sex}.jpg`)).blob())
+    return URL.createObjectURL(await (await get(`${this.base}/${sex}-1024.jpg`)).blob())
   }
 
   private pack(name: string) {

@@ -105,14 +105,14 @@ async function open() {
   press()
   remember(`${next.id}${sex === 'female' ? '--female' : ''}`)
   say('')
-  const slow = setTimeout(() => current === next && say('加载中…'), 400)
+  const slow = setTimeout(() => current === next && say('3D 动作加载中，网络慢时要等一会儿…'), 300)
   try {
     await player.load(next.id, sex, next.muscles.map((m) => m.share))
     if (current === next) say('')
   } catch (error) {
     if (current !== next || (error instanceof DOMException && error.name === 'AbortError')) return
     console.error(error)
-    say('这个动作加载失败，请检查网络后重试。')
+    say('这个动作加载失败，请检查网络，再点一次这个动作。')
   } finally {
     clearTimeout(slow)
   }
@@ -263,7 +263,7 @@ fetch('./d/catalog.json')
     startPlanner(all, (id) => {
       go(id)
       view('library')
-    })
+    }, () => view('library'))
     return open()
   })
   .catch((error) => {
