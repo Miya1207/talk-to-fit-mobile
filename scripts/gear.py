@@ -42,10 +42,10 @@ EXACT = {
   'Barbell Hack Squat': 'barbell', 'Barbell Thruster': 'barbell', 'Snatch-Grip Deadlift': 'barbell', 'Deficit Deadlift': 'barbell', 'Sumo Deadlift': 'barbell', 'Hip Hinge Speed Romanian Deadlift': 'barbell',
   'Bodyweight Box Squat': SEAT, 'Bulgarian Split Squat': SEAT, 'Front-Foot-Elevated Split Squat': SEAT, 'Bodyweight Step-Up': SEAT, 'Step-Up with Knee Drive': SEAT, 'Single-Leg Step-Down': SEAT, 'Bodyweight Deficit Reverse Lunge': SEAT, 'Pistol Squat': '',
   'Single-Leg Hip Thrust': SEAT, 'Bench Dips': SEAT, 'Incline Push Up': SEAT, 'Bodyweight Elevated Push Up': SEAT, 'Close Grip Incline Push-Up': SEAT, 'Wide Incline Push-Up': SEAT, 'Reverse Grip Incline Push-Up': SEAT, 'Decline Push Up': SEAT, 'Incline Push-Up Depth Jump': SEAT, 'Copenhagen Plank': SEAT, 'Bench Dragon Flag': 'bench',
-  'Decline Crunch': 'bench', 'Decline Sit-Up': 'bench', 'Box Jump': 'box', 'Parallel Bar Dips': 'dipbars', 'Parallel Bar Support Hold': 'dipbars', 'Dip Bar Knee Raise': 'dipbars', 'L-Sit Hold Parallel Bars': 'dipbars', "Captain's Chair Knee Raise": 'dipbars', 'Weighted Parallel Bar Straight Leg Raise': 'dipbars',
+  'Decline Crunch': 'bench', 'Decline Sit-Up': 'bench', 'Box Jump': 'box', 'Parallel Bar Dips': 'dipbars', 'Parallel Bar Support Hold': 'dipbars', 'Dip Bar Knee Raise': 'dipbars', 'L-Sit Hold Parallel Bars': 'dipbars', "Captain's Chair Knee Raise": 'dipbars', 'Weighted Parallel Bar Straight Leg Raise': 'dipbars dumbbell',
   'Pull Ups': 'pullup', 'Wide-Grip Pull-Up': 'pullup', 'Chin Ups': 'pullup', 'Neutral-Grip Pull-Up': 'pullup', 'Weighted Pull Ups': 'pullup', 'Foot Assisted Pull-Up': 'pullup', 'L-Sit Pull-Up': 'pullup', 'Dead Hang': 'pullup', 'Scapular Pull-Up': 'pullup', 'Towel Hang': 'pullup', 'Muscle Up': 'pullup', 'Hanging Knee Raises': 'pullup', 'Hanging Leg Raise': 'pullup', 'Toes-to-Bar': 'pullup',
-  'Inverted Row': 'rack|smith', 'Plate Forward Lunge': 'plate', 'Plate Front Raise': 'plate', 'Plate Pinch': 'plate', 'Press Sit-Up': 'plate', 'Overhead Hold with Load': 'barbell',
-  'Seated Calf Raise': SEAT + ' dumbbell', 'Neck Curl': '', 'Neck Extension': '',
+  'Inverted Row': 'rack|smith', 'Plate Forward Lunge': 'plate', 'Plate Front Raise': 'plate', 'Plate Pinch': 'plate', 'Press Sit-Up': 'barbell', 'Overhead Hold with Load': 'barbell',
+  'Seated Calf Raise': SEAT + ' dumbbell', 'Neck Curl': 'bench', 'Neck Extension': 'bench', 'Single-Arm Tricep Extension': 'dumbbell', 'Dumbbell Back Extension': 'dumbbell backextension', 'Machine Goblet Sissy Squat': 'dumbbell hacksquat',
 }
 def headers(catalog, size=6):
   """The things that the 3D clips show, straight from the packs of the male body."""

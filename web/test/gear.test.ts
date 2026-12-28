@@ -4,6 +4,8 @@ import catalog from '../../docs/d/catalog.json'
 import foods from '../src/foods.json'
 import needs from '../src/gear.json'
 import english from '../src/en.json'
+import stepsEn from '../src/steps/en.json'
+import stepsZh from '../src/steps/zh.json'
 import { canDo, isThing, THINGS, thingsOf, wordsOf, type Thing } from '../src/gear'
 import { choices, generate, idOf, NAMES, SLOTS, suggestedParts, type Goal, type Level, type Style } from '../src/plan/generate'
 import { hardOn } from '../src/body/pain'
@@ -54,6 +56,18 @@ describe('things to train with', () => {
     expect(choices('squat', { ...wish, have: ['dumbbell'] })[0]).toMatch(/Dumbbell/)
     expect(choices('row', { ...wish, have: ['band'] })[0]).toBe('Band Row')
     for (const slot of Object.keys(SLOTS)) expect(choices(slot, { ...wish, have: all }).length).toBeGreaterThan(0)
+  })
+})
+
+describe('steps', () => {
+  it('explains every exercise in both languages', () => {
+    for (const e of catalog) {
+      const [a, b] = [(stepsZh as Record<string, string[]>)[e.id], (stepsEn as Record<string, string[]>)[e.id]]
+      expect(a.length, e.id).toBeGreaterThanOrEqual(4)
+      expect(b, e.id).toHaveLength(a.length)
+      expect(a.join('') + b.join('')).not.toMatch(/[{}[\]|/]\s|undefined/)
+      expect(b.join('')).not.toMatch(/[\u4e00-\u9fff]/)
+    }
   })
 })
 

@@ -1,0 +1,152 @@
+# Bodyweight Squat[bw]; Barbell Squat[back]; Pause Squat[back,pause]; Front Squat[front]; Barbell Banded Back Squat[back,bandb]; Barbell Box Squats[back,box]; Bodyweight Box Squat[bw,box]; Belt Squat[belt]; Dumbbell Squat[dbs]; Dumbbell Sumo Squat[dblow,sumo]; Dumbbell Front Squat[dbsh]; Dumbbell Front Squat (Tempo)[dbsh,tempo]; Heel Elevated Dumbbell Front Squat[dbsh,heel]; Dumbbell Goblet Squat[gob]; Kettlebell Goblet Squat[kbgob]; Dumbbell Overhead Squat[oh,ohd]; Band Squat[band]; Zercher Squat[zer]; Smith Machine Squat[smith]; Smith Machine Front Squat[smithf]
+@ Barbell Squat; Bodyweight Squat; Front Barbell Squat; Goblet Squat; Box Squat; Zercher Squats; Smith Machine Squat; Squats - With Bands
+z {h} / 双脚与肩同宽或略宽，脚尖稍微朝外。吸气，收紧肚子 / 屁股往后往下坐，膝盖和脚尖朝同一个方向，背挺直 / 蹲到大腿接近水平就行。腰开始弯了，说明太低了 / 踩实整个脚掌站起来，同时呼气
+e {h} / Feet at shoulder width or slightly wider, toes turned out a little. Breathe in and brace the belly / Sit back and down with the knees in line with the toes and a straight back / Go down until the thighs are about level. If the lower back rounds, that is too deep / Press through the whole foot to stand up, breathing out
+# Barbell Hack Squat
+@ Barbell Hack Squat
+z 杠铃放在脚后跟后面，双脚与肩同宽 / 背挺直蹲下，双手从身后握住杠铃，手心朝后 / 踩实地面站起来，杠铃贴着腿后面往上走，同时呼气 / 站直后，慢慢蹲下，把杠铃放回地面 / 先用轻的重量，杠铃容易碰到小腿
+e Put the bar behind your heels with the feet at shoulder width / Squat down with a straight back and grip the bar behind you, palms facing back / Press into the floor to stand up, with the bar close to the back of the legs, breathing out / Stand tall, then squat down slowly and put the bar back / Start light, since the bar can catch on the calves
+# Barbell Thruster[front]; Kettlebell Thruster[kbt]; Dumbbell Thruster[dbsh]
+@ Kettlebell Thruster
+z {h} / 蹲到大腿接近水平，背挺直，手肘不要掉下去 / 用力站起来，借着往上的劲把重量推过头顶，同时呼气 / 手臂伸直，重量在头顶正上方，站稳 / 重量放回肩膀，接着蹲下一次
+e {h} / Squat until the thighs are about level, back straight, elbows up / Stand up hard and use the drive to press the weight overhead, breathing out / Finish with straight arms, the weight above the head, and stand steady / Bring the weight back to the shoulders and go into the next squat
+# Bodyweight Squat to Stand
+@ Bodyweight Squat
+z 双脚与肩同宽，弯腰用手抓住脚尖，膝盖可以弯 / 抓着脚尖往下蹲，胸口抬起来，膝盖往两边撑开 / 停 1–2 秒 / 手继续抓着脚尖，屁股抬高，腿慢慢伸直，感觉大腿后面被拉长 / 来回慢慢做，不要弹
+e Feet at shoulder width, bend down and hold your toes, knees bent if needed / Holding the toes, sink into a squat, lift the chest and push the knees out / Hold for 1–2 seconds / Still holding the toes, raise the hips and slowly straighten the legs until the back of the thighs stretches / Go back and forth slowly without bouncing
+# Goblet Squat Prying Hold[kbgob]; Prying Goblet Squat[kbgob]
+@ Goblet Squat
+z {h} / 蹲到舒服的最低点，手肘放在膝盖内侧 / 用手肘轻轻把膝盖往外撑，胸口抬起来 / 身体左右、前后慢慢晃，找到比较紧的地方停一下，正常呼吸 / 踩实地面站起来
+e {h} / Squat to your lowest comfortable point with the elbows inside the knees / Gently push the knees out with the elbows and lift the chest / Shift slowly from side to side and pause where it feels tight, breathing normally / Press into the floor to stand up
+# Squat to Calf Raise[bw]
+@ Bodyweight Squat; Standing Calf Raises
+z {h} / 往下蹲到大腿接近水平，背挺直 / 踩实地面站起来 / 站直后接着踮起脚尖，在最高点停 1 秒 / 脚跟慢慢落地，再蹲下一次
+e {h} / Squat until the thighs are about level, back straight / Press into the floor to stand up / Once upright, rise onto the toes and hold for 1 second / Lower the heels slowly and go into the next squat
+# Wall Sit
+@ Chair Squat
+z 背靠墙，双脚往前走一步，与肩同宽 / 背贴着墙往下滑，直到大腿接近水平，膝盖在脚踝上方 / 整个背贴住墙，手不要撑腿，正常呼吸 / 坚持到规定时间，腿发抖是正常的 / 膝盖疼就坐高一点
+e Lean your back on a wall and walk the feet one step forward, at shoulder width / Slide down until the thighs are about level and the knees are above the ankles / Keep the whole back on the wall, hands off the legs, and breathe normally / Hold for the set time. Shaking legs are normal / If the knees hurt, sit higher
+# Forward Lunge[hips]; Alternating Barbell Forward Lunges[back,alt]; Dumbbell Alternating Forward Lunge[dbs,alt]; Dumbbell Goblet Forward Lunge[gob]; Plate Forward Lunge[plate]
+@ Barbell Lunge; Dumbbell Lunges
+z {h} / 一只脚往前迈一大步，踩稳 / 身体直着往下，后面的膝盖快碰到地面就停 / 前脚踩实，膝盖和脚尖朝同一个方向 / 前脚用力推地，退回原位，同时呼气
+e {h} / Take a big step forward and plant the foot / Lower straight down until the back knee almost touches the floor / Keep the front foot flat and the knee in line with the toes / Push off the front foot to step back, breathing out
+# Bodyweight Reverse Lunge[hips]; Bodyweight Alternating Reverse Lunges[hips,alt]; Barbell Reverse Lunge[back]; Dumbbell Reverse Lunge[dbs]; Dumbbell Goblet Reverse Lunge[gob]; Bodyweight Deficit Reverse Lunge[hips,defr]
+@ Dumbbell Rear Lunge; Elevated Back Lunge
+z {h} / 一只脚往后退一大步，前脚掌着地 / 身体直着往下，后面的膝盖快碰到地面就停 / 重心大部分放在前脚，膝盖和脚尖朝同一个方向 / 前脚踩实站起来，后脚收回，同时呼气
+e {h} / Take a big step back and land on the ball of the foot / Lower straight down until the back knee almost touches the floor / Keep most of the weight on the front foot, knee in line with the toes / Press through the front foot to stand up and bring the back foot in, breathing out
+# Dumbbell Goblet Alternating Curtsy Lunge[gob,alt]; Kettlebell Alternating Curtsy Lunge[kbgob,alt]
+@ Dumbbell Rear Lunge
+z {h} / 一只脚往斜后方退，落在另一只脚的外侧后面，像行屈膝礼 / 慢慢往下，胯和肩膀都朝前，不要扭 / 前面的膝盖和脚尖朝同一个方向，不要往里倒 / 前脚踩实站起来，收回后脚
+e {h} / Step one foot diagonally back behind the other, like a curtsy / Lower slowly with hips and shoulders facing forward / Keep the front knee in line with the toes and do not let it fall in / Press through the front foot to stand up and bring the back foot in
+# Walking Lunge[hips]; Barbell Walking Lunge[back]; Dumbbell Walking Lunges[dbs]; Kettlebell Walking Lunges[kbs]; Walking Lunge with Twist[med,twist]
+@ Bodyweight Walking Lunge; Barbell Walking Lunge
+z {h} / 往前迈一大步，身体直着往下，后面的膝盖快碰到地面就停 / 前脚踩实站起来，后脚直接往前迈成下一步 / 每一步都先站稳，再往下蹲 / 走完规定的步数，上身一直保持直立
+e {h} / Take a big step forward and lower straight down until the back knee almost touches the floor / Press through the front foot to stand up and bring the back foot forward into the next step / Get steady at every step before you lower / Finish your steps with the chest upright the whole time
+# Barbell Split Squat[back]; Dumbbell Goblet Split Squat[gob]; Front-Foot-Elevated Split Squat[hips,elev]
+@ Split Squat with Dumbbells
+z {h} / 两脚一前一后站开，前脚踩实，后脚前脚掌着地 / 脚不动，身体直着往下，后面的膝盖快碰到地面就停 / 前面的膝盖和脚尖朝同一个方向 / 前脚踩实站起来，同时呼气。做完一边再换边
+e {h} / Stand in a long stance, front foot flat, back foot on the ball / Without moving the feet, lower straight down until the back knee almost touches the floor / Keep the front knee in line with the toes / Press through the front foot to stand up, breathing out. Finish one side, then switch
+# Split Squat Isometric Hold[hips]
+@ Split Squat with Dumbbells
+z {h} / 两脚一前一后站开，身体直着往下，后面的膝盖离地一点点 / 停在这里不动，前脚踩实，上身直立 / 正常呼吸，不要憋气，坚持到规定时间 / 站起来，换另一边
+e {h} / Stand in a long stance and lower until the back knee is just off the floor / Hold still with the front foot flat and the chest upright / Breathe normally until the time is up / Stand up and switch sides
+# Bulgarian Split Squat[hips]; Barbell Bulgarian Split Squat[back]; Dumbbell Bulgarian Split Squat[dbs]; Dumbbell Goblet Bulgarian Split Squat[gob]; Kettlebell Assisted Bulgarian Split Squat[kbas]; Smith Machine Bulgarian Split Squat[smith]
+@ Split Squat with Dumbbells; Smith Single-Leg Split Squat
+z {h} / 后脚的脚背搭在身后的凳子上，前脚往前站远一点 / 身体往下，直到前腿大腿接近水平，上身可以稍微前倾 / 前面的膝盖和脚尖朝同一个方向，重心在前脚 / 前脚踩实站起来，同时呼气。做完一边再换边
+e {h} / Rest the top of the back foot on a bench behind you, front foot well forward / Lower until the front thigh is about level. A slight forward lean is fine / Keep the front knee in line with the toes and the weight on the front foot / Press through the front foot to stand up, breathing out. Finish one side, then switch
+# Bodyweight Step-Up[hips]; Dumbbell Step-Up (Low)[dbs,low]; Dumbbell Step-Up High[dbs,high]; Step-Up with Knee Drive[hips,knee]; Barbell Step Up Knee Drive[back,knee]; Barbell Front Rack Step Up Knee Drive[front,knee]
+@ Barbell Step Ups; Dumbbell Step Ups; Step-up with Knee Raise
+z {h} / 面对稳固的箱子或凳子，一只脚整个踩上去 / 重心移到上面那只脚，用这条腿站上去，后脚尽量不蹬地 / 站直后慢慢下来，后脚先落地，控制速度 / 做完一边再换边
+e {h} / Face a sturdy box or bench and place one whole foot on it / Shift your weight onto that foot and stand up with that leg, without pushing off the floor / Stand tall, then step down slowly with the back foot first / Finish one side, then switch
+# Pistol Squat
+@ Kettlebell Pistol Squat
+z 一只脚站稳，另一条腿往前伸直，手臂往前平举 / 慢慢往下蹲，脚跟一直踩实，膝盖和脚尖朝同一个方向 / 蹲到能控制住的最低点，前面的腿不落地 / 踩实脚掌站起来，同时呼气 / 站不稳就扶着东西，或先坐到凳子上再站起来
+e Stand on one foot, the other leg straight in front and the arms reaching forward / Squat slowly with the heel down and the knee in line with the toes / Go as low as you can control, keeping the front leg off the floor / Press through the foot to stand up, breathing out / If you wobble, hold on to something, or sit down to a bench first
+# Assisted Pistol Squat
+@ Kettlebell Pistol Squat
+z 站在柱子或门框旁边，一只手扶稳 / 一只脚站稳，另一条腿往前伸直 / 慢慢往下蹲，脚跟踩实，手只用来保持平衡 / 踩实脚掌站起来，需要时用手稍微拉一把 / 越熟练，手用的力越少
+e Stand beside a post or door frame and hold it with one hand / Stand on one foot with the other leg straight in front / Squat slowly with the heel down, using the hand only for balance / Press through the foot to stand up and pull lightly with the hand if you need to / Use the hand less as you improve
+# Single-Leg Barbell Squat (Low Box)[back]
+@ One Leg Barbell Squat; Single-Leg High Box Squat
+z {h} / 站在矮箱前面，一只脚踩稳，另一只脚离地往前伸 / 屁股往后坐，慢慢坐到轻轻碰到箱子 / 站着的那只脚踩实站起来，膝盖不要往里倒 / 先不加重量练熟，再用杠铃
+e {h} / Stand in front of a low box on one foot, the other foot off the floor in front / Sit back slowly until you touch the box lightly / Press through the standing foot to get up without letting the knee fall in / Learn it without weight before using a bar
+# Single-Leg Step-Down
+@ Dumbbell Step Ups
+z 一只脚站在箱子边上，另一只脚悬在外面 / 站着的腿慢慢弯，另一只脚往下伸，脚跟轻轻点地 / 用 3 秒左右下去，胯保持水平 / 膝盖和脚尖朝同一个方向，不要往里倒 / 踩实脚掌站回去
+e Stand on one foot at the edge of a box with the other foot hanging off / Bend the standing leg slowly and reach the other heel down to touch the floor lightly / Take about 3 seconds down and keep the hips level / Keep the knee in line with the toes and do not let it fall in / Press through the foot to stand back up
+# Bodyweight Alternating Lateral Lunge[hips,alt]; Dumbbell Lateral Lunge[gob]
+@ Barbell Side Split Squat
+z {h} / 往旁边迈一大步，脚尖朝前或稍微朝外 / 屁股往后坐，弯这条腿，另一条腿伸直，两只脚都踩实 / 膝盖和脚尖朝同一个方向，背挺直 / 弯着的腿用力推地，回到站立，同时呼气
+e {h} / Take a big step to the side, toes forward or slightly out / Sit back on that leg and keep the other leg straight, both feet flat / Keep the knee in line with the toes and the back straight / Push off the bent leg to stand up again, breathing out
+# Cossack Squat[hips]; Dumbbell Cossack Squat[gob]
+@ Barbell Side Split Squat
+z {h} / 两脚站得很宽 / 往一边蹲下去，另一条腿伸直，伸直那只脚的脚尖可以翘起来 / 蹲着的脚跟踩实，胸口抬起来，蹲到不疼的深度 / 慢慢换到另一边，或站起来再换
+e {h} / Stand very wide / Squat over to one side with the other leg straight. The toes of the straight leg may point up / Keep the heel of the bent leg down and the chest up, only as deep as is comfortable / Move slowly to the other side, or stand up in between
+# Machine Leg Press; Machine Horizontal Leg Press; Machine 45 Degree Single Leg Press[-,one]; Single-Leg Press[-,one]
+@ Leg Press
+z 坐好，背和屁股贴紧靠垫，脚踩在踏板中间，与肩同宽 / 推开踏板，解开安全锁 / 慢慢弯腿，让膝盖靠近胸口。屁股快离开垫子时就停 / 整个脚掌用力推回去，同时呼气 / 顶上膝盖不要完全锁死。做完锁好再下来
+e Sit with the back and hips firmly on the pads, feet in the middle of the platform at shoulder width / Push the platform away and release the safety lock / Bend the legs slowly toward the chest and stop before the hips lift off the pad / Push back through the whole foot, breathing out / Do not lock the knees hard at the top. Lock the machine before you get out
+# Calf Press
+@ Calf Press On The Leg Press Machine
+z 坐在腿举机上，前脚掌踩在踏板下沿，脚跟悬空 / 腿基本伸直，膝盖留一点弯 / 脚尖慢慢往回勾，感觉小腿被拉长 / 前脚掌用力推出去，在最远处停 1 秒 / 全程不要弯膝盖借力，安全锁保持在能随时扣上的位置
+e Sit in the leg press with the balls of the feet on the lower edge and the heels free / Keep the legs almost straight with soft knees / Let the toes come back slowly until the calves stretch / Push with the balls of the feet and hold the end for 1 second / Do not bend the knees to help, and keep the safety lock within reach
+# Machine Hack Squat
+@ Hack Squat
+z 背和肩膀靠紧垫子，脚踩在踏板中间，与肩同宽 / 站直，解开安全锁 / 慢慢往下，膝盖和脚尖朝同一个方向，背一直贴着垫子 / 蹲到大腿接近水平，或不疼的深度 / 踩实踏板推上去，同时呼气
+e Press back and shoulders into the pads, feet in the middle of the platform at shoulder width / Stand up and release the safety lock / Lower slowly with the knees in line with the toes and the back on the pad / Go until the thighs are about level, or as deep as is comfortable / Press through the feet to come up, breathing out
+# Reverse Hack Squat
+@ Hack Squat
+z 面朝机器站好，肩膀顶在垫子下面，胸口靠稳 / 脚与肩同宽，站直，解开安全锁 / 屁股往后往下坐，背挺直 / 蹲到大腿接近水平，膝盖和脚尖朝同一个方向 / 踩实踏板站起来，夹紧屁股，同时呼气
+e Face the machine with the shoulders under the pads and the chest supported / Feet at shoulder width, stand up and release the safety lock / Sit back and down with a straight back / Go until the thighs are about level, knees in line with the toes / Press through the feet to stand up and squeeze the glutes, breathing out
+# Pendulum Squat / V-Squat
+@ Hack Squat
+z 背靠紧垫子，肩膀顶住护垫，脚踩在踏板中间 / 站直，解开安全锁 / 顺着机器的弧线慢慢往下，背不离开垫子 / 蹲到不疼、能控制住的深度，停一下 / 踩实踏板推回去，同时呼气
+e Press the back into the pad with the shoulders under the supports and the feet in the middle / Stand up and release the safety lock / Follow the arc of the machine down slowly with the back on the pad / Go as deep as is comfortable and under control, then pause / Press through the feet to come back up, breathing out
+# Sissy Squat
+@ Weighted Sissy Squat
+z 站直，一只手扶稳固定的东西，踮起脚尖 / 膝盖往前送，身体往后倒，从膝盖到肩膀保持一条直线 / 慢慢下去，到大腿前面绷紧、还能控制的位置就停 / 用大腿前面的力量回到站直 / 这个动作对膝盖压力大，膝盖疼就换腿屈伸或靠墙静蹲
+e Stand tall, hold something fixed with one hand and rise onto the toes / Push the knees forward and lean back, keeping a straight line from knees to shoulders / Lower slowly and stop where the front of the thighs is tight but under control / Use the front of the thighs to come back up / This loads the knees a lot. If they hurt, do leg extensions or wall sits instead
+# Machine Goblet Sissy Squat
+@ Weighted Sissy Squat; Goblet Squat
+z 把脚放进西西深蹲架，小腿靠稳后面的垫子 / 双手托住哑铃，贴在胸前 / 屁股往后往下坐，上身保持直立 / 坐到大腿接近水平，停一下 / 用大腿前面的力量站起来，同时呼气
+e Put the feet in the sissy squat stand with the calves against the pad / Hold a dumbbell against the chest with both hands / Sit back and down with the chest upright / Go until the thighs are about level and pause / Stand up with the front of the thighs, breathing out
+# Machine Leg Extension; Machine Plate Loaded Leg Extension
+@ Leg Extensions
+z 坐好，背贴紧靠垫。调整座椅，让膝盖对准机器的转轴 / 脚踝前面顶住滚垫，双手握住把手 / 把腿慢慢伸直，同时呼气，顶上停 1 秒 / 用 2–3 秒放回来，不要让配重砸下去 / 膝盖前面疼就减轻重量，或只做不疼的那一段
+e Sit with the back firmly on the pad and set the seat so the knees line up with the pivot / Put the shins behind the roller and hold the handles / Straighten the legs slowly, breathing out, and hold for 1 second / Take 2–3 seconds back and do not let the stack drop / If the front of the knee hurts, use less weight or only the pain-free part
+# Seated Leg Curl
+@ Seated Leg Curl
+z 坐好，背贴紧靠垫，膝盖对准机器的转轴 / 小腿后面压在滚垫上，大腿上方的挡板固定好 / 脚跟往屁股下面拉，同时呼气 / 拉到底停 1 秒，再用 2–3 秒慢慢放回 / 屁股不要离开座位
+e Sit with the back on the pad and the knees in line with the pivot / Rest the back of the lower legs on the roller and secure the thigh pad / Pull the heels down and under the seat, breathing out / Hold the end for 1 second, then take 2–3 seconds back / Keep the hips on the seat
+# Lying Leg Curl
+@ Lying Leg Curls
+z 趴在机器上，膝盖刚好在垫子边缘外面，滚垫压在脚跟上方 / 胯贴紧垫子，双手握住把手 / 脚跟往屁股方向弯，同时呼气 / 顶上停 1 秒，再用 2–3 秒慢慢放下 / 屁股翘起来，说明太重了
+e Lie face down with the knees just past the edge of the pad and the roller above the heels / Press the hips into the pad and hold the handles / Curl the heels toward the glutes, breathing out / Hold for 1 second, then take 2–3 seconds down / If the hips lift, the weight is too heavy
+# Hamstring Curl
+@ Standing Leg Curl
+z 站在机器前面，大腿靠稳垫子，脚跟上方顶住滚垫 / 双手扶稳，站着的腿稍微弯一点 / 一条腿的脚跟往屁股方向弯，同时呼气 / 顶上停 1 秒，慢慢放下 / 大腿不要往前跑。做完一边再换边
+e Stand at the machine with the thigh against the pad and the roller above the heel / Hold on and keep the standing leg slightly bent / Curl one heel toward the glutes, breathing out / Hold for 1 second and lower slowly / Keep the thigh still. Finish one side, then switch
+# Dumbbell Leg Curl
+@ Lying Leg Curls
+z 趴在平凳上，膝盖刚好在凳子边缘外面 / 请人帮忙，或自己小心地用两只脚掌夹稳一只哑铃 / 胯贴紧凳子，小腿慢慢弯起来，同时呼气 / 弯到小腿接近垂直就停，再慢慢放下 / 重量要轻，夹不稳就换别的动作
+e Lie face down on a flat bench with the knees just past the edge / Have someone help, or carefully hold a dumbbell firmly between the feet / Press the hips down and curl the lower legs up, breathing out / Stop when the shins are almost vertical and lower slowly / Stay light. If you cannot hold it safely, choose another exercise
+# Band Leg Curl
+@ Seated Band Hamstring Curl
+z 弹力带固定在低处，另一头套在脚踝上，趴下 / 往前挪，让带子绷紧，胯贴住地面 / 脚跟往屁股方向弯，同时呼气 / 顶上停 1 秒，再用 2–3 秒慢慢放回
+e Fix the band low, loop the other end around the ankles and lie face down / Move forward until the band is tight and press the hips into the floor / Curl the heels toward the glutes, breathing out / Hold for 1 second, then take 2–3 seconds back
+# Cable Single Leg Laying Leg Curl
+@ Lying Leg Curls
+z 绳索调到最低，脚踝套固定在一只脚上，趴下 / 往前挪，让绳索绷紧，胯贴住垫子 / 这条腿的脚跟往屁股方向弯，同时呼气 / 顶上停 1 秒，慢慢放回。做完一边再换边
+e Set the cable low, fasten the cuff to one ankle and lie face down / Move forward until the cable is tight and press the hips down / Curl that heel toward the glutes, breathing out / Hold for 1 second and lower slowly. Finish one side, then switch
+# Nordic Hamstring Curl; Eccentric Nordic Assisted[-,nordb]
+@ Natural Glute Ham Raise; Floor Glute-Ham Raise
+z 跪在垫子上，脚踝固定好，或请人压住 / 从膝盖到头保持一条直线，夹紧屁股 / 身体慢慢往前倒，用大腿后面的力量拉住，越慢越好 / 实在撑不住时，用双手撑地 / 双手推一下地面，回到起始位置。第一次每组 3 次就够，第二天会很酸
+e Kneel on a pad with the ankles fixed or held by a partner / Keep a straight line from knees to head and squeeze the glutes / Lean forward slowly and hold back with the hamstrings, the slower the better / When you cannot hold any more, catch yourself with the hands / Push off the floor to return. Start with 3 reps a set, since it makes you very sore
+# Towel Slide Leg Curl; Single-Leg Slider Leg Curl[-,one]
+@ Platform Hamstring Slides
+z 躺下，脚跟踩在毛巾或滑盘上，膝盖弯曲 / 夹紧屁股，把胯抬起来 / 脚跟慢慢往外滑，直到腿快伸直，胯不要掉 / 脚跟往回拉，回到起始位置，同时呼气 / 拉不回来就只做滑出去的部分，再坐起来重来
+e Lie on your back with the heels on a towel or sliders and the knees bent / Squeeze the glutes and lift the hips / Slide the heels out slowly until the legs are almost straight, hips up / Pull the heels back in, breathing out / If you cannot pull back, only do the sliding out and start again
+# Stability Ball Leg Curl
+@ Ball Leg Curl
+z 躺下，脚跟放在健身球上，手臂放两边保持平衡 / 夹紧屁股，把胯抬起来，身体成一条直线 / 脚跟把球往屁股方向拉，同时呼气 / 停 1 秒，再慢慢把球推回去，胯一直抬着
+e Lie on your back with the heels on a stability ball and the arms out for balance / Squeeze the glutes and lift the hips into a straight line / Pull the ball toward you with the heels, breathing out / Hold for 1 second, then roll it back slowly with the hips still up

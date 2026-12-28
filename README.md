@@ -25,6 +25,7 @@
 - 按部位、全身、上下肢或推拉腿生成计划，也可以自己给每天选部位，每个动作都能看 3D 演示，也能换
 - 看图勾选手边有的器材（可选），计划只用这些器材和徒手动作；也可以直接选健身房、只有哑铃或徒手
 - 动作库可以按肌肉、按 50 种器械筛选，搜索框能搜动作和器械的中英文名字
+- 每个动作都有中英文步骤，可以从步骤直接跳到对应的 3D 错误示范
 - 默认中文，可以在“说明”和“我的”页切换成英文
 - 五种分法都按同样的标准检查：每周次数、组数、单次上限、休息间隔和核心
 - 建议哪天练、哪天休息；练前问睡眠、酸痛和精神，状态差就少排几组；根据训练记录估计恢复速度
@@ -56,12 +57,15 @@ npm run site   # 构建到 docs/，GitHub Pages 从这里发布
 
 界面文字直接写中文，英文在 `web/src/en.json`，构建时由 `web/i18n-plugin.ts` 自动对应；漏翻会在测试里报错。每个动作需要什么器械在 `web/src/gear.json`，由 `scripts/gear.py` 生成；器械图片来自网站自己的 3D 模型。
 
+动作步骤写在 `scripts/steps/*.txt`，由 `scripts/steps.py` 生成 `web/src/steps`。
+
 `docs/d` 里的动作数据由 `scripts/pack.py` 从原项目的 `data` 文件夹打包而来。
 
 ## 来源
 
 - 3D 动作、人体模型和播放器：[talktofit-3d-exercises](https://github.com/cihataykas/talktofit-3d-exercises)（MIT，© Mustafa Cihat Aykaş）。本项目是非官方的修改版。
 - 健身器械模型：[gym3d](https://github.com/devteamdrew/gym3d)（MIT）
+- 动作步骤的参考：[free-exercise-db](https://github.com/yuhonas/free-exercise-db)（Unlicense，公共领域）。文字是本项目自己写的，没有请教练审核。
 - 训练周期、渐进加重和训练顺序的逻辑：[workout-tracker](https://github.com/Basartemiz/workout-tracker)（MIT，© Basartemiz）
 - 食物营养数据：Food nutrition data from [TempoLife](https://tempolife.app)（CC-BY-4.0），只用了其中美国农业部 SR Legacy 的 137 种，加了中文名和常见份量
 - [three.js](https://threejs.org)（MIT）、[Dexie.js](https://dexie.org)（Apache-2.0）

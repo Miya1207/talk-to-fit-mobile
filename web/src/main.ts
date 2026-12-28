@@ -2,6 +2,7 @@ import { ExercisePlayer, type Mistake, type Sex } from './player'
 import { bindRest, startPlanner } from './plan/ui'
 import { startDiet } from './diet/ui'
 import { drawGuide } from './guide'
+import { openSteps } from './steps'
 import { me, startMe } from './me/ui'
 import { lang, translatePage } from './i18n'
 import zh from './zh.json'
@@ -306,6 +307,7 @@ $('spin').onclick = () => {
 $<HTMLSelectElement>('speed').onchange = (e) => (player.speed = Number((e.target as HTMLSelectElement).value))
 search.oninput = filter.onchange = list
 $('thing').onclick = pickThing
+$('how').onclick = () => current && void openSteps(current, (id) => show(current!.mistakes.find((m) => m.id === id) ?? null, true))
 for (const b of document.querySelectorAll<HTMLElement>('[data-sex]')) {
   b.onclick = () => (location.hash = place(current!.id, b.dataset.sex!))
 }

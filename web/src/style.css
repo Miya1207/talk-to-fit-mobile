@@ -1220,3 +1220,36 @@ dialog button small {
     display: none;
   }
 }
+
+/* How to do an exercise. */
+#title {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+#title > div {
+  min-width: 0;
+}
+#how {
+  flex: none;
+  min-height: 40px;
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.how {
+  display: grid;
+  gap: 10px;
+  margin: 4px 0;
+  padding-left: 24px;
+  font-size: 16px;
+  line-height: 1.55;
+}
+.how li::marker {
+  color: var(--accent);
+  font-weight: 700;
+}
+.four {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}

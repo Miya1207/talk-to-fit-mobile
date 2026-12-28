@@ -1,0 +1,84 @@
+back|把杠铃架在上背部的肌肉上，不要压脖子。双手握紧，退一步站稳|Rest the bar on the muscles of the upper back, not on the neck. Grip it firmly, step back and stand steady
+front|把杠铃放在肩膀前面，手肘抬高，上臂接近水平|Rest the bar on the front of the shoulders with the elbows high and the upper arms almost level
+bw|双脚站稳，双手抱在胸前或向前伸|Stand steady with the hands at the chest or reaching forward
+hips|站直，双手叉腰或自然垂下|Stand tall with the hands on the hips or at your sides
+dbs|双手各拿一只哑铃，垂在身体两侧|Hold a dumbbell in each hand at your sides
+dbsh|双手各拿一只哑铃，举到肩膀前面|Hold a dumbbell in each hand at the front of the shoulders
+gob|双手竖着托住一只哑铃，贴在胸前|Hold one dumbbell upright with both hands against the chest
+kbgob|双手握住壶铃把手两侧，贴在胸前|Hold a kettlebell by the sides of the handle against the chest
+kbs|双手各拿一只壶铃，垂在身体两侧|Hold a kettlebell in each hand at your sides
+zer|把杠铃夹在手肘弯里，双手握拳靠近胸口。可以垫毛巾|Hold the bar in the crook of the elbows with the fists near the chest. A towel makes it softer
+belt|把负重腰带系在胯上，挂好重量，双脚踩稳|Fasten the belt around the hips, attach the weight and stand firmly
+band|双脚踩住弹力带，双手把另一头拉到肩膀旁边|Stand on the band and pull the other end up beside the shoulders
+smith|把史密斯机的杠架在上背部，转动杠铃解开挂钩|Rest the Smith machine bar on the upper back and turn it to unhook
+smithf|把史密斯机的杠放在肩膀前面，手肘抬高，解开挂钩|Rest the Smith machine bar on the front of the shoulders, elbows high, and unhook it
+plate|双手抱住杠铃片，贴在胸前|Hold a plate against the chest with both hands
+med|双手抱住药球，放在胸前|Hold a medicine ball at the chest
+oh|双手各拿一只哑铃举过头顶，手臂伸直|Hold a dumbbell in each hand overhead with straight arms
+sus|面对固定点站好，双手握住悬挂带，把带子拉直|Face the anchor, hold the straps and take up the slack
+db1|一只手拿哑铃，垂在身体一侧|Hold a dumbbell in one hand at your side
+kb1|一只手拿壶铃，垂在身体一侧|Hold a kettlebell in one hand at your side
+bbf|站直，双手握住杠铃，垂在大腿前面|Stand tall with the bar in both hands in front of the thighs
+dbf|站直，双手各拿一只哑铃，垂在大腿前面|Stand tall with a dumbbell in each hand in front of the thighs
+kbf|站直，双手拿壶铃，垂在大腿前面|Stand tall with the kettlebell in both hands in front of the thighs
+bandf|双脚踩住弹力带，双手握住另一头，站直|Stand on the band, hold the other end and stand tall
+smithh|站直，双手握住史密斯机的杠，放在大腿前面|Stand tall with the Smith machine bar in front of the thighs
+bodyf|站直，双手自然放在大腿前面|Stand tall with the hands in front of the thighs
+kbt|双手各拿一只壶铃，架在肩膀前面，手腕伸直|Hold a kettlebell in each hand at the front of the shoulders with straight wrists
+kbas|一只手拿壶铃，另一只手扶稳固定的东西|Hold a kettlebell in one hand and something fixed with the other
+trapc|站在六角杠中间，屈膝握住把手，背挺直站起来|Stand in the trap bar, bend the knees to grip the handles and stand up with a straight back
+cpt|绳索调到最低，背对机器，双手从两腿中间握住绳子|Set the cable low, face away and hold the rope between the legs
+bpt|弹力带固定在低处，背对固定点，双手从两腿中间握住带子|Fix the band low, face away and hold it between the legs
+brb|躺在垫子上，手臂放在身体两边|Lie on your back with the arms at your sides
+brbb|躺在垫子上，杠铃放在胯上，用垫子包住，双手扶稳|Lie on your back with a padded bar across the hips, held steady with the hands
+brband|躺在垫子上，弹力带套在膝盖上方，膝盖始终往外撑|Lie on your back with a band above the knees and keep pushing the knees out
+brfe|躺在垫子上，双脚踩在凳子上，哑铃放在胯上，用手扶稳|Lie on your back with the feet on a bench and a dumbbell on the hips, held steady
+htb|坐在地上，背靠凳子，杠铃放在胯上，用垫子包住|Sit on the floor against a bench with a padded bar across the hips
+htk|坐在地上，背靠凳子，壶铃放在胯上，双手扶稳|Sit on the floor against a bench with a kettlebell on the hips, held steady
+htd|坐在地上，背靠凳子，哑铃放在胯上，双手扶稳|Sit on the floor against a bench with a dumbbell on the hips, held steady
+htn|坐在地上，背靠凳子，手臂搭在凳子上|Sit on the floor against a bench with the arms resting on it
+abband|弹力带套在两只脚踝上，双脚与胯同宽|Loop a band around both ankles with the feet at hip width
+abcab|绳索调到最低，侧对机器，脚踝套固定在离机器远的那只脚|Set the cable low, stand sideways and fasten the cuff to the far ankle
+cfn|一只脚站，另一只脚离地，手扶稳墙或架子|Stand on one foot and hold a wall or rack
+cfd|一只手拿哑铃，另一只手扶稳，用一只脚站|Hold a dumbbell in one hand, hold on with the other and stand on one foot
+cfk|双手拿着壶铃，站直|Stand tall holding the kettlebells
+flb|躺在地上，杠铃放在架子上，双手比肩略宽握住，推出来|Lie on the floor under a racked bar, grip slightly wider than the shoulders and unrack it
+fld|躺在地上，膝盖弯曲，双手各拿一只哑铃|Lie on the floor with bent knees and a dumbbell in each hand
+flk|躺在地上，膝盖弯曲，双手各拿一只壶铃|Lie on the floor with bent knees and a kettlebell in each hand
+ohb|双手比肩略宽握住杠铃，放在肩膀前面|Hold the bar on the front of the shoulders, grip slightly wider than the shoulders
+ohbn|双手握宽，杠铃放在上背部|Take a wide grip with the bar on the upper back
+ohs|凳子放在史密斯机的杠下面，双手比肩略宽握杠，解开挂钩，放到肩膀前面|Put a bench under the Smith machine bar, grip slightly wider than the shoulders, unhook and bring it to the front of the shoulders
+oh1|一只手拿哑铃举到肩膀前面，另一只手叉腰或扶稳|Hold a dumbbell at one shoulder, the other hand on the hip or holding on
+ohk1|一只手拿壶铃架在肩膀前面，手腕伸直，推的时候手肘稍微往旁边|Hold a kettlebell at one shoulder with a straight wrist, and press with the elbow slightly out to the side
+ohc|滑轮调到最低，双手把把手拉到肩膀前面，站稳|Set the pulleys low, bring the handles to the shoulders and stand steady
+lrd|双手各拿一只轻一点的哑铃，垂在身体两侧|Hold a lighter dumbbell in each hand at your sides
+lrb|脚踩住弹力带，手握另一头，垂在身体旁边|Stand on the band and hold the other end at your side
+lrc|绳索调到最低，侧对机器，用离机器远的手握把手|Set the cable low, stand sideways and hold the handle with the far hand
+platef|双手握住杠铃片的两边，垂在大腿前面|Hold a plate by its sides in front of the thighs
+frc|绳索调到最低，背对机器，从身体旁边握住把手|Set the cable low, face away and hold the handle beside you
+frinc|躺在 45 度左右的斜凳上，双手各拿一只轻哑铃，垂在身体两侧|Lie back on a bench at about 45° with a light dumbbell in each hand at your sides
+rdb|双手各拿一只轻哑铃，屁股往后推，上身前倾到接近水平|Hold two light dumbbells, push the hips back and lean forward until almost level
+rds|坐在凳子边上，上身往前趴，双手各拿一只轻哑铃，垂在小腿旁边|Sit on the edge of a bench, lean forward and let two light dumbbells hang beside the shins
+rdl|趴在凳子上，胸口靠稳，双手各拿一只轻哑铃，自然垂下|Lie face down on a bench with the chest supported and two light dumbbells hanging
+urc|绳索调到最低，面对机器站好，双手握住把手|Set the cable low, face the machine and hold the attachment
+bbbk|站直，双手在身后握住杠铃，上身稍微前倾|Stand tall holding the bar behind you and lean forward slightly
+shc|两边滑轮调到最低，站在中间，双手握把手，手臂往斜外方向垂下|Set both pulleys low, stand in the middle and hold the handles with the arms angled out
+erb|弹力带固定在手肘高度，侧对固定点，用离得远的手握住|Fix the band at elbow height, stand sideways and hold it with the far hand
+erc|绳索调到手肘高度，侧对机器，用离机器远的手握住|Set the cable at elbow height, stand sideways and hold it with the far hand
+cub|站直，双手与肩同宽握杠，手心朝前|Stand tall, grip the bar at shoulder width, palms forward
+cud|双手各拿一只哑铃，手臂垂下，手心朝前|Hold a dumbbell in each hand, arms down, palms forward
+cud1|站直，一只手拿哑铃，手心朝前|Stand tall with a dumbbell in one hand, palm forward
+cuk|站直，双手各握一只壶铃，手心朝前|Stand tall with a kettlebell in each hand, palms forward
+cukg|站直，双手握住一只壶铃把手的两侧，垂在大腿前面|Stand tall holding one kettlebell by the sides of the handle in front of the thighs
+cubp|站直，双手抓住背包的提手，里面装书或水瓶|Stand tall holding a backpack by its handle, filled with books or bottles
+cubd|双脚踩住弹力带，双手握住两头，手心朝前|Stand on the band and hold both ends, palms forward
+cucb|绳索调到最低，面对机器，双手与肩同宽握住直杆|Set the cable low, face the machine and grip the bar at shoulder width
+kbdb|双手各拿一只轻哑铃|Hold a light dumbbell in each hand
+kbbd|双脚踩住弹力带，双手握住两头|Stand on the band and hold both ends
+kbcb|绳索调到低处，面对机器，一只手直接握住绳头|Set the cable low, face the machine and hold the end in one hand
+wcb|坐在凳子边上，双手握一根轻杠，小臂放在大腿或凳子上|Sit on a bench with a light bar, forearms on the thighs or the bench
+wcd|坐在凳子边上，手拿轻哑铃，小臂放在大腿或凳子上|Sit on a bench with a light dumbbell, forearm on the thigh or the bench
+wcc|绳索调到最低，坐在机器前面握住直杆，小臂放在大腿上|Set the cable low, sit in front of it and hold the bar with the forearms on the thighs
+bpk|双手抓住背包的两边或提手，里面装书或水瓶|Hold a backpack by its sides or handle, filled with books or bottles
+sbc|绳索调到最低，侧对机器，用靠近机器的手握把手|Set the cable low, stand sideways and hold the handle with the near hand
+dblow|双手竖着托住一只哑铃的一头，垂在两腿中间|Hold one end of an upright dumbbell with both hands and let it hang between the legs

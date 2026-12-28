@@ -1,0 +1,224 @@
+# Barbell Bench Press; Wide-Grip Barbell Bench Press[-,wideg]; Barbell Close Grip Bench Press[-,closeg]; Reverse-Grip Barbell Bench Press[-,revg]; Barbell Incline Bench Press[-,inc]; Barbell High Incline Bench Press[-,hinc]; Decline Barbell Bench Press[-,dec]
+@ Barbell Bench Press - Medium Grip; Wide-Grip Barbell Bench Press; Close-Grip Barbell Bench Press; Barbell Incline Bench Press - Medium Grip; Decline Barbell Bench Press; Reverse Triceps Bench Press
+z 躺好，眼睛在杠的正下方，双脚踩实。肩胛骨往后往下夹住 / 双手比肩略宽握杠，手腕伸直，把杠推出架子，停在肩膀上方 / 吸气，慢慢放到胸口，手肘和身体约成 45 度 / 轻轻碰到胸口，不要弹，用力推回去，同时呼气 / 大重量时请人保护，或把安全杠装好
+e Lie with the eyes under the bar and the feet flat. Pull the shoulder blades back and down / Grip slightly wider than the shoulders with straight wrists, unrack the bar and hold it above the shoulders / Breathe in and lower it slowly to the chest with the elbows about 45° from the body / Touch the chest lightly without bouncing and press back up, breathing out / With heavy weight, use a spotter or safety bars
+# Smith Machine Bench Press; Smith Machine Close Grip Bench Press[-,closeg]; Smith Machine Incline Bench Press[-,inc]; Smith Machine Decline Bench Press[-,dec]
+@ Smith Machine Bench Press; Smith Machine Close-Grip Bench Press; Smith Machine Incline Bench Press; Smith Machine Decline Press
+z 把凳子放在杠下面，躺好，空杠试一下，杠要落在胸口中下部 / 肩胛骨往后往下夹住，双手比肩略宽握杠，转动杠铃解开挂钩 / 吸气，慢慢放到胸口，手肘和身体约成 45 度 / 用力推回去，同时呼气 / 调好安全挡块。做完转动杠铃挂好
+e Put the bench under the bar and test with no weight: the bar should meet the middle to lower chest / Pull the shoulder blades back and down, grip slightly wider than the shoulders and turn the bar to unhook it / Breathe in and lower slowly to the chest with the elbows about 45° from the body / Press back up, breathing out / Set the safety stops, and hook the bar again when you are done
+# JM Press
+@ JM Press
+z 躺在平凳上，双手与肩同宽握杠，杠在上胸正上方 / 上臂稍微往下，手肘往前送，小臂往后折 / 杠往脖子和上胸之间的方向降，离身体一拳左右停 / 用三头把杠推回去，同时呼气 / 用轻重量，最好有人保护
+e Lie on a flat bench, grip at shoulder width, bar above the upper chest / Lower the upper arms a little, move the elbows forward and fold the forearms back / Bring the bar down toward the space between neck and upper chest and stop about a fist away / Press back up with the triceps, breathing out / Use light weight, ideally with a spotter
+# Barbell Floor Press[flb]; Floor Press[fld]; Kettlebell Floor Press[flk,kbn]
+@ Floor Press; Dumbbell Floor Press; One-Arm Kettlebell Floor Press
+z {h} / 肩胛骨往后往下夹住，手臂伸直，重量在肩膀上方 / 吸气，慢慢放下，手肘和身体约成 45 度 / 上臂轻轻碰到地面停一下，不要砸 / 用力推回去，同时呼气
+e {h} / Pull the shoulder blades back and down, arms straight, weight above the shoulders / Breathe in and lower slowly with the elbows about 45° from the body / Let the upper arms touch the floor gently and pause / Press back up, breathing out
+# Dumbbell Bench Press; Dumbbell Incline Bench Press[-,inc]; Dumbbell Decline Bench Press[-,dec]; Neutral-Grip Dumbbell Bench Press[-,neu]; Dumbbell Neutral High Incline Bench Press[-,hinc,neu]; Dumbbell Single Arm Chest Press[-,one]; Kettlebell Bench Press[-,kbn]; Kettlebell Incline Bench Press[-,inc,kbn]
+@ Dumbbell Bench Press; Incline Dumbbell Press; Decline Dumbbell Bench Press; Dumbbell Bench Press with Neutral Grip; One Arm Dumbbell Bench Press
+z 坐在凳子上，重量放在大腿上，躺下时用腿顶一下，把它带到胸口两侧 / 双脚踩实，肩胛骨往后往下夹住，推到肩膀上方 / 吸气，慢慢放到胸口两侧，手肘和身体约成 45 度 / 感觉胸口轻微拉伸就停，用力推回去，同时呼气 / 做完把重量收到胸前再坐起来，不要往两边扔
+e Sit with the weights on the thighs and use the legs to bring them to the sides of the chest as you lie down / Feet flat, shoulder blades back and down, press the weights above the shoulders / Breathe in and lower slowly to the sides of the chest with the elbows about 45° from the body / Stop at a light stretch in the chest and press back up, breathing out / At the end, bring the weights to the chest before you sit up. Do not drop them to the sides
+# Dumbbell Chest Fly; Dumbbell Incline Chest Fly[-,inc]; Dumbbell Decline Chest Fly[-,dec]; Incline Dumbbell Fly with Twist[-,inc,turn]
+@ Dumbbell Flyes; Incline Dumbbell Flyes; Decline Dumbbell Flyes; Incline Dumbbell Flyes - With A Twist
+z 躺好，双手各拿一只轻一点的哑铃，举到胸口上方，手心相对 / 肩胛骨往后往下夹住，手肘稍微弯，之后角度不变 / 手臂像抱大树一样慢慢往两边打开 / 降到和身体差不多高，胸口有轻微拉伸就停 / 用胸的力量把手臂合回来，同时呼气
+e Lie down and hold two lighter dumbbells above the chest, palms facing each other / Shoulder blades back and down, elbows slightly bent and fixed at that angle / Open the arms slowly to the sides, as if hugging a big tree / Stop at about body height with a light stretch in the chest / Bring the arms back together with the chest, breathing out
+# Cable Bench Chest Fly
+@ Flat Bench Cable Flyes
+z 两边滑轮调到最低，凳子放在正中间。双手握把手躺下 / 手臂伸到胸口上方，手肘稍微弯，角度不变 / 慢慢往两边打开，胸口有轻微拉伸就停 / 用胸的力量合拢，同时呼气，停 1 秒
+e Set both pulleys low with the bench in the middle. Take the handles and lie down / Hold the arms above the chest with slightly bent, fixed elbows / Open slowly to the sides and stop at a light stretch in the chest / Bring them together with the chest, breathing out, and hold for 1 second
+# Cable Bench Press; Cable Incline Bench Press[-,inc]; Cable Decline Bench Press[-,dec]
+@ Cable Chest Press; Incline Cable Chest Press
+z 滑轮调低，凳子放在正中间。双手握把手躺好，把手拿到胸口两侧 / 双脚踩实，肩胛骨往后往下夹住 / 往上推，两手在胸口上方靠近，同时呼气 / 停 1 秒，再慢慢放回胸口两侧，别让绳索把手臂拉过头
+e Set the pulleys low with the bench in the middle. Take the handles, lie down and bring them to the sides of the chest / Feet flat, shoulder blades back and down / Press up until the hands are close together above the chest, breathing out / Hold for 1 second and lower slowly without letting the cables pull the arms too far
+# Barbell Pullover; Dumbbell Pullover; Band Pullover[-,bpo]
+@ Bent-Arm Barbell Pullover; Straight-Arm Dumbbell Pullover
+z 躺好，双手把重量举到胸口上方，手肘稍微弯 / 收紧肚子，腰不要拱起来 / 手肘角度不变，手臂慢慢往头后面放，感觉背两侧和胸被拉长 / 肩膀不舒服或腰要拱起来之前就停 / 把重量拉回胸口上方，同时呼气
+e Lie down and hold the weight above the chest with slightly bent elbows / Brace the belly so the back does not arch / Keep the elbow angle and lower the arms slowly behind the head until the lats and chest stretch / Stop before the shoulders feel bad or the back arches / Pull the weight back above the chest, breathing out
+# Front Raise and Pullover
+@ Front Raise And Pullover
+z 躺在平凳上，双手与肩同宽握杠，杠放在大腿上，手肘稍微弯 / 手臂从大腿往上画半圆，举到胸口上方 / 继续慢慢往头后面放，感觉背两侧被拉长就停 / 沿原路回到大腿上方，同时呼气 / 重量要轻，全程收紧肚子
+e Lie on a flat bench with the bar on the thighs, grip at shoulder width, elbows slightly bent / Sweep the arms up in a half circle until the bar is above the chest / Go on slowly behind the head and stop when the lats stretch / Return the same way to above the thighs, breathing out / Stay light and keep the belly braced
+# Barbell Skullcrusher; EZ Bar Skullcrusher; Dumbbell Skullcrusher[-,neu]; Dumbbell Decline Skullcrusher[-,dec,neu]
+@ EZ-Bar Skullcrusher; Lying Triceps Press; Lying Dumbbell Tricep Extension; Decline Dumbbell Triceps Extension
+z 躺好，双手与肩同宽握住重量，手臂伸直，稍微往头的方向斜 / 上臂不动，手肘朝天花板，不要往两边张开 / 慢慢弯手肘，把重量降到额头上方或头后面 / 用三头把手臂伸直，同时呼气 / 手肘疼就减轻重量，或换成绳索下压
+e Lie down, hold the weight at shoulder width with straight arms tilted slightly toward the head / Keep the upper arms still, elbows pointing up and not flaring / Bend the elbows slowly to lower the weight above the forehead or behind the head / Straighten the arms with the triceps, breathing out / If the elbows hurt, use less weight or do cable pushdowns
+# Tate Press
+@ Tate Press
+z 躺在平凳上，双手各拿一只哑铃举到胸口上方，手心朝脚 / 手肘往两边打开，慢慢弯，让哑铃的一头朝胸口降下来 / 快碰到胸口时停 / 用三头把手臂伸直，同时呼气，上臂尽量不动
+e Lie on a flat bench with the dumbbells above the chest, palms toward the feet / Let the elbows point out and bend them slowly so the ends of the dumbbells come toward the chest / Stop just before they touch / Straighten the arms with the triceps, breathing out, with the upper arms as still as you can
+# Push Up; Wide Push-Up[-,widep]; Bodyweight Knee Push Ups[-,kneep]; Diamond Push Ups[-,diam]; Incline Push Up[-,hup]; Bodyweight Elevated Push Up[-,hup]; Close Grip Incline Push-Up[-,hup,closep]; Wide Incline Push-Up[-,hup,widep]; Decline Push Up[-,fup]; Stability Ball Feet Elevated Push-Up[-,fball]; Dumbbell Close Grip Push-Up[-,onbell,closep]; Reverse Grip Incline Push-Up[-,hup,revp]
+@ Pushups; Push-Up Wide; Push-Ups - Close Triceps Position; Incline Push-Up; Decline Push-Up; Push-Ups With Feet On An Exercise Ball; Incline Push-Up Reverse Grip
+z 双手撑好，比肩略宽，手在胸口两侧的下方 / 收紧肚子和屁股，从头到脚成一条直线 / 吸气，慢慢弯手肘往下，手肘和身体约成 45 度 / 胸口快碰到时停一下，屁股不要塌，也不要翘 / 用力推起来，同时呼气
+e Place the hands slightly wider than the shoulders, level with the chest / Tighten the belly and glutes into a straight line from head to feet / Breathe in and lower slowly with the elbows about 45° from the body / Pause just before the chest touches, hips neither sagging nor raised / Push back up, breathing out
+# Plyometric Kettlebell Push-Up
+@ Plyo Kettlebell Pushups
+z 地上放两只稳的壶铃，双手各握一只，摆成俯卧撑姿势 / 收紧肚子和屁股，身体成一条直线 / 慢慢往下，再用力推起来，让双手稍微离开把手 / 手轻轻落回把手上，手肘弯曲缓冲，站稳再做下一次 / 壶铃会晃或手腕不舒服，就改在地上做
+e Put two steady kettlebells on the floor, hold one in each hand and take the push-up position / Tighten the belly and glutes into a straight line / Lower slowly, then push up hard so the hands just leave the handles / Land softly back on the handles with bent elbows and get steady before the next one / If the kettlebells wobble or the wrists hurt, do it on the floor
+# Archer Push-Up
+@ Pushups; Single-Arm Push-Up
+z 双手撑得很宽，手指稍微朝外，身体成一条直线 / 身体移向一边，这边的手肘弯，另一只手臂伸直 / 胸口靠近弯着的那只手，停一下 / 用弯着的手臂推回中间，同时呼气 / 换另一边。做不了就先练宽距俯卧撑
+e Place the hands very wide, fingers slightly out, body in a straight line / Shift to one side, bending that elbow while the other arm stays straight / Bring the chest near the bent arm and pause / Push back to the middle with the bent arm, breathing out / Switch sides. If it is too hard, start with wide push-ups
+# Push-Up Plus
+@ Pushups; Scapular Pull-Up
+z 先摆好俯卧撑的姿势，手在肩膀下面，身体成一条直线 / 做一个标准俯卧撑，推到手臂伸直 / 手臂不弯，再用力推地，让上背微微拱起来，停 1–2 秒 / 肩胛骨慢慢往中间收，胸口沉一点，再做下一次 / 可以跪着做
+e Start in the push-up position, hands under the shoulders, body in a straight line / Do a normal push-up until the arms are straight / With straight arms, push the floor away further so the upper back rounds slightly, and hold for 1–2 seconds / Let the shoulder blades come together slowly, then start the next one / You can do it on your knees
+# Plyometric Push-Up Test
+@ Plyo Push-up
+z 先热身，做几个普通俯卧撑 / 摆好俯卧撑姿势，身体成一条直线 / 快速往下，再用最大力推起来，让双手离地 / 手肘微弯轻轻落地，站稳姿势 / 记录在动作不变形时能做几次，手腕或肩膀疼就停
+e Warm up with a few normal push-ups / Start in the push-up position with a straight body / Lower quickly and push up as hard as you can so the hands leave the floor / Land softly with bent elbows and steady yourself / Count the reps you can do with good form. Stop if the wrists or shoulders hurt
+# Incline Push-Up Depth Jump
+@ Incline Push-Up Depth Jump
+z 双手撑在矮台子上，身体成一条直线 / 双手推离台子，落到台子两边的地上，手肘弯曲缓冲 / 马上用力推起来，双手跳回台子上 / 落稳之后再做下一次 / 能轻松做 15 个以上俯卧撑再练
+e Put the hands on a low step with the body in a straight line / Push off and drop the hands to the floor on both sides, bending the elbows to absorb it / Push up hard right away and jump the hands back onto the step / Get steady before the next one / Only do this once 15 push-ups are easy
+# Pike Push-Up
+@ Handstand Push-Ups
+z 手撑地，屁股抬高，身体像倒过来的 V 字 / 双手与肩同宽，腿尽量伸直 / 慢慢弯手肘，头顶往双手前面一点的地面靠近 / 头快碰到地面就停，用肩膀推回去，同时呼气 / 手肘不要往两边张得太开
+e Hands on the floor and hips high, like an upside-down V / Hands at shoulder width, legs as straight as you can / Bend the elbows slowly and bring the top of the head toward the floor just in front of the hands / Stop before the head touches and push back with the shoulders, breathing out / Do not let the elbows flare too much
+# Parallel Bar Dips
+@ Dips - Chest Version; Parallel Bar Dip
+z 双手撑在双杠上，手臂伸直，肩膀往下沉 / 身体稍微前倾，双腿可以往后弯 / 慢慢弯手肘往下，到上臂接近水平就停，不要更深 / 用力撑起来，同时呼气 / 肩膀前面疼就换成器械或俯卧撑
+e Support yourself on the bars with straight arms and the shoulders down / Lean forward slightly. The legs may bend back / Bend the elbows slowly and stop when the upper arms are about level, no deeper / Push back up, breathing out / If the front of the shoulder hurts, use a machine or push-ups
+# Parallel Bar Support Hold
+@ Parallel Bar Dip
+z 双手撑在双杠上，手臂伸直 / 肩膀往下沉，远离耳朵，胸口抬起 / 收紧肚子，双腿并拢，身体不要晃 / 正常呼吸，坚持到规定时间 / 撑不住之前，让脚先落到地面或踏板
+e Support yourself on the bars with straight arms / Push the shoulders down away from the ears and lift the chest / Brace the belly, legs together, without swinging / Breathe normally until the time is up / Put the feet down before you give out
+# Bench Dips
+@ Bench Dips
+z 坐在凳子边上，双手撑在胯两边，手指朝前 / 屁股离开凳子，脚往前放，膝盖弯着更轻松 / 屁股贴着凳子慢慢往下，上臂接近水平就停 / 用三头撑起来，同时呼气 / 肩膀前面疼就不要做这个，换成窄距俯卧撑
+e Sit on the edge of a bench with the hands beside the hips, fingers forward / Move the hips off the bench, feet forward. Bent knees make it easier / Lower slowly close to the bench and stop when the upper arms are about level / Push up with the triceps, breathing out / If the front of the shoulder hurts, do close push-ups instead
+# Machine Dips
+@ Dip Machine
+z 坐好，背靠稳，双手握住两边把手 / 肩膀往下沉，手肘贴近身体 / 把手往下压到手臂伸直，同时呼气，停 1 秒 / 慢慢放回，上臂接近水平就停，不要让配重砸下去
+e Sit with the back supported and hold the handles / Keep the shoulders down and the elbows near the body / Press down until the arms are straight, breathing out, and hold for 1 second / Return slowly until the upper arms are about level, without dropping the stack
+# Machine Chest Press; Incline Machine Chest Press; Decline Machine Chest Press; Lever Incline Single Arm Chest Press[-,one]; Lever Lying Chest Press Plate Loaded
+@ Leverage Chest Press; Leverage Incline Chest Press; Leverage Decline Chest Press; Machine Bench Press
+z 调好座椅或位置，让把手对着胸口，背靠紧垫子 / 肩胛骨往后往下夹住，手腕伸直 / 往前推到手臂快伸直，同时呼气 / 用 2–3 秒慢慢放回，胸口有轻微拉伸就停 / 不要耸肩，也不要让配重砸下去
+e Set the seat or position so the handles line up with the chest, back firmly on the pad / Shoulder blades back and down, wrists straight / Press until the arms are almost straight, breathing out / Take 2–3 seconds back and stop at a light stretch in the chest / Do not shrug and do not let the weight drop
+# Machine Pec Fly
+@ Butterfly
+z 调好座椅，让把手和胸口一样高，背靠紧 / 肩胛骨往后往下夹住，手肘稍微弯 / 用胸把两只手臂往中间合拢，同时呼气，停 1 秒 / 慢慢打开，胸口有轻微拉伸就停
+e Set the seat so the handles are at chest height, back on the pad / Shoulder blades back and down, elbows slightly bent / Bring the arms together with the chest, breathing out, and hold for 1 second / Open slowly and stop at a light stretch in the chest
+# Reverse Pec Deck
+@ Reverse Machine Flyes
+z 面朝机器坐好，胸口贴住垫子，把手和肩膀一样高 / 手肘稍微弯，肩膀往下沉 / 手臂往两边往后打开，同时呼气 / 手臂和肩膀成一条线就停 1 秒 / 慢慢放回，不要耸肩
+e Sit facing the machine with the chest on the pad and the handles at shoulder height / Elbows slightly bent, shoulders down / Open the arms out and back, breathing out / Stop when they are in line with the shoulders and hold for 1 second / Return slowly without shrugging
+# Cable Pec Fly[-,cfm]; Cable High-to-Low Fly[-,cfh]; Cable Low-to-High Fly[-,cfl]; Single-Arm Cable Fly[-,cfm,one]
+@ Cable Crossover; Low Cable Crossover; Single-Arm Cable Crossover
+z 站在龙门架中间，双手握把手，往前走一步，两脚前后站稳 / 胸口抬起，手肘稍微弯，之后角度不变 / 用胸把手臂在身体前面合拢，同时呼气，停 1 秒 / 慢慢打开，手不要跑到肩膀后面太多
+e Stand in the middle of the cable machine with the handles, step forward and stagger the feet / Chest up, elbows slightly bent and fixed at that angle / Bring the arms together in front of you with the chest, breathing out, and hold for 1 second / Open slowly without letting the hands go far behind the shoulders
+# Cable Chest Press; Cable Standing Single Arm Chest Press[-,one]
+@ Standing Cable Chest Press
+z 滑轮调到胸口高度，背对机器握把手，两脚前后站稳 / 把手放在胸口两侧，收紧肚子，身体稍微前倾 / 往前推到手臂快伸直，同时呼气 / 慢慢放回胸口两侧，身体不要跟着转
+e Set the pulleys at chest height, face away with the handles and stagger the feet / Handles at the sides of the chest, belly braced, slight forward lean / Press forward until the arms are almost straight, breathing out / Return slowly to the sides of the chest without letting the body turn
+# Barbell Overhead Press[ohb]; Seated Barbell Military Press[ohb,seat]; Z Press[ohb,zfl]; Behind-the-Neck Press[ohbn,light]; Smith Machine Seated Overhead Press[ohs,seat]; Standing Dumbbell Overhead Press[dbsh]; Dumbbell Seated Overhead Press[dbsh,seat]; Standing Neutral Grip Dumbbell Overhead Press[dbsh,neu]; Single-Arm Dumbbell Overhead Press[oh1,one]; Dumbbell Single Arm Neutral Overhead Press[oh1,one,neu]; Standing Alternating Dumbbell Overhead Press[dbsh,alt]; Two Arm Kettlebell Military Press[kbt]; Kettlebell Seated Overhead Press[kbt,seat]; Single Arm Kettlebell Military Press to Side[ohk1,one]; Cable Overhead Press[ohc]; Band Overhead Press[band]
+@ Standing Military Press; Seated Barbell Military Press; Dumbbell Shoulder Press; Standing Dumbbell Press; Standing Palms-In Dumbbell Press; Two-Arm Kettlebell Military Press; Cable Shoulder Press; Shoulder Press - With Bands; Smith Machine Overhead Shoulder Press
+z {h} / 收紧肚子和屁股，肋骨往下，不要往后仰 / 往头顶推，经过脸的时候头稍微让开，同时呼气 / 手臂伸直，重量在头顶正上方，停一下 / 慢慢放回肩膀，手肘在手腕下面
+e {h} / Tighten the belly and glutes, ribs down, without leaning back / Press overhead and move the head slightly out of the way, breathing out / Finish with straight arms and the weight right above the head, and pause / Lower slowly to the shoulders with the elbows under the wrists
+# Bradford Press
+@ Standing Bradford Press
+z 杠铃放在肩膀前面，双手比肩略宽，用很轻的重量 / 推到刚好高过头顶，不用推直 / 慢慢放到脖子后面，再推起来放回前面，算一次 / 全程收紧肚子，不要耸肩 / 肩膀活动不够或有疼痛，就换成普通推举
+e Hold a very light bar on the front of the shoulders, grip slightly wider than the shoulders / Press just high enough to clear the head / Lower it slowly behind the neck, press again and bring it back to the front. That is one rep / Keep the belly braced and do not shrug / With stiff or painful shoulders, do normal presses instead
+# Arnold Press
+@ Arnold Dumbbell Press
+z 坐稳或站稳，双手把哑铃拿到下巴前面，手心朝自己 / 一边往上推，一边把手腕转到手心朝前，同时呼气 / 推到手臂伸直，哑铃在头顶上方 / 沿原路慢慢放下，手心转回来 / 收紧肚子，不要往后仰
+e Sit or stand steady with the dumbbells in front of the chin, palms toward you / Press up while turning the palms forward, breathing out / Finish with straight arms above the head / Lower slowly the same way, turning the palms back / Keep the belly braced and do not lean back
+# Dumbbell Push Press[dbsh]; Kettlebell Push Press[kbt]
+@ Push Press; Double Kettlebell Push Press
+z {h} / 身体直立，膝盖快速弯一点点，脚跟不离地 / 马上用力蹬直腿，借这股劲把重量推过头顶，同时呼气 / 手臂伸直，重量在头顶正上方，站稳 / 慢慢放回肩膀，膝盖弯一点缓冲
+e {h} / Stay upright and dip the knees quickly, heels down / Drive the legs straight right away and use that to press the weight overhead, breathing out / Finish with straight arms, weight above the head, steady / Lower to the shoulders and bend the knees a little to absorb it
+# Selectorized Overhead Press Machine; Machine Plate Loaded Front Military Press
+@ Machine Shoulder (Military) Press; Leverage Shoulder Press
+z 调好座椅，让把手和肩膀差不多高，背靠紧 / 双手握把手，手肘在手腕下面，肩膀往下沉 / 往上推到手臂快伸直，同时呼气 / 用 2–3 秒慢慢放回肩膀高度，不要让配重砸下去
+e Set the seat so the handles are about shoulder height, back on the pad / Hold the handles with the elbows under the wrists and the shoulders down / Press up until the arms are almost straight, breathing out / Take 2–3 seconds back to shoulder height without dropping the weight
+# Smith Machine Single Arm Shoulder Press Seated Side On
+@ Smith Machine Overhead Shoulder Press
+z 凳子侧着放在杠下面，侧身坐好，一只手握住杠的中间 / 解开挂钩，手在肩膀上方，收紧肚子 / 往上推到手臂快伸直，同时呼气 / 慢慢放回肩膀高度，身体不要歪 / 做完挂好杠，换另一边
+e Put the bench sideways under the bar, sit side-on and hold the middle of the bar with one hand / Unhook it above the shoulder and brace the belly / Press up until the arm is almost straight, breathing out / Lower slowly to shoulder height without leaning / Hook the bar, then switch sides
+# Dumbbell Lateral Raise[lrd]; Dumbbell Seated Lateral Raises[lrd,seat]; Dumbbell Seated Full Lateral Raise[lrd,seat,fullr]; Band Lateral Raise[lrb]; Band Single Arm Lateral Raise[lrb,one]; Cable Low Single Arm Lateral Raise[lrc,one]; Leaning Single Arm Dumbbell Lateral Raise[db1,lean,one]; Leaning Cable Lateral Raise[lrc,lean,one]
+@ Side Lateral Raise; Seated Side Lateral Raise; Lateral Raise - With Bands; Standing Low-Pulley Deltoid Raise
+z {h} / 肩膀往下沉，手肘稍微弯，手臂在身体稍微靠前一点 / 手臂往两边抬起来，像要把手伸到远处，同时呼气 / 抬到和肩膀一样高就停，不要耸肩，也不要晃身体 / 用 2–3 秒慢慢放下
+e {h} / Shoulders down, elbows slightly bent, arms a little in front of the body / Raise out to the side as if reaching far away, breathing out / Stop at shoulder height without shrugging or swinging / Take 2–3 seconds to lower
+# Machine Lateral Raise
+@ Side Lateral Raise
+z 坐好，手臂外侧贴住垫子，手肘弯曲 / 肩膀往下沉，对准机器的转轴 / 用手肘把垫子往两边推起来，同时呼气 / 抬到和肩膀一样高停 1 秒 / 慢慢放下，不要让配重砸下去
+e Sit with the outside of the arms on the pads and the elbows bent / Keep the shoulders down and in line with the pivots / Push the pads out and up with the elbows, breathing out / Hold for 1 second at shoulder height / Lower slowly without dropping the stack
+# Lying Single Arm Lateral Raise
+@ Lying One-Arm Lateral Raise
+z 侧躺在平凳上，上面的手拿一只轻哑铃，放在身体前面 / 手肘稍微弯，角度不变 / 手臂慢慢往上抬，到快垂直就停，同时呼气 / 慢慢放下。做完一边再换边
+e Lie on your side on a flat bench with a light dumbbell in the top hand in front of you / Keep the elbow slightly bent at a fixed angle / Raise the arm slowly and stop when it is almost vertical, breathing out / Lower slowly. Finish one side, then switch
+# Dumbbell Lying Single Arm Rear Lateral Raise
+@ Dumbbell Lying One-Arm Rear Lateral Raise
+z 侧躺或趴在凳子上，一只手拿轻哑铃，自然垂下 / 手肘稍微弯，肩膀往下沉 / 手臂往旁边抬起来，用肩膀后面发力，同时呼气 / 和肩膀一样高就停 1 秒 / 慢慢放下。做完一边再换边
+e Lie on your side or face down on a bench with a light dumbbell hanging from one hand / Elbow slightly bent, shoulder down / Raise the arm out to the side with the back of the shoulder, breathing out / Stop at shoulder height for 1 second / Lower slowly. Finish one side, then switch
+# Single Arm Incline Lateral Raise
+@ One-Arm Incline Lateral Raise
+z 侧身靠在斜凳上，上面的手拿一只轻哑铃，放在大腿前面 / 手肘稍微弯，肩膀往下沉 / 手臂慢慢抬起来，到和身体差不多垂直就停，同时呼气 / 用 2–3 秒慢慢放下。做完一边再换边
+e Lie sideways on an incline bench with a light dumbbell in the top hand in front of the thigh / Elbow slightly bent, shoulder down / Raise the arm slowly and stop when it is about at right angles to the body, breathing out / Take 2–3 seconds to lower. Finish one side, then switch
+# Dumbbell Front Raise[dbf]; Barbell Front Raise[bbf]; Kettlebell Front Raise[kbf]; Plate Front Raise[platef]; Cable Front Raise[frc]; Dumbbell Incline Front Raise[frinc]
+@ Front Dumbbell Raise; Standing Front Barbell Raise Over Head; Front Plate Raise; Front Cable Raise; Front Incline Dumbbell Raise
+z {h} / 手肘稍微弯，肩膀往下沉，收紧肚子 / 手臂往前慢慢抬起来，同时呼气 / 抬到和肩膀一样高就停，身体不要往后仰 / 用 2–3 秒慢慢放下
+e {h} / Elbows slightly bent, shoulders down, belly braced / Raise the arms slowly in front of you, breathing out / Stop at shoulder height without leaning back / Take 2–3 seconds to lower
+# Lateral Raise to Front Raise
+@ Side Laterals to Front Raise
+z 站直，双手各拿一只轻哑铃，垂在身体两侧 / 手臂往两边抬到和肩膀一样高 / 保持这个高度，把手臂慢慢移到身体前面 / 从前面慢慢放下。下一次反过来做 / 肩膀往下沉，不要耸肩
+e Stand tall with a light dumbbell in each hand at your sides / Raise the arms to the sides up to shoulder height / Keep that height and move the arms slowly to the front / Lower slowly in front. Do the next rep the other way round / Keep the shoulders down
+# Dumbbell Rear Delt Fly[rdb]; Dumbbell Seated Rear Delt Fly[rds]; Dumbbell Laying Reverse Fly[rdl]
+@ Reverse Flyes; Seated Bent-Over Rear Delt Raise; Dumbbell Lying Rear Lateral Raise
+z {h} / 背挺直，手肘稍微弯，手心相对 / 手臂往两边打开，用肩膀后面发力，同时呼气 / 抬到和肩膀一样高就停 1 秒，不要耸肩 / 慢慢放下，不要甩
+e {h} / Straight back, elbows slightly bent, palms facing each other / Open the arms to the sides with the back of the shoulders, breathing out / Stop at shoulder height for 1 second without shrugging / Lower slowly without swinging
+# Cable Crossover Rear Delt Fly
+@ Cable Rear Delt Fly
+z 滑轮调到肩膀高度，左手拿右边的绳头，右手拿左边的，在胸前交叉 / 站稳，手肘稍微弯，肩膀往下沉 / 手臂往两边打开，用肩膀后面发力，同时呼气 / 手臂和肩膀成一条线停 1 秒，再慢慢放回
+e Set the pulleys at shoulder height. Take the right cable in the left hand and the left one in the right, crossed in front of you / Stand steady, elbows slightly bent, shoulders down / Open the arms to the sides with the back of the shoulders, breathing out / Hold for 1 second in line with the shoulders and return slowly
+# Prone Y T Raises
+@ Lying Rear Delt Raise; Elbows Back
+z 趴在垫子或斜凳上，额头放松，拇指朝上 / 手臂往斜前方伸直，摆成 Y 字，慢慢抬起来停 1–2 秒，再放下 / 手臂往两边伸直，摆成 T 字，抬起来停 1–2 秒，再放下 / 抬的时候肩胛骨往后往下收，不要耸肩 / 不用重量，或用很轻的重量
+e Lie face down on a mat or incline bench, forehead relaxed, thumbs up / Reach the arms diagonally forward in a Y, lift slowly, hold for 1–2 seconds and lower / Reach the arms straight out in a T, lift, hold for 1–2 seconds and lower / Pull the shoulder blades back and down as you lift, without shrugging / Use no weight or very little
+# Anti Gravity Press
+@ Anti-Gravity Press
+z 趴在斜凳上，胸口靠稳，双手握一根轻杠，拿到下巴前面 / 肩胛骨往后往下收 / 沿着身体的方向往前上方推，直到手臂伸直，同时呼气 / 停 1 秒，再慢慢收回来 / 重量要很轻，肩膀不要耸
+e Lie face down on an incline bench with the chest supported and a light bar in front of the chin / Pull the shoulder blades back and down / Press forward and up in line with the body until the arms are straight, breathing out / Hold for 1 second and pull back slowly / Use very light weight and do not shrug
+# Barbell Upright Row[bbf]; EZ Bar Upright Row[bbf]; Dumbbell Upright Row[dbf]; Dumbbell Single Arm Upright Row[db1,one]; Cable Upright Row[urc]; Cable Rope Upright Row[urc,rope0]
+@ Upright Barbell Row; Standing Dumbbell Upright Row; Dumbbell One-Arm Upright Row; Upright Cable Row
+z {h} / 双手与肩同宽或更宽，握得太窄肩膀容易不舒服 / 手肘带着往上抬，重量贴近身体，同时呼气 / 手肘和肩膀一样高就停，不要更高 / 慢慢放下。肩膀夹着疼就换成侧平举
+e {h} / Keep the hands at shoulder width or wider. A narrow grip bothers the shoulders / Lead with the elbows and keep the weight close to the body, breathing out / Stop when the elbows reach shoulder height, no higher / Lower slowly. If the shoulders pinch, do lateral raises instead
+# Cuban Press
+@ Cuban Press
+z 站直，双手比肩略宽握一根很轻的杠 / 手肘往两边抬起来，到和肩膀一样高 / 手肘不动，小臂往上翻，杠转到额头前面 / 再往头顶推直，同时呼气 / 沿原路慢慢放回。肩膀不舒服就停
+e Stand tall with a very light bar, hands slightly wider than the shoulders / Raise the elbows out to shoulder height / Keep the elbows still and rotate the forearms up until the bar is in front of the forehead / Press overhead, breathing out / Return slowly the same way. Stop if the shoulders feel bad
+# Barbell Shrug[bbf]; Dumbbell Shrug[dbs]; Kettlebell Shrug[kbs]; Trap Bar Shrug[trapc]; Smith Machine Standing Shrugs[smithh]; Dumbbell Seated Shrug[dbs,seat]; Band Shrug[bandf]; Barbell Behind The Back 30 Degree Shrug[bbbk]; Cable 30 Degree Shrug[shc]
+@ Barbell Shrug; Dumbbell Shrug; Smith Machine Behind the Back Shrug; Cable Shrugs; Barbell Shrug Behind The Back
+z {h} / 手臂伸直放松，收紧肚子，头不要往前伸 / 肩膀往耳朵方向耸起来，同时呼气 / 顶上停 1–2 秒，不要转圈 / 慢慢放下，感觉脖子两侧被拉长
+e {h} / Arms straight and relaxed, belly braced, head not pushed forward / Shrug the shoulders toward the ears, breathing out / Hold for 1–2 seconds without rolling them / Lower slowly until the sides of the neck stretch
+# Band External Rotation[erb]; Cable External Rotation[erc]
+@ External Rotation with Band; External Rotation with Cable
+z {h} / 手肘弯成 90 度，贴住身体，中间可以夹一条毛巾 / 手肘不动，小臂慢慢往外转，同时呼气 / 转到不勉强的位置停 1 秒 / 慢慢放回。重量要轻，做完一边再换边
+e {h} / Bend the elbow to 90° against the body, with a towel in between if you like / Keep the elbow still and turn the forearm outward slowly, breathing out / Stop where it still feels easy and hold for 1 second / Return slowly. Stay light. Finish one side, then switch
+# Band Internal Rotation Endurance Test
+@ Internal Rotation with Band
+z 弹力带固定在手肘高度，侧对固定点，用靠近固定点的那只手握住 / 手肘弯成 90 度，贴住身体 / 小臂慢慢往肚子方向转，再慢慢放回，保持同样的节奏 / 数一数动作不变形时能做几次 / 换另一边，比较两边差多少。疼就停
+e Fix the band at elbow height, stand sideways and hold it with the hand nearest to it / Bend the elbow to 90° against the body / Turn the forearm toward the belly slowly and back again at an even pace / Count how many reps you can do with good form / Switch sides and compare. Stop if it hurts
+# Dumbbell Halo[gob]; Kettlebell Halo[kbgob]
+@ Kettlebell Halo
+z {h} / 站直，收紧肚子和屁股 / 把重量贴着头慢慢绕一圈，经过耳朵、脑后，再回到胸前 / 头不动，肋骨不要往前翻，腰不要拱 / 换方向再绕。重量要轻
+e {h} / Stand tall with the belly and glutes tight / Circle the weight slowly close around the head, past the ear, behind the head and back to the chest / Keep the head still, the ribs down and the back from arching / Change direction. Use light weight
+# Landmine Press; Single-Arm Landmine Press[-,one]
+@ Landmine Linear Jammer; Single-Arm Linear Jammer
+z 杠铃一头固定在墙角或地雷架里，握住另一头，放在肩膀前面 / 两脚前后站稳，收紧肚子，身体稍微前倾 / 往前上方推到手臂伸直，同时呼气 / 顶上肩膀往前送一点，停 1 秒 / 慢慢放回肩膀前面
+e Fix one end of the bar in a corner or landmine and hold the other end at the shoulder / Stagger the feet, brace the belly and lean forward slightly / Press up and forward until the arm is straight, breathing out / Reach a little further at the end and hold for 1 second / Return slowly to the front of the shoulder
+# Overhead Hold with Load
+@ Overhead Squat; Power Partials
+z 把重量安全地推到头顶，手臂伸直 / 重量在头顶正上方，耳朵在手臂中间 / 收紧肚子和屁股，肋骨往下，不要往后仰 / 正常呼吸，坚持到规定时间 / 累了就先放回肩膀，再放下来
+e Press the weight safely overhead with straight arms / Keep it right above the head with the ears between the arms / Tighten the belly and glutes, ribs down, without leaning back / Breathe normally until the time is up / When tired, lower it to the shoulders first
+# Broomstick Pass Throughs; Band Shoulder Dislocates
+@ Round The World Shoulder Stretch
+z 双手握得很宽，拿着木棍或弹力带，放在大腿前面 / 手臂伸直，慢慢往上举过头顶 / 继续往身后放，不要弯手肘，也不要挺腰 / 沿原路慢慢回到前面 / 过不去或疼，就再握宽一点
+e Hold a stick or band very wide in front of the thighs / With straight arms, raise it slowly overhead / Go on behind you without bending the elbows or arching the back / Return slowly the same way / If it does not pass or hurts, grip wider
+# Arm Circles Front / Back
+@ Arm Circles
+z 站直，手臂往两边伸平 / 先往前画小圈，慢慢画大 / 做 10–15 圈后，换成往后画 / 肩膀往下沉，身体不要晃
+e Stand tall with the arms out to the sides / Make small circles forward and let them grow / After 10–15 circles, change to backward / Keep the shoulders down and the body still
+# Plate Pinch
+@ Plate Pinch
+z 站直，每只手用手指和拇指捏住一块杠铃片的边 / 手臂伸直垂在身体两侧，肩膀往下沉 / 用力捏住，正常呼吸，坚持到规定时间 / 快捏不住时先弯腿放到地上，脚离远一点，别砸到
+e Stand tall and pinch the edge of a plate in each hand between fingers and thumb / Arms straight at your sides, shoulders down / Squeeze hard and breathe normally until the time is up / Before your grip gives out, bend the legs and set them down, away from your feet

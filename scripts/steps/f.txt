@@ -1,0 +1,128 @@
+# Suspension Row; Suspension Single Arm Row[-,one]; Suspension Inverted Row[-,sinv]
+@ Suspended Row; Inverted Row with Straps
+z 面对固定点，双手握住把手，身体往后倒，手臂伸直 / 收紧肚子和屁股，身体成一条直线，脚跟着地 / 肩膀先往下沉，手肘往后带，把胸口拉向把手，同时呼气 / 停 1 秒，慢慢放回。脚越靠近固定点，越难
+e Face the anchor, hold the handles and lean back with straight arms / Tighten the belly and glutes into a straight line, heels down / Set the shoulders down, drive the elbows back and pull the chest to the handles, breathing out / Hold for 1 second and return slowly. The closer the feet to the anchor, the harder
+# Suspension Biceps Curl; Suspension Reverse Biceps Curl[-,cur]; Suspension Single Arm Biceps Curl[-,one]; Suspension Inverted Biceps Curl[-,sinv]
+@ Suspended Row; Barbell Curl
+z 面对固定点，手心朝上握住把手，身体往后倒，手臂伸直 / 手肘抬到和肩膀差不多高，之后不动 / 收紧身体，把手弯向额头，身体跟着起来，同时呼气 / 停 1 秒，慢慢放回到手臂伸直
+e Face the anchor, hold the handles palms up and lean back with straight arms / Raise the elbows to about shoulder height and keep them there / Stay tight and curl the hands toward the forehead so the body comes up, breathing out / Hold for 1 second and return slowly to straight arms
+# Suspension Face Pull
+@ Face Pull; Suspended Row
+z 面对固定点，双手握把手，身体往后倒，手臂伸直 / 收紧肚子，身体成一条直线 / 手肘往两边往后带，把手拉到脸两边，同时呼气 / 停 1–2 秒，慢慢放回，不要耸肩
+e Face the anchor, hold the handles and lean back with straight arms / Brace the belly into a straight line / Drive the elbows out and back and pull the hands beside the face, breathing out / Hold for 1–2 seconds and return slowly without shrugging
+# Suspension Y Raise[-,sy]; Suspension T Fly[-,st]; Suspension I Raise[-,si]; Suspension W Fly[-,sw]; Suspension Shoulder Scarecrow[-,ssc]
+@ Reverse Flyes; Suspended Row
+z 面对固定点，双手握把手，身体稍微往后倒，手臂伸直 / 收紧肚子和屁股，身体成一条直线，肩膀往下沉 / 手臂打开，用上背和肩膀后面把身体带起来，同时呼气 / 停 1 秒，慢慢放回 / 太难就站得更直一些
+e Face the anchor, hold the handles and lean back slightly with straight arms / Tighten the belly and glutes into a straight line, shoulders down / Open the arms and use the upper back and rear shoulders to bring the body up, breathing out / Hold for 1 second and return slowly / If it is too hard, stand more upright
+# Suspension Power Pull
+@ Suspended Row
+z 面对固定点，一只手握把手，两脚前后站稳，身体往后倒 / 另一只手往前伸，上身转向固定点 / 用力往后拉，同时转身，像拉开发动机的绳子，同时呼气 / 控制着慢慢回来 / 做完一边再换边
+e Face the anchor with one hand on the handle, feet staggered, leaning back / Reach the other hand forward and turn the chest toward the anchor / Pull back hard and turn the body, like starting a lawnmower, breathing out / Come back slowly under control / Finish one side, then switch
+# Suspension Squat[sus]; Suspension Assisted Jump Squat[sus,sjmp]
+@ Bodyweight Squat
+z {h} / 双脚与肩同宽，手臂往前伸，带子只用来保持平衡 / 屁股往后往下坐，背挺直，膝盖和脚尖朝同一个方向 / 蹲到不疼的深度 / 踩实脚掌站起来，同时呼气，手尽量少拉
+e {h} / Feet at shoulder width, arms forward, straps only for balance / Sit back and down with a straight back and the knees in line with the toes / Go as deep as is comfortable / Press through the feet to stand up, breathing out, pulling as little as you can
+# Suspension Squat Row[sus]
+@ Bodyweight Squat; Suspended Row
+z {h} / 往下蹲，手臂往前伸直，背挺直 / 踩实脚掌站起来 / 站起来的同时，手肘往后带，把手拉到身体两侧，呼气 / 慢慢伸直手臂，接着蹲下一次
+e {h} / Squat with the arms straight in front and a straight back / Press through the feet to stand up / As you rise, drive the elbows back and pull the handles to your sides, breathing out / Straighten the arms slowly and go into the next squat
+# Suspension Assisted Hip Hinge[sus]; Suspension Assisted Single Leg Hinge[sus,s1h]
+@ Romanian Deadlift
+z {h} / 膝盖稍微弯一点 / 屁股往后推，手臂往前伸，上身慢慢往前，背挺直 / 感觉大腿后面被拉紧就停 / 屁股往前顶，站直，同时呼气
+e {h} / Bend the knees slightly / Push the hips back, reach the arms forward and lower the chest slowly with a straight back / Stop when the back of the thighs feels tight / Drive the hips forward to stand up, breathing out
+# Suspension Assisted Lateral Lunge[sus]
+@ Barbell Side Split Squat
+z {h} / 往旁边迈一大步 / 屁股往后坐，弯这条腿，另一条腿伸直，两只脚都踩实 / 膝盖和脚尖朝同一个方向，手只用来保持平衡 / 推地回到站立，换另一边
+e {h} / Take a big step to the side / Sit back on that leg and keep the other straight, both feet flat / Keep the knee in line with the toes and use the hands only for balance / Push back to standing and switch sides
+# Suspension Assisted Reverse Lunge[sus]; Suspension Crossing Balance Lunge[sus,scb]
+@ Dumbbell Rear Lunge
+z {h} / 一只脚往后退一大步，前脚掌着地 / 身体直着往下，后面的膝盖快碰到地面就停 / 重心在前脚，膝盖和脚尖朝同一个方向 / 前脚踩实站起来，手尽量少拉。做完一边再换边
+e {h} / Take a big step back onto the ball of the foot / Lower straight down until the back knee almost touches the floor / Keep the weight on the front foot, knee in line with the toes / Press through the front foot to stand up, pulling as little as you can. Finish one side, then switch
+# Suspension Assisted Single Leg Squat[sus]
+@ Kettlebell Pistol Squat
+z {h} / 一只脚站稳，另一条腿往前伸 / 屁股往后坐，慢慢往下蹲，脚跟踩实 / 蹲到不疼、能控制的深度 / 踩实脚掌站起来，需要时用手帮一点。做完一边再换边
+e {h} / Stand on one foot with the other leg in front / Sit back and squat slowly with the heel down / Go as deep as is comfortable and under control / Press through the foot to stand up, helping with the hands if needed. Finish one side, then switch
+# Suspension Resisted Rotation
+@ Pallof Press With Rotation; Standing Cable Wood Chop
+z 侧对固定点，双手一起握住把手，手臂伸直在胸前 / 双脚与肩同宽，身体往外稍微倒，让带子绷紧 / 收紧肚子，胸口慢慢转开，把身体带直，同时呼气 / 手臂保持伸直，慢慢转回来 / 做完一边再换边
+e Stand sideways to the anchor with both hands on the handles and straight arms in front of the chest / Feet at shoulder width, lean away slightly until the straps are tight / Brace the belly and turn the chest away slowly to bring the body upright, breathing out / Keep the arms straight and turn back slowly / Finish one side, then switch
+# Suspension Chest Press; Suspension Single Leg Chest Press[-,s1l]; Suspension Single Arm Chest Press[-,one]; Suspension Clock Press[-,sck]
+@ Suspended Push-Up
+z 背对固定点，双手握把手，手臂在胸前伸直，身体往前倒 / 收紧肚子和屁股，从头到脚成一条直线 / 吸气，慢慢弯手肘，让胸口往前下降到手的中间 / 用力推回去，同时呼气，带子不要磨手臂 / 身体越平越难，先站得直一些
+e Face away from the anchor, handles in front of the chest with straight arms, and lean forward / Tighten the belly and glutes into a straight line from head to feet / Breathe in and bend the elbows slowly to bring the chest down between the hands / Press back, breathing out, and keep the straps off the arms / The flatter the body, the harder, so start more upright
+# Suspension Chest Fly; Suspension Split Fly[-,ssp]
+@ Dumbbell Flyes; Suspended Push-Up
+z 背对固定点，双手握把手，手臂在胸前伸直，身体往前倒 / 手肘稍微弯，角度不变，身体成一条直线 / 吸气，手臂慢慢往两边打开，胸口往前下降 / 胸口有轻微拉伸就停，用胸把手臂合回来，同时呼气 / 比推胸难，先站得直一些
+e Face away from the anchor, handles in front of the chest, and lean forward / Keep the elbows slightly bent at a fixed angle and the body in a straight line / Breathe in and open the arms slowly as the chest comes down / Stop at a light stretch and bring the arms together with the chest, breathing out / This is harder than the press, so start more upright
+# Suspension Standing Triceps Extension; Suspension Kneeling Triceps Extension[-,skn]
+@ Body Tricep Press
+z 背对固定点，双手握把手，手臂往前伸直，身体往前倒 / 收紧肚子，身体成一条直线，手肘朝前 / 只弯手肘，让额头靠近双手 / 用三头把手臂伸直，同时呼气，手肘不要往两边张开
+e Face away from the anchor, arms straight in front, and lean forward / Brace the belly into a straight line, elbows pointing forward / Bend only the elbows and bring the forehead toward the hands / Straighten the arms with the triceps, breathing out, without letting the elbows flare
+# Suspension Kneeling Rollout
+@ Suspended Fallout; Ab Roller
+z 背对固定点跪好，双手握把手，手臂在身前伸直 / 收紧肚子和屁股，从膝盖到头成一条直线 / 身体慢慢往前倒，手臂往头上方伸 / 腰快要塌之前就停 / 用肚子把身体拉回来，同时呼气
+e Kneel facing away from the anchor with straight arms in front / Tighten the belly and glutes into a straight line from knees to head / Lean forward slowly and let the arms reach overhead / Stop before the lower back sags / Pull back with the belly, breathing out
+# Suspension Chest Stretch
+@ Dynamic Chest Stretch; Behind Head Chest Stretch
+z 背对固定点，双手握把手，手臂往两边打开，和肩膀差不多高 / 一只脚往前走一步，站稳 / 身体慢慢往前，感觉胸口和肩膀前面被拉长 / 停 20–30 秒，正常呼吸 / 不要用力过猛，肩膀刺痛就停
+e Face away from the anchor with the arms open at about shoulder height / Step one foot forward and stand steady / Move the body forward slowly until the chest and front of the shoulders stretch / Hold for 20–30 seconds, breathing normally / Do not force it, and stop at any sharp pain in the shoulder
+# Suspension High Plank
+@ Plank; Suspended Push-Up
+z 双脚放进脚环，双手撑地，手在肩膀正下方 / 收紧肚子和屁股，身体成一条直线 / 脚不要晃，正常呼吸 / 坚持到规定时间，腰塌下去就休息
+e Put the feet in the straps and the hands on the floor under the shoulders / Tighten the belly and glutes into a straight line / Keep the feet still and breathe normally / Hold until the time is up and rest when the lower back sags
+# Suspension Feet Elevated Push-Up
+@ Push-Ups With Feet Elevated; Suspended Push-Up
+z 双脚放进脚环，双手撑地，比肩略宽 / 收紧肚子和屁股，身体成一条直线 / 吸气，慢慢弯手肘，胸口靠近地面 / 用力推起来，同时呼气，脚不要晃
+e Put the feet in the straps and the hands on the floor slightly wider than the shoulders / Tighten the belly and glutes into a straight line / Breathe in and bend the elbows slowly until the chest is near the floor / Push up, breathing out, with the feet still
+# Suspension Knee Tuck; Suspension Atomic Push-Up[-,sap]
+@ Exercise Ball Pull-In; Suspended Reverse Crunch
+z 双脚放进脚环，双手撑地，身体成一条直线 / 收紧肚子，呼气，把膝盖往胸口收，屁股稍微抬高 / 停 1 秒 / 慢慢伸直双腿，腰不要塌
+e Put the feet in the straps and the hands on the floor with a straight body / Brace the belly, breathe out and pull the knees toward the chest, hips slightly up / Hold for 1 second / Straighten the legs slowly without letting the back sag
+# Suspension Pike
+@ Hanging Pike; Exercise Ball Pull-In
+z 双脚放进脚环，双手撑地，身体成一条直线 / 收紧肚子，双腿伸直 / 呼气，把屁股往上抬，身体像倒过来的 V 字 / 停 1 秒，慢慢放回一条直线，腰不要塌
+e Put the feet in the straps and the hands on the floor with a straight body / Brace the belly and keep the legs straight / Breathe out and lift the hips into an upside-down V / Hold for 1 second and return slowly to a straight line without sagging
+# Suspension Mountain Climber
+@ Mountain Climbers
+z 双脚放进脚环，双手撑地，身体成一条直线 / 收紧肚子，一边膝盖往胸口收 / 换另一边，保持节奏 / 屁股不要翘太高，脚不要乱晃，正常呼吸
+e Put the feet in the straps and the hands on the floor with a straight body / Brace the belly and pull one knee toward the chest / Switch sides with a steady rhythm / Keep the hips low and the feet from swinging, and breathe normally
+# Suspension Body Saw
+@ Plank
+z 双脚放进脚环，手肘撑在肩膀正下方 / 收紧肚子和屁股，身体成一条直线 / 用手肘把身体往后推一点，再拉回来 / 腰快要塌之前就停，正常呼吸
+e Put the feet in the straps with the elbows under the shoulders / Tighten the belly and glutes into a straight line / Push the body back a little with the elbows, then pull it forward again / Stop before the lower back sags and breathe normally
+# Suspension Inverted Shoulder Press
+@ Handstand Push-Ups
+z 双脚放进脚环，双手撑地，屁股抬高，身体像倒过来的 V 字 / 收紧肚子，头在两只手臂中间 / 慢慢弯手肘，头顶靠近地面 / 用肩膀推回去，同时呼气 / 先练熟屈体俯卧撑再做
+e Put the feet in the straps, hands on the floor and hips high in an upside-down V / Brace the belly with the head between the arms / Bend the elbows slowly and bring the top of the head toward the floor / Press back with the shoulders, breathing out / Get good at pike push-ups first
+# Suspension Hamstring Curl
+@ Ball Leg Curl
+z 躺下，脚跟放进脚环，手臂放在身体两边 / 夹紧屁股，把胯抬起来 / 脚跟往屁股方向拉，同时呼气，胯不要掉 / 停 1 秒，慢慢把腿伸直
+e Lie on your back with the heels in the straps and the arms at your sides / Squeeze the glutes and lift the hips / Pull the heels toward the glutes, breathing out, without dropping the hips / Hold for 1 second and straighten the legs slowly
+# Suspension Hip Press
+@ Butt Lift (Bridge); Physioball Hip Bridge
+z 躺下，脚跟放进脚环，膝盖弯曲 / 脚跟往下压，夹紧屁股，把胯抬起来，同时呼气 / 肩膀到膝盖成一条直线，停 1–2 秒 / 慢慢放下，带子不要晃
+e Lie on your back with the heels in the straps and the knees bent / Press the heels down, squeeze the glutes and lift the hips, breathing out / Make a straight line from shoulders to knees and hold for 1–2 seconds / Lower slowly without letting the straps swing
+# Suspension Hamstring Stretch
+@ Leg-Up Hamstring Stretch; Hamstring Stretch
+z 躺下，一只脚的脚跟放进脚环，另一条腿伸直放在地上 / 膝盖基本伸直，让带子把腿慢慢带高 / 感觉大腿后面被拉长就停，不要勉强 / 停 20–30 秒，正常呼吸，换另一边
+e Lie on your back with one heel in a strap and the other leg flat on the floor / Keep the knee almost straight and let the strap bring the leg up slowly / Stop when the back of the thigh stretches, without forcing it / Hold for 20–30 seconds, breathing normally, then switch sides
+# Suspension Lunge
+@ Suspended Split Squat
+z 背对固定点，一只脚的脚背放进身后的脚环 / 前脚往前站稳，身体直立 / 后面的脚往后送，身体直着往下，前腿大腿接近水平就停 / 前脚踩实站起来，同时呼气 / 站不稳就先扶着东西。做完一边再换边
+e Face away from the anchor with the top of one foot in a strap behind you / Stand steady on the front foot, body upright / Let the back foot travel back and lower straight down until the front thigh is about level / Press through the front foot to stand up, breathing out / Hold on to something if you wobble. Finish one side, then switch
+# Suspension Sprinter Start
+@ Linear 3-Part Start Technique; Linear Acceleration Wall Drill
+z 背对固定点，把手放在胸口两边，身体往前倒 / 一只脚往后退一大步，像起跑的姿势 / 前脚用力蹬地，后腿膝盖快速往前往上提 / 停一下，慢慢退回起跑姿势 / 做完一边再换边
+e Face away from the anchor with the handles at the sides of the chest and lean forward / Step one foot far back, like a sprint start / Push off the front foot and drive the back knee forward and up / Pause and step back slowly into the start position / Finish one side, then switch
+# Suspension Half Kneeling Hip Flexor Stretch
+@ Kneeling Hip Flexor
+z 单膝跪地，双手握把手保持平衡 / 收紧肚子，夹紧后腿那边的屁股 / 胯慢慢往前送，感觉后腿大腿根前面被拉长 / 停 20–30 秒，正常呼吸，不要挺腰。换另一边
+e Kneel on one knee and hold the handles for balance / Brace the belly and squeeze the glute of the back leg / Move the hips forward slowly until the front of the back hip stretches / Hold for 20–30 seconds, breathing normally, without arching the back. Switch sides
+# Suspension Side Plank
+@ Side Bridge
+z 双脚放进脚环，侧过身，手肘或手掌撑在肩膀正下方 / 收紧肚子和屁股，把胯抬起来，身体成一条直线 / 双脚一前一后，保持稳定 / 正常呼吸，坚持到规定时间，换另一边
+e Put the feet in the straps, turn onto your side and place the elbow or hand under the shoulder / Tighten the belly and glutes and lift the hips into a straight line / Keep the feet steady, one in front of the other / Breathe normally until the time is up, then switch sides
+# Suspension Burpee
+@ Burpees
+z 背对固定点，一只脚的脚背放进身后的脚环，另一只脚站稳 / 蹲下，双手撑地，站着的脚往后伸，身体成一条直线 / 可以做一个俯卧撑 / 站着的脚收回来踩稳，站起来，可以轻轻跳一下 / 很难，先练熟普通波比跳。做完换边
+e Face away from the anchor with the top of one foot in a strap behind you and stand on the other / Squat down, put the hands on the floor and take the standing foot back into a straight line / Add a push-up if you like / Bring the foot back in, stand up and add a small hop / This is hard. Get good at normal burpees first. Then switch sides

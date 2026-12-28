@@ -1,0 +1,192 @@
+# Barbell Curl[cub]; Close-Grip Barbell Curl[cub,cuc]; Wide-Grip Barbell Curl[cub,cuw]; Reverse Grip Barbell Curl[cub,cur]; Dumbbell Curl[cud]; Seated Dumbbell Curl[cud,seat]; Dumbbell Standing Single Arm Curl[cud1,one]; Kettlebell Curl[cuk]; Kettlebell Goblet Curl[cukg]; Backpack Curls[cubp]; Band Curl[cubd]; Cable Bar Curl[cucb]; Cable Bar Reverse Grip Curl[cucb,cur]
+@ Barbell Curl; Close-Grip Standing Barbell Curl; Wide-Grip Standing Barbell Curl; Reverse Barbell Curl; Dumbbell Bicep Curl; Seated Dumbbell Curl; Standing Biceps Cable Curl; Reverse Cable Curl
+z {h} / 手肘贴在身体两侧，肩膀往下沉，收紧肚子 / 手肘不动，把重量弯起来，同时呼气 / 弯到二头收紧，停 1 秒，手腕保持伸直 / 用 2–3 秒慢慢放下，手臂伸直但不要甩。身体不要晃
+e {h} / Elbows at your sides, shoulders down, belly braced / Keep the elbows still and curl the weight up, breathing out / Stop when the biceps are tight and hold for 1 second with straight wrists / Take 2–3 seconds to lower to straight arms without snapping. Do not swing the body
+# Barbell Drag Curl
+@ Drag Curl
+z 站直，双手与肩同宽握杠，手心朝前 / 杠贴着身体往上走，手肘同时往后退 / 拉到肋骨附近，停 1 秒，同时呼气 / 贴着身体慢慢放下，不要耸肩
+e Stand tall, grip at shoulder width, palms forward / Drag the bar up along the body while the elbows move back / Go up to about the lower ribs and hold for 1 second, breathing out / Lower slowly along the body without shrugging
+# Dumbbell Hammer Curl; Alternating Hammer Curl[-,alt]; Dumbbell Standing Single Arm Hammer Curl[-,one]; Cable Rope Hammer Curl[-,cuhr]; Cross-Body Hammer Curl[-,cuhx,alt]
+@ Hammer Curls; Alternate Hammer Curl; Cable Hammer Curls - Rope Attachment; Cross Body Hammer Curl
+z 站直，手握重量垂在身体两侧，手心相对 / 手肘贴在身体两侧，肩膀往下沉 / 手心方向不变，把重量弯起来，同时呼气 / 顶上停 1 秒，再用 2–3 秒慢慢放下，身体不要晃
+e Stand tall with the weight at your sides, palms facing each other / Elbows at your sides, shoulders down / Curl up without turning the hands, breathing out / Hold for 1 second, then take 2–3 seconds to lower without swinging
+# Zottman Curl
+@ Zottman Curl
+z 站直，双手各拿一只哑铃，手心朝前 / 手肘贴住身体，把哑铃弯起来，同时呼气 / 到顶后手腕翻转，变成手心朝下 / 用 3 秒慢慢放下，练到小臂 / 到底后手心再转回朝前
+e Stand tall with a dumbbell in each hand, palms forward / Keep the elbows at your sides and curl up, breathing out / At the top, turn the hands so the palms face down / Take 3 seconds to lower, which works the forearms / At the bottom, turn the palms forward again
+# Bayesian Curl
+@ Standing One-Arm Cable Curl
+z 绳索调到最低，背对机器，用一只手握把手 / 往前走一步，让手臂稍微在身体后面 / 上臂不动，把手弯起来，同时呼气 / 停 1 秒，慢慢放回，感觉二头被拉长。做完一边再换边
+e Set the cable low, face away and hold the handle in one hand / Step forward so the arm is slightly behind the body / Keep the upper arm still and curl, breathing out / Hold for 1 second and return slowly until the biceps stretch. Finish one side, then switch
+# Dumbbell Incline Curl; Dumbbell Incline Hammer Curl[-,neu0]
+@ Incline Dumbbell Curl; Incline Hammer Curls
+z 斜凳调到 45–60 度，背靠稳，双手各拿一只哑铃，手臂自然垂下 / 上臂垂直不动，肩膀往后贴住凳子 / 把哑铃弯起来，同时呼气，停 1 秒 / 用 2–3 秒慢慢放下，感觉二头被拉长。重量比站着做要轻
+e Set the bench to 45–60°, lean back and let the arms hang with a dumbbell in each hand / Keep the upper arms vertical and still, shoulders back on the bench / Curl up, breathing out, and hold for 1 second / Take 2–3 seconds to lower until the biceps stretch. Use less weight than standing
+# Spider Curl
+@ Spider Curl
+z 趴在斜凳上，胸口靠稳，双手握住重量，手臂垂直往下 / 上臂不动，把重量弯起来，同时呼气 / 顶上夹紧二头停 1 秒 / 慢慢放到手臂伸直，不要晃
+e Lie face down on an incline bench with the chest supported and the arms hanging straight down / Keep the upper arms still and curl up, breathing out / Squeeze the biceps for 1 second / Lower slowly to straight arms without swinging
+# Dumbbell Concentration Curl
+@ Concentration Curls
+z 坐在凳子上，两腿分开，手肘后面靠在大腿内侧 / 一只手拿哑铃，手臂垂直往下 / 上臂不动，把哑铃弯起来，同时呼气 / 顶上停 1 秒，慢慢放下。做完一边再换边
+e Sit with the legs apart and the back of the elbow against the inner thigh / Let the arm hang with a dumbbell / Keep the upper arm still and curl up, breathing out / Hold for 1 second and lower slowly. Finish one side, then switch
+# EZ Bar Preacher Curl; EZ Bar Reverse Preacher Curl[-,cur]; Dumbbell Preacher Curl; Dumbbell Hammer Preacher Curl[-,neu0]; Dumbbell Single Arm Incline Bench Preacher Curl[-,preinc,one]
+@ Preacher Curl; Reverse Barbell Preacher Curls; Two-Arm Dumbbell Preacher Curl; Preacher Hammer Dumbbell Curl; Standing One-Arm Dumbbell Curl Over Incline Bench
+z 坐好，腋下贴住斜垫的上沿，上臂整个放在垫子上 / 把重量弯起来，同时呼气，手腕保持伸直 / 顶上停 1 秒，上臂不要离开垫子 / 用 3 秒慢慢放下，手臂快伸直就停，不要突然甩直
+e Sit with the armpits at the top of the pad and the whole upper arms on it / Curl the weight up, breathing out, with straight wrists / Hold for 1 second with the arms still on the pad / Take 3 seconds to lower and stop just before the arms are straight. Never let them snap
+# Machine Preacher Curl
+@ Machine Preacher Curls
+z 调好座椅，让上臂平放在垫子上，手肘对准机器的转轴 / 双手握把手，肩膀往下沉 / 把手弯起来，同时呼气，停 1 秒 / 用 2–3 秒慢慢放下，手臂快伸直就停
+e Set the seat so the upper arms lie on the pad and the elbows line up with the pivot / Hold the handles with the shoulders down / Curl up, breathing out, and hold for 1 second / Take 2–3 seconds to lower and stop just before the arms are straight
+# Towel Isometric Curls
+@ Standing Towel Triceps Extension
+z 站直，把毛巾从一只脚的脚底绕过去，双手抓住两头 / 手肘弯成 90 度左右，贴住身体 / 手用力往上拉，脚往下踩住不让它动 / 用力 10–20 秒，正常呼吸，不要憋气 / 可以换几个手肘角度再做
+e Stand tall, loop a towel under one foot and hold both ends / Bend the elbows to about 90° at your sides / Pull up hard while the foot holds the towel down / Keep pulling for 10–20 seconds and breathe normally / Repeat at a few other elbow angles
+# Cable Bar Pushdown[-,barh]; Reverse-Grip Tricep Pushdown[-,barh,pdu]; Cable Rope Pushdown[-,rope]; Machine Cable V Bar Push Downs; Cable Single Arm Rope Pushdown[-,rope1,one]
+@ Triceps Pushdown; Reverse Grip Triceps Pushdown; Triceps Pushdown - Rope Attachment; Triceps Pushdown - V-Bar Attachment
+z 绳索调到最高，面对机器站好，双手握住把手 / 手肘贴在身体两侧，上身稍微前倾，肩膀往下沉 / 上臂不动，把手往下压到手臂伸直，同时呼气，停 1 秒 / 慢慢放回，手肘弯到 90 度多一点就停，手肘不要往前跑
+e Set the cable high, face the machine and hold the attachment / Elbows at your sides, slight forward lean, shoulders down / Keep the upper arms still and press down to straight arms, breathing out, and hold for 1 second / Return slowly until the elbows are bent a little past 90°, without letting them drift forward
+# Cross Body Cable Tricep Extension
+@ Cable One Arm Tricep Extension
+z 两边滑轮调到最高，站在中间，左手拿右边的绳头，右手拿左边的，在胸前交叉 / 上臂贴近身体不动，收紧肚子，身体稍微前倾 / 两只手同时往斜下方向外伸直，同时呼气，停 1 秒 / 慢慢放回胸前，手肘不要跟着往前跑
+e Set both pulleys high, stand in the middle and take the right cable in the left hand and the left one in the right, crossed in front of the chest / Keep the upper arms still near the body, belly braced, slight forward lean / Straighten both arms down and out at the same time, breathing out, and hold for 1 second / Return slowly in front of the chest without letting the elbows move forward
+# Cable Rope Overhead Tricep Extension[-,rope]; Cable Overhead Straight Bar Extensions[-,barh]; Cable Overhead Tricep Press[-,rope]; Single-Arm Overhead Cable Extension[-,one]
+@ Cable Rope Overhead Triceps Extension; Triceps Overhead Extension with Rope; Standing Low-Pulley One-Arm Triceps Extension
+z 背对机器握住把手，举到头后面，手肘朝前上方 / 两脚前后站稳，收紧肚子，腰不要拱 / 上臂不动，把手臂往前上方伸直，同时呼气，停 1 秒 / 慢慢放回头后面，感觉三头被拉长
+e Face away from the machine with the attachment behind the head and the elbows pointing up and forward / Stagger the feet and brace the belly without arching the back / Keep the upper arms still and straighten the arms, breathing out, and hold for 1 second / Return slowly behind the head until the triceps stretch
+# Single-Arm Tricep Extension[-,one]
+@ Standing One-Arm Dumbbell Triceps Extension
+z 站直，一只手拿哑铃举过头顶，手臂伸直 / 上臂贴近耳朵，另一只手可以扶住上臂 / 慢慢弯手肘，把哑铃放到头后面 / 用三头把手臂伸直，同时呼气 / 收紧肚子，腰不要拱
+e Stand tall with a dumbbell overhead in one hand, arm straight / Keep the upper arm near the ear. The other hand may support it / Bend the elbow slowly to lower the dumbbell behind the head / Straighten the arm with the triceps, breathing out / Brace the belly without arching the back
+# Dumbbell Seated Overhead Tricep Extension
+@ Seated Triceps Press
+z 坐稳，双手托住一只哑铃，举过头顶 / 上臂贴近耳朵，手肘朝前 / 慢慢弯手肘，把哑铃放到头后面，感觉三头被拉长 / 用三头把手臂伸直，同时呼气 / 收紧肚子，腰不要拱
+e Sit steady and hold one dumbbell overhead with both hands / Upper arms near the ears, elbows forward / Bend the elbows slowly to lower it behind the head until the triceps stretch / Straighten the arms with the triceps, breathing out / Brace the belly without arching the back
+# Dumbbell Tricep Kickback[kbdb]; Band Tricep Kickbacks[kbbd]; Cable Tricep Kickback[kbcb,one]
+@ Tricep Dumbbell Kickback
+z {h} / 上身前倾，背挺直，上臂贴住身体，和身体平行 / 上臂不动，小臂往后伸直，同时呼气 / 手臂伸直停 1 秒，夹紧三头 / 慢慢放回。重量要轻，不要甩
+e {h} / Lean forward with a straight back and the upper arms along the body / Keep the upper arms still and straighten the forearms back, breathing out / Hold straight arms for 1 second and squeeze the triceps / Return slowly. Stay light and do not swing
+# Machine Tricep Extension
+@ Machine Triceps Extension
+z 调好座椅，上臂平放在垫子上，手肘对准机器的转轴 / 双手握把手，肩膀往下沉 / 用三头把手臂伸直，同时呼气，停 1 秒 / 用 2–3 秒慢慢放回，不要让配重砸下去
+e Set the seat so the upper arms lie on the pad and the elbows line up with the pivot / Hold the handles with the shoulders down / Straighten the arms with the triceps, breathing out, and hold for 1 second / Take 2–3 seconds back without dropping the stack
+# Barbell Wrist Curl[wcb]; Dumbbell Wrist Curl[wcd]; Cable Wrist Curl[wcc]
+@ Palms-Up Barbell Wrist Curl Over A Bench; Palms-Up Dumbbell Wrist Curl Over A Bench; Cable Wrist Curl
+z {h} / 小臂放稳，手心朝上，手腕伸到边缘外面 / 手腕慢慢往下放，让重量滚到手指 / 握紧，把手腕往上弯，同时呼气，停 1 秒 / 小臂不要离开支撑，重量要轻
+e {h} / Support the forearms, palms up, wrists just past the edge / Let the wrists drop slowly so the weight rolls to the fingers / Grip and curl the wrists up, breathing out, and hold for 1 second / Keep the forearms supported and stay light
+# Dumbbell Wrist Extension[wcd]
+@ Palms-Down Dumbbell Wrist Curl Over A Bench
+z {h} / 小臂放稳，手心朝下，手腕伸到边缘外面 / 手腕慢慢往下放 / 手背往上抬，同时呼气，停 1 秒 / 慢慢放下。重量要比腕弯举更轻
+e {h} / Support the forearms, palms down, wrists just past the edge / Let the wrists drop slowly / Raise the back of the hands, breathing out, and hold for 1 second / Lower slowly. Use less weight than for wrist curls
+# Loaded Wrist Flexor Eccentric[wcd,wceu]; Loaded Wrist Extensor Eccentric[wcd,wced]
+@ Palms-Up Dumbbell Wrist Curl Over A Bench; Palms-Down Dumbbell Wrist Curl Over A Bench
+z {h} / 小臂放稳，手腕伸到边缘外面 / 用另一只手帮忙，把手腕抬到最高 / 松开帮忙的手，用 3–5 秒慢慢放下 / 再用另一只手帮忙抬起来，重复。做完换边
+e {h} / Support the forearm with the wrist just past the edge / Use the other hand to help lift the wrist to the top / Let go and take 3–5 seconds to lower / Help it up again and repeat. Then switch sides
+# Controlled Forearm Pronation Supination
+@ Dumbbell Lying Pronation; Dumbbell Lying Supination
+z 坐好，小臂放在大腿或凳子上，手握住轻哑铃的一头 / 手肘弯成 90 度，拇指朝上 / 慢慢把手心转到朝下，再慢慢转到朝上 / 每个方向 2–3 秒，手肘不动 / 重量要很轻。做完一边再换边
+e Sit with the forearm on the thigh or a bench and hold one end of a light dumbbell / Bend the elbow to 90° with the thumb up / Turn the palm down slowly, then slowly up / Take 2–3 seconds each way with the elbow still / Use very light weight. Finish one side, then switch
+# Wrist Roller
+@ Wrist Roller
+z 双手握住卷腕器的棍子，手臂往前伸，和肩膀差不多高 / 两只手轮流转手腕，把绳子卷起来，让重量升上来 / 卷到顶后，反方向慢慢放下去 / 肩膀往下沉，身体不要往后仰。手臂累了可以放低一点
+e Hold the roller with the arms forward at about shoulder height / Turn the wrists one after the other to wind the rope and raise the weight / At the top, unwind slowly the other way / Keep the shoulders down and do not lean back. Lower the arms a bit if they tire
+# Barbell Bent Over Row[bbf]; Barbell Bent Over Row - Overhand[bbf,over]; Underhand Barbell Row[bbf,under]; Yates Row[bbf,yates]; Barbell Rear Delt Row[bbf,rdr]; Smith Machine Bent-Over Row[smithh]; Dumbbell Row Bilateral[dbf]; Kettlebell Row[kbs]; Backpack Row[bpk]; Band Row[bandf]
+@ Bent Over Barbell Row; Reverse Grip Bent-Over Rows; Barbell Rear Delt Row; Smith Machine Bent Over Row; Bent Over Two-Dumbbell Row; Two-Arm Kettlebell Row
+z {h} / 膝盖稍微弯，屁股往后推，上身前倾到接近水平，背挺直 / 手臂自然垂下，肩膀先往下沉 / 手肘往后带，把重量拉到肚脐附近，同时呼气，停 1 秒 / 慢慢放到手臂伸直，上身角度不变，不要晃
+e {h} / Knees slightly bent, push the hips back and lean forward until almost level, back straight / Let the arms hang and set the shoulders down / Drive the elbows back and pull the weight to about the navel, breathing out, and hold for 1 second / Lower slowly to straight arms without changing the angle of the body or swinging
+# Pendlay Row
+@ Bent Over Barbell Row
+z 杠铃放在地上，双脚与胯同宽，屁股往后推，上身基本水平 / 双手比肩略宽握杠，背挺直，收紧肚子 / 快速把杠拉到胸口下面，同时呼气，上身不要抬起来 / 放回地面，完全停住，再做下一次
+e Bar on the floor, feet at hip width, push the hips back until the body is about level / Grip slightly wider than the shoulders, back straight, belly braced / Pull the bar fast to the lower chest, breathing out, without raising the body / Put it back on the floor, let it stop fully and pull again
+# Dumbbell Single Arm Row; Dumbbell Row Unilateral[-,unsup]; Kettlebell Single Arm Row; Kettlebell Row (Single)[-,unsup]
+@ One-Arm Dumbbell Row; One-Arm Kettlebell Row
+z 一只手扶在凳子上，另一只手拿重量，手臂垂直往下 / 背挺直，和地面接近平行，胯不要歪 / 肩膀先往下沉，手肘贴着身体往后带，拉到胯旁边，同时呼气 / 停 1 秒，慢慢放下，感觉背两侧被拉长 / 身体不要跟着转。做完一边再换边
+e Support one hand on a bench and hold the weight in the other, arm hanging straight down / Back straight and almost level, hips square / Set the shoulder down, drive the elbow back along the body and pull to the hip, breathing out / Hold for 1 second and lower slowly until the side of the back stretches / Do not turn the body. Finish one side, then switch
+# Kettlebell Gorilla Row
+@ Alternating Kettlebell Row
+z 两只壶铃放在两脚中间，双脚站宽，屁股往后推，背挺直 / 双手握住两只壶铃，上身基本水平 / 一只手往下压稳壶铃，另一只手把壶铃拉到胯旁边，同时呼气 / 慢慢放回，换另一只手 / 身体不要左右转
+e Two kettlebells between wide feet, hips back, back straight / Hold both kettlebells with the body almost level / Press one down for support and row the other to the hip, breathing out / Lower slowly and switch hands / Do not let the body turn
+# Single-Arm Landmine Row[-,one]; Meadows Row[-,mead,one]
+@ Bent Over One-Arm Long Bar Row; One-Arm Long Bar Row
+z 杠铃一头固定在地上，站在另一头旁边，两脚前后站开 / 屁股往后推，背挺直，另一只手撑在前腿上 / 握住杠头，肩膀先往下沉 / 手肘往后带，拉到胯旁边，同时呼气，停 1 秒 / 慢慢放下，感觉背两侧被拉长
+e Fix one end of the bar on the floor and stand beside the other end with staggered feet / Push the hips back, back straight, free hand on the front leg / Grip the end of the bar and set the shoulder down / Drive the elbow back and pull to the hip, breathing out, and hold for 1 second / Lower slowly until the side of the back stretches
+# Landmine T Bar Rows
+@ T-Bar Row with Handle; Bent Over Two-Arm Long Bar Row
+z 杠铃一头固定，跨站在杠上，用 V 型把手勾住另一头 / 膝盖稍微弯，屁股往后推，背挺直 / 肩膀先往下沉，手肘往后带，把重量拉到胸口下面，同时呼气 / 停 1 秒，慢慢放到手臂伸直，上身不要抬起来
+e Fix one end, straddle the bar and hook a V handle under the other end / Knees slightly bent, hips back, back straight / Set the shoulders down, drive the elbows back and pull to the lower chest, breathing out / Hold for 1 second and lower to straight arms without raising the body
+# Chest-Supported T-Bar Row; Machine Plate Loaded T Bar Row
+@ Lying T-Bar Row
+z 胸口贴紧垫子，脚踩稳，双手握把手 / 手臂伸直，肩膀先往下沉 / 手肘往后带，把手拉向身体，同时呼气 / 肩胛骨夹紧停 1 秒 / 慢慢放到手臂伸直，胸口不离开垫子
+e Chest firmly on the pad, feet steady, hands on the handles / Arms straight, set the shoulders down / Drive the elbows back and pull toward the body, breathing out / Squeeze the shoulder blades for 1 second / Lower slowly to straight arms with the chest on the pad
+# Chest-Supported Dumbbell Row; Dumbbell Incline Row (Elbows In)[-,elbin]
+@ Dumbbell Incline Row
+z 斜凳调到 30–45 度，胸口趴稳，双手各拿一只哑铃垂下 / 脚踩稳，肩膀先往下沉 / 手肘往后带，把哑铃拉到身体两侧，同时呼气 / 肩胛骨夹紧停 1 秒 / 慢慢放到手臂伸直，胸口不离开凳子
+e Set the bench to 30–45°, lie chest down and let the dumbbells hang / Feet steady, set the shoulders down / Drive the elbows back and pull the dumbbells to your sides, breathing out / Squeeze the shoulder blades for 1 second / Lower slowly to straight arms with the chest on the bench
+# Seal Row; Lying Cambered Barbell Row
+@ Incline Bench Pull; Lying Cambered Barbell Row
+z 趴在垫高的平凳上，双手握住下面的杠铃，手臂伸直 / 胸口和脸放松贴住凳子，双腿不用力 / 手肘往后带，把杠拉向凳子，同时呼气 / 停 1 秒，慢慢放下 / 因为借不到力，重量要比俯身划船轻
+e Lie face down on a raised flat bench and hold the bar below with straight arms / Rest the chest and face on the bench and relax the legs / Drive the elbows back and pull the bar toward the bench, breathing out / Hold for 1 second and lower slowly / You cannot cheat here, so use less weight than for bent-over rows
+# Inverted Row
+@ Inverted Row
+z 杠固定在腰的高度，躺在下面，双手比肩略宽握住 / 收紧肚子和屁股，脚跟着地，身体成一条直线 / 手肘往后带，把胸口拉向杠，同时呼气 / 停 1 秒，慢慢放到手臂伸直 / 太难就弯膝盖，或把杠调高
+e Set a bar at waist height, lie under it and grip slightly wider than the shoulders / Tighten the belly and glutes, heels down, body in a straight line / Drive the elbows back and pull the chest to the bar, breathing out / Hold for 1 second and lower slowly to straight arms / If it is too hard, bend the knees or raise the bar
+# Towel Doorframe Row
+@ Bodyweight Mid Row; Inverted Row
+z 用结实的毛巾绕过门把手或柱子，双手抓住两头。先确认门和毛巾都牢固 / 脚靠近门，身体往后倒，手臂伸直，身体成一条直线 / 手肘往后带，把胸口拉向门，同时呼气 / 停 1 秒，慢慢放回 / 脚越往前，越难
+e Loop a strong towel around both door handles or a post and hold the ends. Check first that everything holds / Feet near the door, lean back with straight arms and a straight body / Drive the elbows back and pull the chest toward the door, breathing out / Hold for 1 second and return slowly / The further forward the feet, the harder
+# Kettlebell Renegade Rows
+@ Alternating Renegade Row
+z 双手握住两只稳的壶铃，摆成俯卧撑姿势，双脚站宽 / 收紧肚子和屁股，身体成一条直线 / 一只手撑稳，另一只手把壶铃拉到胯旁边，同时呼气 / 慢慢放回，换手 / 胯不要转。壶铃会晃就换成六角哑铃
+e Hold two steady kettlebells in the push-up position with wide feet / Tighten the belly and glutes, body in a straight line / Support on one hand and row the other kettlebell to the hip, breathing out / Lower slowly and switch hands / Do not let the hips turn. If the kettlebells wobble, use hex dumbbells
+# Machine Seated Cable Row; Wide-Grip Seated Cable Row[-,wideback]; Straight Bar Bench Mid Row[-,barh]; Cable Supinating Row[-,suprow]; Cable Seated Single Arm Row[-,one]
+@ Seated Cable Rows; Straight Bar Bench Mid Rows; Seated One-arm Cable Pulley Rows
+z 坐好，脚踩稳踏板，膝盖稍微弯，背挺直，双手握把手 / 手臂伸直，肩膀先往下沉 / 手肘往后带，把手拉到肚子附近，同时呼气，肩胛骨夹紧停 1 秒 / 慢慢放回，手臂伸直，上身不要前后晃
+e Sit with the feet on the plates, knees slightly bent, back straight, and hold the handle / Arms straight, set the shoulders down / Drive the elbows back and pull to the belly, breathing out, and squeeze the shoulder blades for 1 second / Return slowly to straight arms without rocking the body
+# Cable Row Bar Standing Row; Cable Single Arm Neutral Grip Row[-,neu0,one]; Cable Single Arm Underhand Grip Row[-,under,one]; Cable Single Arm Rear Delt Row[-,rdr,one]
+@ Seated One-arm Cable Pulley Rows; Cable Rope Rear-Delt Rows
+z 绳索调到肚子到胸口的高度，面对机器站好，握住把手 / 膝盖稍微弯，背挺直，收紧肚子 / 肩膀先往下沉，手肘往后带，把手拉向身体，同时呼气，停 1 秒 / 慢慢放回，手臂伸直，身体不要晃或转
+e Set the cable between belly and chest height, face the machine and hold the handle / Knees slightly bent, back straight, belly braced / Set the shoulders down, drive the elbow back and pull toward the body, breathing out, and hold for 1 second / Return slowly to a straight arm without swinging or turning
+# Cable Single Arm High Row Bench Supported
+@ Kneeling Single-Arm High Pulley Row; Leverage High Row
+z 滑轮调高，凳子靠背竖起来，胸口贴住靠背坐好 / 一只手握把手，手臂往斜上方伸直 / 肩膀先往下沉，手肘往下往后带，拉到肋骨旁边，同时呼气 / 停 1 秒，慢慢放回，感觉背两侧被拉长。做完一边再换边
+e Set the pulley high and sit with the chest against an upright backrest / Hold the handle in one hand with the arm reaching up and forward / Set the shoulder down and drive the elbow down and back to the ribs, breathing out / Hold for 1 second and return slowly until the side of the back stretches. Finish one side, then switch
+# Hammer Strength High Row; Hammer Strength Single Arm High Row[-,one]; Hammer Strength Iso-Lateral Row; Hammer Strength Single Arm Iso Lateral Row[-,one]; Machine Neutral Row[-,neu0]; Machine Underhand Row[-,under]
+@ Leverage High Row; Leverage Iso Row
+z 调好座椅，胸口或大腿靠稳垫子，双手握把手 / 手臂伸直，肩膀先往下沉 / 手肘往后带，把手拉向身体，同时呼气 / 肩胛骨夹紧停 1 秒 / 用 2–3 秒慢慢放回，手臂伸直
+e Set the seat so the chest or thighs are supported and hold the handles / Arms straight, set the shoulders down / Drive the elbows back and pull toward the body, breathing out / Squeeze the shoulder blades for 1 second / Take 2–3 seconds back to straight arms
+# Cable Rope Face Pulls; Cable Bar Face Pull[-,barh]; Cable Rope Kneeling Face Pull[-,kneel]; Cable Seated Rope Face Pull[-,seat]; Band High Face Pull[-,fpb]
+@ Face Pull
+z 绳索调到脸的高度或稍高，双手握住，往后退一步 / 手臂伸直，肩膀往下沉，收紧肚子 / 手肘往两边往后带，把手拉向额头，同时呼气 / 到底时手在耳朵两边，停 1–2 秒 / 慢慢放回。重量要轻，不要往后仰
+e Set the cable at face height or slightly higher, hold it and step back / Arms straight, shoulders down, belly braced / Drive the elbows out and back and pull toward the forehead, breathing out / Finish with the hands beside the ears and hold for 1–2 seconds / Return slowly. Stay light and do not lean back
+# Pull Ups; Wide-Grip Pull-Up[-,wideback]; Chin Ups[-,under]; Neutral-Grip Pull-Up[-,neu0]; Weighted Pull Ups[-,weigh]; Band Assisted Pull-Up[-,bandas]; Foot Assisted Pull-Up[-,footas]; Machine Assisted Pull Up[-,machas]
+@ Pullups; Wide-Grip Rear Pull-Up; Chin-Up; V-Bar Pullup; Weighted Pull Ups; Band Assisted Pull-Up
+z 双手握住单杠，手臂伸直挂稳 / 收紧肚子，肩膀先往下沉，远离耳朵 / 手肘往下往后带，把身体拉上去，同时呼气 / 下巴过杠，停一下 / 用 2–3 秒慢慢放下，直到手臂伸直，身体不要晃
+e Grip the bar and hang steady with straight arms / Brace the belly and set the shoulders down, away from the ears / Drive the elbows down and back to pull yourself up, breathing out / Get the chin over the bar and pause / Take 2–3 seconds to lower to straight arms without swinging
+# L-Sit Pull-Up
+@ Pullups
+z 双手握住单杠，手臂伸直挂稳 / 双腿伸直，抬到和地面平行，全程保持 / 肩膀往下沉，手肘往下带，把身体拉上去，同时呼气 / 下巴过杠，慢慢放下 / 腿掉下来就弯膝盖做
+e Hang steady from the bar with straight arms / Raise the straight legs until level and keep them there / Set the shoulders down, drive the elbows down and pull up, breathing out / Get the chin over the bar and lower slowly / If the legs drop, do it with bent knees
+# Dead Hang; Towel Hang[-,towh]
+@ One Handed Hang
+z 站在凳子上，双手与肩同宽握住 / 慢慢把重量交给手，双脚离开凳子 / 肩膀稍微用力，不要完全松垮，正常呼吸 / 坚持到规定时间 / 手快松开之前，先踩回凳子再下来
+e Stand on a bench and grip at shoulder width / Slowly let the hands take your weight and lift the feet off / Keep the shoulders lightly active and breathe normally / Hold until the time is up / Step back onto the bench before your grip gives out
+# Scapular Pull-Up
+@ Scapular Pull-Up
+z 双手握住单杠，手臂伸直挂稳 / 手肘不弯，只把肩膀往下沉，身体会稍微升高 / 停 1–2 秒，胸口微微抬起 / 慢慢放松，肩膀回到原位 / 这是学引体向上的第一步
+e Hang steady from the bar with straight arms / Without bending the elbows, pull only the shoulders down. The body rises a little / Hold for 1–2 seconds with the chest slightly lifted / Relax slowly and let the shoulders come back up / This is the first step toward pull-ups
+# Muscle Up
+@ Muscle Up; Kipping Muscle Up
+z 先能轻松做 10 个以上引体向上和双杠臂屈伸，再练这个 / 挂在杠上，拇指放在杠上面，收紧身体 / 用最大力往上拉，把杠拉到胸口下面 / 手腕快速翻过杠，胸口往前压到杠上方 / 再把手臂撑直。慢慢沿原路下来
+e Learn this only once 10 pull-ups and 10 dips are easy / Hang from the bar with the thumbs on top and the body tight / Pull as hard as you can until the bar is at the lower chest / Turn the wrists over the bar quickly and bring the chest above it / Press to straight arms. Come down slowly the same way
+# Lat Pulldown; Wide-Grip Lat Pulldown[-,wideback]; Narrow Pulldown[-,closeg0]; Neutral-Grip Lat Pulldown[-,neu0]; Single-Arm Lat Pulldown[-,one]; Machine Pulldown; Lever Lateral Wide Pulldown[-,wideback]; Band Seated Pulldown[-,pdb]; Band Kneeling Pulldown[-,pdb,kneel]
+@ Wide-Grip Lat Pulldown; Full Range-Of-Motion Lat Pulldown; Close-Grip Front Lat Pulldown; V-Bar Pulldown; One Arm Lat Pulldown
+z 坐稳，大腿固定好，双手比肩略宽握住，手臂往上伸直 / 胸口抬起，上身稍微后仰一点点，肩膀先往下沉 / 手肘往下带，拉到上胸前面，同时呼气，停 1 秒 / 用 2–3 秒慢慢放回，手臂伸直 / 不要拉到脖子后面，也不要靠身体往后倒
+e Sit firmly with the thighs secured, grip slightly wider than the shoulders, arms straight up / Chest up, lean back only a little and set the shoulders down / Drive the elbows down and pull to the upper chest, breathing out, and hold for 1 second / Take 2–3 seconds back to straight arms / Do not pull behind the neck or throw the body back
+# Straight-Arm Lat Pulldown[-,barh]; Cable Rope Pullover[-,rope]
+@ Straight-Arm Pulldown; Rope Straight-Arm Pulldown
+z 绳索调到最高，面对机器握住把手，往后退一步 / 膝盖稍微弯，上身稍微前倾，手臂基本伸直 / 手肘角度不变，用背把手臂往下带到大腿前面，同时呼气 / 停 1 秒，慢慢放回，感觉背两侧被拉长
+e Set the cable high, face the machine, hold the attachment and step back / Knees slightly bent, slight forward lean, arms almost straight / Keep the elbow angle and use the back to bring the arms down to the thighs, breathing out / Hold for 1 second and return slowly until the lats stretch
+# Machine Lat Pullover
+@ Straight-Arm Pulldown
+z 坐好，背靠紧，调好座椅，让肩膀对准机器的转轴 / 手肘或手放在垫子和把手上，手臂在头上方 / 用背把手臂往下带到肚子前面，同时呼气 / 停 1 秒，用 2–3 秒慢慢放回，腰不要拱
+e Sit with the back on the pad and set the seat so the shoulders line up with the pivot / Put the elbows or hands on the pads and handles, arms above the head / Use the back to bring the arms down in front of the belly, breathing out / Hold for 1 second, then take 2–3 seconds back without arching the back

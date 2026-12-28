@@ -1,0 +1,140 @@
+pause|在最低点停 2–3 秒，保持收紧，再起来|Hold the lowest point for 2–3 seconds, stay tight, then come up
+bandb|杠铃两头挂上弹力带，越往上越重，所以重量要比平时轻|Bands on the bar make it heavier near the top, so use less weight than usual
+box|身后放一个箱子或凳子，慢慢坐到轻轻碰到它，不要一屁股坐下去|Put a box or bench behind you. Lower until you touch it lightly, without dropping onto it
+sumo|两脚站得比肩宽很多，脚尖朝外，膝盖也朝外|Stand much wider than the shoulders with toes and knees turned out
+tempo|下去用 3–4 秒，站起来用 1–2 秒|Take 3–4 seconds down and 1–2 seconds up
+heel|脚跟下面垫一块杠铃片或薄板，大腿前侧会更用力|Put a plate or thin board under the heels to work the front of the thighs more
+ohd|重量一直保持在头顶正上方，肩膀不舒服就换别的深蹲|Keep the weight right above the head. If the shoulders feel bad, choose another squat
+alt|左右两边轮流做|Alternate sides
+one|一边做完，再换另一边。身体不要歪|Finish one side, then the other. Do not lean
+elev|前脚踩在低台上，后腿可以下得更深|Stand with the front foot on a low step so you can go deeper
+defr|前脚踩在低台上，后退那条腿可以下得更深|Stand on a low step so the leg that steps back can go deeper
+defd|双脚踩在低台上，重量可以下得更低。背弯了就说明太低了|Stand on a low step to go lower. If the back rounds, it is too low
+twist|前腿踩稳后，上身慢慢转向前腿那一侧，再转回来|Once the front foot is planted, turn the chest slowly toward the front leg and back
+knee|站上去以后，另一条腿的膝盖抬到胯的高度，停一下|At the top, lift the other knee to hip height and pause
+high|箱子越高越难。踩上去时膝盖不要高过胯太多|A higher box is harder. The knee should not start far above the hip
+low|箱子低一点，适合先学动作|A low box is good for learning
+snatchg|双手握得很宽，上背要用力夹住|Take a very wide grip and squeeze the upper back
+rack|杠铃从膝盖附近的架子或垫块上开始拉，不从地面开始|Start with the bar on pins or blocks near the knees, not on the floor
+speed|重量用轻的，起来时加快，下去仍然要控制|Use light weight, come up fast and still lower with control
+cross|哑铃斜着往对侧脚的方向放|Lower the dumbbell diagonally toward the opposite foot
+kick|重心放在前脚，后脚只用脚尖点地帮忙平衡|Keep the weight on the front foot. The back toes only help you balance
+wideg|双手握得比平时宽，下去的幅度会小一点|Grip wider than usual. The range gets a little shorter
+closeg|双手与肩同宽或略窄，手肘贴近身体，三头更用力|Hands at shoulder width or slightly closer, elbows near the body, to work the triceps more
+revg|手心朝向自己握杠，手肘贴近身体。先用很轻的重量，最好有人保护|Grip with the palms facing you and keep the elbows close. Start very light, ideally with a spotter
+inc|凳子调到 30–45 度，更多练到上胸|Set the bench to 30–45° for more upper chest
+hinc|凳子调到 60 度左右，肩膀前面会更用力|Set the bench to about 60°, which works the front of the shoulders more
+dec|用下斜凳，脚勾稳。推到顶时重量在胸口下沿的正上方|Use a decline bench with the feet locked in. At the top the weight is above the lower chest
+neu|两手手心相对，手肘贴近身体，肩膀通常更舒服|Palms face each other and the elbows stay close, which is often easier on the shoulders
+turn|往上合拢时，手腕慢慢转到小拇指相对|As the arms come together, turn the wrists until the little fingers face each other
+seat|坐着做，背挺直，不要借力晃动|Do it seated with a straight back and no swinging
+kbn|壶铃的重心在手外面，手腕要保持伸直|A kettlebell hangs outside the hand, so keep the wrist straight
+kneep|膝盖着地，从头到膝盖保持一条直线|Knees on the floor, with a straight line from head to knees
+diam|双手的拇指和食指靠拢，放在胸口正下方|Bring thumbs and index fingers together right under the chest
+hup|手撑在凳子或台子上，越高越轻松|Hands on a bench or step. The higher, the easier
+fup|脚放在凳子上，手撑地，比普通俯卧撑更难|Feet on a bench and hands on the floor, harder than a normal push-up
+fball|脚放在健身球上，全程收紧肚子，别让球晃|Feet on a stability ball. Keep the belly tight so the ball stays still
+onbell|双手握住两只立稳的哑铃，手腕保持伸直|Hold two steady dumbbells and keep the wrists straight
+widep|双手比肩宽，胸更用力|Hands wider than the shoulders to work the chest more
+closep|双手靠近一些，手肘贴着身体|Hands closer together, elbows near the body
+revp|手指朝向脚的方向，手腕不舒服就不要做|Fingers point toward the feet. Skip it if the wrists hurt
+lean|另一只手扶住固定的东西，身体往外斜，刚开始抬的那段会更用力|Hold something fixed with the other hand and lean away, which makes the start harder
+fullr|一直抬到头顶上方，重量要轻|Go all the way up overhead, with light weight
+kneel|跪着做，收紧屁股，身体不要往后倒|Do it kneeling with tight glutes and no leaning back
+under|手心朝上握，手肘贴近身体，二头也会帮忙|Grip with the palms up and keep the elbows close. The biceps help too
+over|手心朝下握，手肘稍微打开，上背更用力|Grip with the palms down and let the elbows open a little to work the upper back
+wideback|双手握宽，手肘往两边打开，上背更用力|Grip wide and let the elbows open to work the upper back
+weigh|用腰带挂重量，或双脚夹住哑铃。能标准做 8 次以上再加重|Hang weight from a belt or hold a dumbbell between the feet. Add it once you can do 8 clean reps
+bandas|把弹力带挂在杠上，膝盖或脚踩进带子里，它会帮你往上|Loop a band over the bar and put a knee or foot in it. It helps you up
+footas|脚踩在凳子或箱子上，用腿帮一点忙，能少帮就少帮|Keep the feet on a bench or box and help with the legs as little as you can
+machas|膝盖或脚放在助力垫上。配重越大，越轻松|Put the knees or feet on the pad. More weight on the stack makes it easier
+rkc|用力夹紧屁股，手肘往脚的方向拉。10–20 秒就够累|Squeeze the glutes hard and pull the elbows toward the feet. 10–20 seconds is plenty
+rope|用绳索把手，到底时两手往外分开一点|Use the rope and spread the hands slightly at the end
+barh|用直杆把手，手腕保持伸直|Use the straight bar and keep the wrists straight
+light|重量要轻，动作慢，感觉哪里刺痛就停|Use light weight, go slowly and stop at any sharp pain
+nordb|胸前套一条固定在高处的弹力带，往前倒时它会帮你减轻一些|A band from a high anchor around the chest takes some of the load as you lean forward
+bedb|双手把一只哑铃抱在胸前，先从轻的开始|Hold a dumbbell against the chest and start light
+sudb|双手拿很轻的哑铃，或两手一起握一只|Hold very light dumbbells, or one with both hands
+hthe|脚跟踩在另一个凳子或箱子上，大腿后面会更用力|Put the heels on another bench or box to work the hamstrings more
+ht4|一只脚的脚踝搭在另一条腿的膝盖上，用一条腿顶。脚跟踩在高处。做完再换边|Cross one ankle over the other knee and lift with one leg, heel on a raised surface. Then switch
+scdb|把哑铃竖着放在膝盖上方，用手扶稳|Stand a dumbbell on the thigh just above the knee and hold it steady
+bpo|弹力带固定在头后方的低处，躺下后双手抓住，往肚子方向拉|Fix the band low behind your head, hold it lying down and pull toward the belly
+zfl|坐在地上，腿伸直，没有靠背，重量要比平时轻|Sit on the floor with straight legs and no back support, using less weight than usual
+cfm|滑轮调到肩膀高度，手往胸口正前方合拢|Pulleys at shoulder height, hands meet in front of the chest
+cfh|滑轮调到最高，手往下腹前面合拢，更多练到下胸|Pulleys at the top, hands meet in front of the lower belly, for more lower chest
+cfl|滑轮调到最低，手往脸的前面合拢，更多练到上胸|Pulleys at the bottom, hands meet in front of the face, for more upper chest
+rope0|用绳索把手，两手可以自然分开|Use the rope so the hands can separate naturally
+cuc|双手握得比肩窄，手腕不舒服就换曲杆|Grip closer than the shoulders. If the wrists hurt, use an EZ bar
+cuw|双手握得比肩宽，手肘仍然贴住身体|Grip wider than the shoulders with the elbows still at your sides
+cur|手心朝下握，小臂更用力，重量要轻一些|Grip with the palms down to work the forearms more, with less weight
+cuhr|绳索调到最低，用绳索把手，顶上两手往外分开一点|Set the cable low, use the rope and spread the hands slightly at the top
+cuhx|哑铃斜着往对侧肩膀的方向弯|Curl the dumbbell across the body toward the opposite shoulder
+neu0|两手手心相对握|Hold with the palms facing each other
+preinc|用斜凳的靠背当垫子，站在后面把上臂放上去|Use the backrest of an incline bench as the pad and stand behind it
+pdu|手心朝上握，重量要轻一些|Grip with the palms up and use less weight
+rope1|一只手握住绳索的一头|Hold one end of the rope in one hand
+wceu|手心朝上做|Palms up
+wced|手心朝下做|Palms down
+yates|上身只前倾 30–45 度，更直立，手心朝上握|Lean forward only 30–45°, more upright, with the palms up
+rdr|手肘往两边打开，拉向上胸，用肩膀后面发力，重量要轻|Let the elbows open to the sides and pull to the upper chest with the back of the shoulders, using light weight
+unsup|没有凳子也可以：屁股往后推，另一只手撑在自己大腿上|Without a bench: push the hips back and support the free hand on your thigh
+mead|手心朝自己后方，握住杠头粗的部分，手肘可以稍微打开|Grip the thick end of the bar overhand and let the elbow open a little
+elbin|手肘贴着身体往后拉，更多练到背两侧|Pull with the elbows close to the body to work the lats more
+suprow|往后拉的同时，手腕从手心朝下转到手心朝上|Turn the hands from palms down to palms up as you pull
+fpb|弹力带固定在脸的高度或更高，双手握住两头|Fix the band at face height or higher and hold both ends
+closeg0|双手握得比肩窄，手肘贴着身体往下带|Grip closer than the shoulders and drive the elbows down along the body
+towh|把两条结实的毛巾搭在杠上，抓住毛巾，更练握力|Hang two strong towels over the bar and hold those to train the grip
+pdb|弹力带固定在头顶上方，双手握住两头，坐好或跪好再拉|Fix the band above your head and hold both ends before you pull
+situp|双手把一只轻哑铃抱在胸前|Hold a light dumbbell against the chest
+dbw|双手一起拿一只轻哑铃，停在胸口上方不动，只动腿|Hold a light dumbbell above the chest with both hands and move only the legs
+rtw|双手拿一只轻哑铃，跟着胸口一起转|Hold a light dumbbell and let it turn with the chest
+dcd|双手把一只很轻的哑铃托在头后面，不要用它拽头|Hold a very light dumbbell behind the head without pulling the head with it
+handp|用手掌撑地，手在肩膀正下方|Support on the hands, right under the shoulders
+spd|可以用手掌撑地，上面的手拿一只轻哑铃举直，眼睛看着它|You can support on the hand. Hold a light dumbbell straight up in the top hand and look at it
+cap|背靠稳靠垫，小臂放在扶手上做|Do it with the back on the pad and the forearms on the rests
+ch1|固定点调高，从高处拉到对侧膝盖外面|Anchor high and pull down to the outside of the opposite knee
+ch2|固定点调低，从低处拉到对侧肩膀上方|Anchor low and pull up above the opposite shoulder
+ch3|弹力带固定在高处或低处都可以，先从轻的开始|The band can be anchored high or low. Start with a light one
+plb|弹力带固定在胸口高度|Fix the band at chest height
+plc|绳索调到胸口高度|Set the cable at chest height
+hang|不从地面开始，先站直，把杠放到膝盖上方再发力|Do not start from the floor. Stand up first, lower the bar to just above the knees and pull from there
+full|接杠时完全蹲下去，再站起来|Catch the bar in a full squat, then stand up
+splj|接杠时两脚一前一后分开，站稳后前脚先收，再收后脚|Catch the bar with one foot forward and one back, then bring in the front foot first and the back foot after
+psn|接杠时只稍微弯膝盖，不蹲到底|Catch the bar with only slightly bent knees, not in a full squat
+msn|不下蹲，靠手臂翻上去，重量要很轻|Do not dip under the bar. Turn it over with the arms, using very light weight
+hpl|耸肩之后，手肘继续往上带，把杠拉到胸口高度|After the shrug, keep the elbows going up and pull the bar to chest height
+cp1|用一只手做，做完再换手|Do it with one hand, then switch
+cp2|两只手各一只壶铃，手腕保持伸直，别让壶铃砸到小臂|Use a kettlebell in each hand, wrists straight, and do not let them bang the forearms
+sinv|身体躺得更平，脚可以放在箱子上，难度更大|Hang flatter, with the feet on a box if you like, which is harder
+sy|手臂往斜上方打开，摆成 Y 字|Open the arms diagonally up into a Y
+st|手臂往两边打开，摆成 T 字，手肘稍微弯|Open the arms to the sides into a T with slightly bent elbows
+si|手臂往头顶正上方举，摆成 I 字，手肘保持伸直|Raise the arms straight overhead into an I with straight elbows
+sw|手肘弯曲往两边打开，小臂朝上，摆成 W 字|Bend the elbows and open them to the sides, forearms up, into a W
+ssc|手肘和肩膀一样高，弯成 90 度，小臂往后翻，像稻草人|Elbows at shoulder height and bent to 90°, rotate the forearms back like a scarecrow
+sjmp|站起来时用力往上跳，手扶着带子，轻轻落地|Jump as you stand up, holding the straps, and land softly
+s1h|用一只脚站，另一条腿往后抬。做完一边再换边|Stand on one foot as the other leg goes back. Finish one side, then switch
+scb|后退的脚落在前脚的斜后方，后脚尽量不碰地|Step back diagonally behind the front foot, and try to keep the back foot off the floor
+s1l|抬起一只脚，用另一只脚站着做，胯不要歪|Lift one foot and keep the hips level on the other
+sck|一只手弯着推，另一只手臂往旁边伸直，像钟的指针，轮流换边|One arm presses while the other reaches straight to the side like a clock hand. Alternate sides
+ssp|一只手臂往旁边打开，另一只弯着推，轮流换边|One arm opens to the side while the other presses. Alternate sides
+skn|跪着做，会轻松一些|Do it on your knees, which is easier
+sap|膝盖收回伸直后，接着做一个俯卧撑|After straightening the legs, add a push-up
+slr|另一只脚或手慢慢往前、往旁边、往后伸，再收回来|Reach the free foot or a hand slowly forward, to the side and back, and return each time
+run1|用能完整说话的速度跑，每周只比上周多一点点|Run at a pace where you can speak in full sentences, and add only a little each week
+run2|热身后，用有点吃力、只能说短句的速度跑 15–30 分钟|After the warm-up, run 15–30 minutes at a hard but steady pace where you can only say a few words
+run3|热身后，快跑 1–3 分钟，再慢跑或走同样长的时间，重复几次|After the warm-up, run fast for 1–3 minutes, then jog or walk for as long, and repeat
+run4|放慢到很轻松的速度，跑或走 5–10 分钟，让呼吸慢慢平稳|Slow right down and jog or walk for 5–10 minutes until your breathing settles
+run5|找一段缓坡，快跑上去 20–60 秒，慢慢走下来休息，重复几次|Find a gentle hill, run up fast for 20–60 seconds, walk down to rest and repeat
+run6|看着前面几步的路，步子更小，下坡放慢，穿防滑的鞋|Watch the ground a few steps ahead, take shorter steps, slow down on descents and wear shoes with grip
+bnd1|一直用同一只脚起跳和落地，距离先短一点。做完换脚|Push off and land on the same foot, starting with short bounds. Then switch feet
+cy0|用旋钮加减阻力，站起来骑之前先加一点阻力|Use the knob for resistance, and add some before you ride standing
+cy1|用还能说话的强度，匀速骑 20–60 分钟|Ride 20–60 minutes at an even pace where you can still talk
+cy2|用很轻的阻力骑 5–10 分钟，慢慢加快|Ride 5–10 minutes with very light resistance and speed up slowly
+cy3|用很轻的阻力骑 5–10 分钟，让呼吸慢慢平稳|Ride 5–10 minutes with very light resistance until your breathing settles
+cy4|热身后，用力骑 1–4 分钟，再轻松骑同样长的时间，重复几次|After the warm-up, ride hard for 1–4 minutes, then easy for as long, and repeat
+cy5|热身后，用全力骑 10–30 秒，再轻松骑 2–3 分钟，重复几次|After the warm-up, ride all-out for 10–30 seconds, then easy for 2–3 minutes, and repeat
+vc|手脚一起上下，像爬梯子，先用小幅度|Move arms and legs up and down together like climbing a ladder, starting with short strokes
+row1|用还能说话的强度，每分钟 18–24 下，匀速划|Row evenly at 18–24 strokes a minute, at a level where you can still talk
+row2|热身后，用力划 1–3 分钟，再轻松划同样长的时间，重复几次|After the warm-up, row hard for 1–3 minutes, then easy for as long, and repeat
+row3|热身后，用全力划 10–30 秒，动作顺序不变，再轻松划 2–3 分钟|After the warm-up, row all-out for 10–30 seconds in the same order, then easy for 2–3 minutes
+sw1|热身后，快速游 25–50 米，在池边休息够，再游下一次|After the warm-up, swim 25–50 metres fast, rest well at the wall and go again

@@ -1,0 +1,188 @@
+# Barbell Deadlift; Sumo Deadlift[-,sumo]; Snatch-Grip Deadlift[-,snatchg]; Deficit Deadlift[-,defd]; Barbell Rack Pull[-,rack]
+@ Barbell Deadlift; Sumo Deadlift; Snatch Deadlift; Deficit Deadlift; Rack Pulls
+z 双脚与胯同宽，杠铃在脚中间的正上方，离小腿很近 / 屁股往后坐，双手在腿外侧握杠，背挺直，胸口抬起 / 吸气收紧肚子，脚用力推地，杠贴着腿往上走 / 站直，夹紧屁股，不要往后仰，同时呼气 / 屁股先往后推，杠过了膝盖再弯腿，慢慢放回地面
+e Feet at hip width with the bar over the middle of the foot, close to the shins / Sit the hips back and grip the bar just outside the legs, back straight and chest up / Breathe in, brace the belly and push the floor away with the bar close to the legs / Stand tall and squeeze the glutes without leaning back, breathing out / Push the hips back first, bend the knees once the bar passes them, and lower it slowly
+# Dumbbell Deadlift[dbs]; Kettlebell Sumo Deadlift[kbf,sumo]; Bodyweight Deadlift[bodyf]
+@ Barbell Deadlift; Plie Dumbbell Squat
+z {h} / 屁股往后推，膝盖跟着弯，背挺直，重量贴着腿往下 / 降到小腿中间，或背快要弯之前停 / 脚用力推地站起来，夹紧屁股，同时呼气
+e {h} / Push the hips back and let the knees bend, back straight, weight close to the legs / Lower to mid-shin, or stop just before the back rounds / Push the floor away to stand up and squeeze the glutes, breathing out
+# Trap Bar Deadlift
+@ Trap Bar Deadlift
+z 站在六角杠中间，双脚与胯同宽 / 蹲下握住两边把手的中间，背挺直，胸口抬起 / 吸气收紧肚子，脚用力推地站起来 / 站直，夹紧屁股，同时呼气 / 屁股往后坐，慢慢放回地面
+e Stand in the middle of the trap bar with the feet at hip width / Squat down and grip the middle of the handles, back straight, chest up / Breathe in, brace the belly and push the floor away to stand up / Stand tall and squeeze the glutes, breathing out / Sit the hips back and lower it slowly to the floor
+# Barbell Romanian Deadlift[bbf]; Barbell Stiff Leg Deadlifts[bbf]; Hip Hinge Speed Romanian Deadlift[bbf,speed]; Deficit Barbell Romanian Deadlift[bbf,defd]; Smith Machine Sumo Romanian Deadlift[smithh,sumo]; Dumbbell Stiff Leg Deadlift[dbf]; Deficit Dumbbell Romanian Deadlift[dbf,defd]; Kettlebell Romanian Deadlift[kbf]; Kickstand Dumbbell Romanian Deadlift[dbf,kick]; Band Romanian Deadlift[bandf]; Dumbbell Cross Body Romanian Deadlift[db1,cross,one]
+@ Romanian Deadlift; Stiff-Legged Barbell Deadlift; Stiff-Legged Dumbbell Deadlift; Romanian Deadlift from Deficit
+z {h} / 膝盖稍微弯一点，之后角度基本不变 / 屁股慢慢往后推，上身跟着往前，背挺直，重量贴着腿 / 感觉大腿后面被拉紧，或背快要弯之前就停 / 屁股往前顶，站直，夹紧屁股，同时呼气
+e {h} / Bend the knees slightly and keep that angle / Push the hips back slowly and let the chest come forward, back straight, weight close to the legs / Stop when the back of the thighs feels tight, or just before the back rounds / Drive the hips forward to stand up and squeeze the glutes, breathing out
+# Single Legged Romanian Deadlifts[hips]; Single-Leg Dumbbell Romanian Deadlift[dbf]; Single-Leg Dumbbell Romanian Deadlift (Deficit)[dbf,defd]
+@ Kettlebell One-Legged Deadlift
+z {h} / 重心移到一只脚，膝盖稍微弯一点 / 上身往前倒，另一条腿往后抬，身体像跷跷板 / 胯保持水平，不要往旁边打开，背挺直 / 感觉大腿后面被拉紧就停，再慢慢站直。做完一边再换边
+e {h} / Shift onto one foot with a slight bend in the knee / Tip the chest forward as the other leg goes back, like a seesaw / Keep the hips level, not opening to the side, and the back straight / Stop when the back of the thigh feels tight, then come up slowly. Finish one side, then switch
+# Barbell Spinal Jefferson Curl[bbf,light]; Bodyweight Spinal Jefferson Curl[bodyf]; Dumbbell Spinal Jefferson Curl[dbf,light]; Kettlebell Spinal Jefferson Curl[kbf,light]
+@ Standing Toe Touches
+z {h} / 腿伸直不锁死，下巴收向胸口 / 从脖子开始，一节一节慢慢往下卷，手往脚的方向走 / 到大腿后面有拉伸感就停 1–2 秒 / 从腰开始，一节一节卷回站直 / 这是活动度练习，不要追求重量。腰疼或有椎间盘问题的人不要做
+e {h} / Keep the legs straight but not locked and tuck the chin to the chest / Roll down slowly one part of the spine at a time, hands toward the feet / Stop where the back of the thighs stretches and hold for 1–2 seconds / Roll back up starting from the lower back / This is for mobility, so do not chase weight. Skip it with back pain or disc problems
+# Good Mornings[back]; Dumbbell Good Morning[gob]; Band Good Morning[band]
+@ Good Morning; Band Good Morning
+z {h} / 双脚与胯同宽，膝盖稍微弯一点 / 屁股往后推，上身慢慢往前，背一直挺直 / 感觉大腿后面被拉紧就停，不用到水平 / 屁股往前顶，站直，同时呼气 / 重量从很轻开始
+e {h} / Feet at hip width, knees slightly bent / Push the hips back and lower the chest slowly with a straight back / Stop when the back of the thighs feels tight. You do not need to reach level / Drive the hips forward to stand up, breathing out / Start very light
+# Hip Hinge Drill
+@ Romanian Deadlift
+z 站直，双脚与胯同宽，双手放在胯上 / 想着用屁股去碰身后的墙，屁股往后推 / 膝盖只稍微弯，背从头到尾是直的 / 感觉大腿后面被拉紧就停 / 屁股往前顶，站直。学会它，再练硬拉
+e Stand tall with the feet at hip width and the hands on the hips / Push the hips back as if to touch a wall behind you / Bend the knees only slightly and keep the back straight from head to tail / Stop when the back of the thighs feels tight / Drive the hips forward to stand up. Learn this before you deadlift
+# Romanian Deadlift Hamstring Sweeps
+@ Standing Hamstring and Calf Stretch
+z 站直，一只脚往前一小步，脚跟着地，脚尖翘起 / 屁股往后推，背挺直，双手从后往前扫过脚边 / 感觉前腿大腿后面有拉伸 / 站直，换另一只脚往前走一步，重复 / 动作连贯，不要弹
+e Stand tall and take a small step forward onto the heel with the toes up / Push the hips back with a straight back and sweep the hands past the foot / Feel the stretch behind the front thigh / Stand up, step forward with the other foot and repeat / Keep it smooth without bouncing
+# Kettlebell Swing
+@ One-Arm Kettlebell Swings
+z 壶铃放在身前一步远，双脚比肩略宽 / 屁股往后推，双手握住壶铃，背挺直，把它往两腿中间甩 / 屁股快速往前顶，夹紧，壶铃靠这股劲飞到胸口高度，手臂只是带着 / 壶铃落下来时，等它靠近身体再把屁股往后推 / 不是深蹲，也不是用手抬。腰酸就停下检查动作
+e Put the kettlebell one step in front of you, feet slightly wider than the shoulders / Push the hips back, grip it with both hands and swing it back between the legs, back straight / Snap the hips forward and squeeze the glutes. That drive floats it to chest height, the arms only guide it / As it falls, wait until it is close before pushing the hips back / It is not a squat and not an arm lift. If the lower back tires, stop and check your form
+# Dumbbell Farmer Carry[dbs]; Kettlebell Farmers Carry[kbs]; Trap Bar Carry[trapc]
+@ Farmer's Walk; Rickshaw Carry
+z {h} / 站直，肩膀往下沉，收紧肚子 / 小步稳稳往前走，眼睛看前面 / 身体不要左右晃，也不要耸肩 / 走完距离或时间，屁股往后坐，把重量放下
+e {h} / Stand tall, shoulders down, belly tight / Walk with small, steady steps and look ahead / Do not sway or shrug / At the end, sit the hips back to put the weight down
+# Dumbbell Suitcase Carry[db1]; Kettlebell Suitcase Carry[kb1]
+@ Farmer's Walk
+z {h} / 站直，收紧肚子，身体不要被重量拉歪 / 小步稳稳往前走，两边肩膀一样高 / 走完一趟，把重量换到另一只手再走
+e {h} / Stand tall and brace the belly so the weight does not pull you over / Walk with small, steady steps and level shoulders / Finish, switch hands and walk again
+# Cable Pull Through[cpt]; Band Pull Through[bpt]
+@ Pull Through; Band Good Morning (Pull Through)
+z {h} / 往前走两步，让它绷紧，双脚比肩略宽 / 屁股往后推，手从两腿中间往后走，背挺直 / 感觉大腿后面被拉紧就停 / 屁股往前顶，站直，夹紧停 1 秒。手臂不要用力拉
+e {h} / Walk two steps forward to take up the slack, feet slightly wider than the shoulders / Push the hips back and let the hands travel back between the legs, back straight / Stop when the back of the thighs feels tight / Drive the hips forward, stand tall and squeeze for 1 second. Do not pull with the arms
+# Lever Romanian Deadlift Plate Loaded
+@ Leverage Deadlift; Romanian Deadlift
+z 站在机器中间，握住两边把手，站直 / 膝盖稍微弯一点 / 屁股往后推，跟着机器的弧线慢慢往下，背挺直 / 感觉大腿后面被拉紧就停 / 屁股往前顶，站直，同时呼气
+e Stand in the machine, hold the handles and stand tall / Bend the knees slightly / Push the hips back and follow the arc of the machine down slowly with a straight back / Stop when the back of the thighs feels tight / Drive the hips forward to stand up, breathing out
+# Glute Bridge[brb]; Barbell Glute Bridge[brbb]; Band Glute Bridge[brband]; Dumbbell Feet Elevated Glute Bridge[brfe]
+@ Butt Lift (Bridge); Barbell Glute Bridge; Hip Lift with Band
+z {h} / 膝盖弯曲，脚跟离屁股一只手掌左右，下巴微收 / 脚跟踩地，夹紧屁股，把胯抬起来，同时呼气 / 抬到肩膀到膝盖成一条直线就停，不要挺腰，停 1–2 秒 / 慢慢放下，屁股快碰地就做下一次
+e {h} / Knees bent with the heels about a hand from the glutes, chin slightly tucked / Press through the heels and squeeze the glutes to lift the hips, breathing out / Stop in a straight line from shoulders to knees without arching the back, and hold for 1–2 seconds / Lower slowly and start again just before the hips touch the floor
+# Frog Pump
+@ Butt Lift (Bridge)
+z 躺下，两只脚的脚底贴在一起，膝盖往两边打开 / 脚跟尽量靠近屁股，下巴微收 / 夹紧屁股，把胯往上顶，顶上停 1 秒 / 慢慢放下。幅度不大，次数可以多一点
+e Lie on your back with the soles of the feet together and the knees open / Bring the heels close to the glutes, chin slightly tucked / Squeeze the glutes to push the hips up and hold for 1 second / Lower slowly. The range is small, so do more reps
+# Single Leg Glute Bridge
+@ Single Leg Glute Bridge
+z 躺下，一只脚踩地，膝盖弯曲，另一条腿抬起来 / 脚跟踩地，夹紧屁股，把胯抬起来，同时呼气 / 两边胯一样高，顶上停 1–2 秒 / 慢慢放下。做完一边再换边。大腿后面抽筋就把脚收近一点
+e Lie on your back with one foot flat, knee bent, and the other leg raised / Press through the heel and squeeze the glutes to lift the hips, breathing out / Keep both hips level and hold for 1–2 seconds / Lower slowly. Finish one side, then switch. If the hamstring cramps, bring the foot closer
+# Barbell Hip Thrust[htb]; B-Stance Hip Thrust[htb,kick]; Kettlebell Hip Thrust[htk]; Single-Leg Hip Thrust[htn,one]; Dumbbell Single Leg Hip Thrust[htd,one]; Dumbbell Heels Elevated Hip Thrust[htd,hthe]; Dumbbell Figure Four Heels Elevated Hip Thrust[htd,ht4]
+@ Barbell Hip Thrust; Smith Machine Hip Raise
+z {h} / 肩胛骨下沿靠在凳子边上，双脚与肩同宽踩实 / 下巴微收，肋骨往下，脚跟用力把胯顶起来，同时呼气 / 顶到身体和大腿成一条直线，小腿接近垂直，夹紧屁股停 1–2 秒 / 慢慢放下，不要挺腰借力
+e {h} / Rest the lower edge of the shoulder blades on the bench, feet flat at shoulder width / Chin slightly tucked and ribs down, press through the heels to lift the hips, breathing out / Stop when body and thighs are in one line and the shins are nearly vertical, and squeeze for 1–2 seconds / Lower slowly without arching the back
+# Machine Hip Thrust
+@ Barbell Hip Thrust
+z 坐进机器，背靠稳垫子，把绑带或挡板固定在胯上 / 双脚与肩同宽踩实 / 解开安全锁，脚跟用力把胯顶起来，同时呼气 / 顶到身体成一条直线，夹紧屁股停 1–2 秒 / 慢慢放下
+e Sit in the machine with the back on the pad and fasten the belt or pad over the hips / Feet flat at shoulder width / Release the lock and press through the heels to lift the hips, breathing out / Stop in a straight line and squeeze the glutes for 1–2 seconds / Lower slowly
+# Machine 45 Degree Back Extension; Back Extension; B-stance Back Extension[-,kick]; Dumbbell Back Extension[-,bedb]
+@ Hyperextensions (Back Extensions)
+z 调好高度，让垫子上沿在胯下面一点，脚跟固定好 / 双手抱胸，身体成一条直线 / 背挺直，从胯开始慢慢往下弯，感觉大腿后面被拉紧就停 / 夹紧屁股，抬回一条直线，同时呼气 / 不要抬过头，腰不要往后折
+e Set the pad so its top edge is just below the hips and lock the heels / Cross the arms on the chest with the body in one line / Bend slowly at the hips with a straight back until the back of the thighs feels tight / Squeeze the glutes to come back to a straight line, breathing out / Do not go past that or bend the back backward
+# Machine Back Extension
+@ Hyperextensions (Back Extensions)
+z 坐好，脚踩稳，背上沿顶住滚垫 / 收紧肚子，双手抱胸 / 慢慢往后推滚垫，同时呼气，到身体挺直就停 / 用 2–3 秒慢慢回来，不要让配重带着你往前倒
+e Sit with the feet firm and the upper back against the roller / Brace the belly and cross the arms / Push the roller back slowly, breathing out, and stop when you sit straight / Take 2–3 seconds back and do not let the stack pull you forward
+# Reverse Hyperextension
+@ Reverse Hyperextension
+z 趴在高垫上，胯在垫子边缘，双手抓稳把手 / 双腿自然垂下 / 夹紧屁股，把腿抬到和身体一条直线，同时呼气 / 停 1 秒，慢慢放下，不要甩腿，也不要抬过头
+e Lie face down on the high pad with the hips at the edge and hold the handles / Let the legs hang / Squeeze the glutes to raise the legs in line with the body, breathing out / Hold for 1 second and lower slowly, without swinging or going too high
+# Roman Chair 45 Degree Side Bend
+@ Dumbbell Side Bend
+z 侧身靠在罗马椅上，胯侧面贴着垫子，双脚前后踩稳 / 双手抱胸或放耳边 / 上身慢慢往下侧弯，感觉腰侧被拉长 / 用腰侧的力量抬回一条直线，同时呼气 / 不要往前或往后转。做完一边再换边
+e Lie sideways on the bench with the side of the hip on the pad and the feet staggered / Cross the arms or keep the hands by the ears / Bend slowly down to the side until the waist stretches / Use the side of the waist to come back to a straight line, breathing out / Do not turn forward or back. Finish one side, then switch
+# Supermans; Dumbbell Superman[-,sudb]
+@ Superman
+z 趴在垫子上，手臂往前伸，眼睛看地面 / 夹紧屁股，把手臂、胸口和腿同时抬离地面一点 / 停 2 秒，正常呼吸 / 慢慢放下。不用抬很高，腰不舒服就只抬手或只抬腿
+e Lie face down with the arms forward and look at the floor / Squeeze the glutes and lift the arms, chest and legs slightly off the floor together / Hold for 2 seconds, breathing normally / Lower slowly. You do not need to go high. If the back feels bad, lift only the arms or only the legs
+# Banded Clamshell
+@ Thigh Abductor
+z 侧躺，膝盖弯曲，弹力带套在膝盖上方 / 头枕着手臂，两只脚叠在一起 / 脚不分开，把上面的膝盖往上打开，像蚌壳 / 胯不要往后倒，顶上停 1 秒 / 慢慢合上。做完一边再换边
+e Lie on your side with bent knees and the band above the knees / Rest your head on the arm with the feet stacked / Keep the feet together and open the top knee like a clam / Do not roll the hips back. Hold for 1 second / Close slowly. Finish one side, then switch
+# Bodyweight Hip Abduction
+@ Side Leg Raises
+z 侧躺，下面的腿可以弯一点，上面的腿伸直 / 身体成一条直线，胯不要往后倒 / 上面的腿慢慢抬高，脚尖朝前或稍微朝下 / 感觉屁股侧面用力，停 1 秒 / 慢慢放下，不要完全放松。做完一边再换边
+e Lie on your side with the lower leg slightly bent and the top leg straight / Keep the body in one line and do not roll the hips back / Raise the top leg slowly with the toes forward or slightly down / Feel the side of the glutes work and hold for 1 second / Lower slowly without resting. Finish one side, then switch
+# Band Hip Abduction[abband]; Cable Hip Abduction[abcab]; Standing Cable Hip Abduction[abcab]
+@ Standing Hip Circles; Hip Extension with Bands
+z {h} / 站直，收紧肚子，手叉腰或扶稳东西 / 腿伸直，慢慢往旁边打开，脚尖朝前 / 上身不要往另一边倒，停 1 秒 / 慢慢收回。做完一边再换边
+e {h} / Stand tall with a tight belly, hands on the hips or holding on / Move the straight leg slowly out to the side with the toes forward / Do not lean the other way. Hold for 1 second / Return slowly. Finish one side, then switch
+# Cable Kickback
+@ One-Legged Cable Kickback
+z 绳索调到最低，脚踝套固定在一只脚上，面对机器扶稳 / 上身稍微往前倾，站着的腿稍微弯 / 夹紧屁股，把腿往后踢，同时呼气 / 感觉屁股收紧就停 1 秒，不要挺腰 / 慢慢放回。做完一边再换边
+e Set the cable low, fasten the cuff to one ankle and hold on facing the machine / Lean forward slightly with a soft standing knee / Squeeze the glutes and kick the leg back, breathing out / Stop when the glutes are tight and hold for 1 second without arching the back / Return slowly. Finish one side, then switch
+# Cable Bench Straight Leg Kickback
+@ One-Legged Cable Kickback; Glute Kickback
+z 绳索调到最低，脚踝套固定在一只脚上，手和另一条腿的膝盖撑在凳子上 / 背挺直，收紧肚子 / 腿伸直，往后往上抬到和身体差不多一条直线，同时呼气 / 停 1 秒，慢慢放下，不要甩。做完一边再换边
+e Set the cable low, fasten the cuff to one ankle and support the hands and the other knee on a bench / Keep the back straight and the belly tight / Raise the straight leg back and up until it is about in line with the body, breathing out / Hold for 1 second and lower slowly without swinging. Finish one side, then switch
+# Glute Kickback Machine
+@ Glute Kickback
+z 上身靠稳垫子，双手握把手，一只脚踩在踏板上 / 收紧肚子，背不要塌 / 脚跟用力往后推，直到腿快伸直，同时呼气 / 夹紧屁股停 1 秒 / 慢慢收回。做完一边再换边
+e Support the chest on the pad, hold the handles and put one foot on the plate / Brace the belly so the back does not sag / Push back through the heel until the leg is almost straight, breathing out / Squeeze the glutes for 1 second / Return slowly. Finish one side, then switch
+# Fire Hydrants
+@ Side Leg Raises
+z 四肢着地，手在肩膀下面，膝盖在胯下面 / 收紧肚子，背保持平 / 膝盖弯着，把一条腿往旁边抬起来 / 身体不要往另一边歪，停 1 秒 / 慢慢放下。做完一边再换边
+e On hands and knees, hands under the shoulders and knees under the hips / Brace the belly and keep the back flat / Lift one bent leg out to the side / Do not lean to the other side. Hold for 1 second / Lower slowly. Finish one side, then switch
+# Quadruped Bent Knee Hip Extension
+@ Glute Kickback
+z 四肢着地，手在肩膀下面，膝盖在胯下面 / 收紧肚子，背保持平 / 膝盖保持弯曲，脚底朝天花板推上去 / 大腿和身体一条直线就停，夹紧屁股 1 秒，不要挺腰 / 慢慢放下。做完一边再换边
+e On hands and knees, hands under the shoulders and knees under the hips / Brace the belly and keep the back flat / Keep the knee bent and push the sole of the foot toward the ceiling / Stop when the thigh is in line with the body and squeeze for 1 second without arching / Lower slowly. Finish one side, then switch
+# Hip Circles
+@ Standing Hip Circles
+z 站直，双手叉腰，站不稳就扶着墙 / 一条腿的膝盖抬到胯的高度 / 膝盖往外打开，再往后往下，慢慢画一个圈 / 身体不要跟着转 / 画完几圈换方向，再换另一条腿
+e Stand tall with the hands on the hips, or hold a wall / Lift one knee to hip height / Open the knee outward, then back and down in a slow circle / Do not let the body turn with it / Change direction after a few circles, then switch legs
+# Machine Hip Abduction
+@ Thigh Abductor
+z 坐好，背靠稳，膝盖外侧顶住垫子 / 双手握把手，收紧肚子 / 膝盖慢慢往两边打开，同时呼气 / 在最外面停 1 秒 / 用 2–3 秒慢慢合回来，不要让配重砸下去
+e Sit with the back supported and the outside of the knees against the pads / Hold the handles and brace the belly / Open the knees slowly, breathing out / Hold the widest point for 1 second / Take 2–3 seconds back and do not let the stack drop
+# Machine Hip Adduction
+@ Thigh Adductor
+z 坐好，背靠稳，把起始位置调到不勉强的宽度 / 膝盖内侧顶住垫子，双手握把手 / 大腿慢慢往中间夹，同时呼气 / 夹拢停 1 秒 / 用 2–3 秒慢慢打开，不要突然被拉开
+e Sit with the back supported and set a starting width that feels easy / Put the inside of the knees against the pads and hold the handles / Squeeze the thighs together slowly, breathing out / Hold for 1 second / Take 2–3 seconds to open and do not let it pull you apart
+# Slider Adductor Slide
+@ Barbell Side Split Squat
+z 站直，一只脚踩在滑盘或毛巾上 / 重心放在另一只脚，慢慢蹲下，滑盘那只脚往旁边滑出去 / 滑出去的腿保持伸直，到不勉强的位置就停 / 用大腿内侧把腿拉回来，同时站直，呼气 / 做完一边再换边
+e Stand tall with one foot on a slider or towel / Keep the weight on the other foot and squat slowly as the slider moves out to the side / Keep the sliding leg straight and stop before it feels forced / Pull the leg back with the inner thigh as you stand up, breathing out / Finish one side, then switch
+# Banded Monster Walk
+@ Monster Walk
+z 弹力带套在膝盖上方或脚踝上，双脚与胯同宽 / 稍微蹲一点，背挺直 / 往斜前方小步走，两脚始终分开，带子一直绷紧 / 膝盖不要往里倒 / 走 10 步左右，再倒着走回来
+e Put the band above the knees or around the ankles, feet at hip width / Squat slightly with a straight back / Take small steps diagonally forward, keeping the feet apart and the band tight / Do not let the knees fall in / Walk about 10 steps, then go back the same way
+# Single-Leg Standing Calf Raise[cfn]; Dumbbell Single Leg Calf Raise[cfd]; Kettlebell Calf Raise[cfk]; Smith Machine Calf Raise[smith]
+@ Standing Calf Raises; Standing Dumbbell Calf Raise; Smith Machine Calf Raise
+z {h} / 前脚掌踩在台阶或杠铃片边上，脚跟悬空 / 脚跟慢慢往下，感觉小腿被拉长，停 1 秒 / 前脚掌用力，尽量踮高，同时呼气，顶上停 1 秒 / 膝盖保持伸直，不要弹
+e {h} / Put the balls of the feet on the edge of a step or plate with the heels free / Lower the heels slowly until the calves stretch and hold for 1 second / Push up as high as you can, breathing out, and hold for 1 second / Keep the knees straight and do not bounce
+# Eccentric Calf Lowers
+@ Standing Calf Raises
+z 双脚前脚掌踩在台阶边上，扶稳 / 用两只脚一起踮到最高 / 抬起一只脚，重心全放在另一只脚 / 用 3–5 秒慢慢放下脚跟，直到低于台阶 / 再用两只脚踮起来，重复
+e Stand with the balls of both feet on the edge of a step and hold on / Rise as high as you can on both feet / Lift one foot and put all the weight on the other / Take 3–5 seconds to lower the heel below the step / Rise again on both feet and repeat
+# Standing Calf Raise (Machine)
+@ Standing Calf Raises
+z 肩膀顶住垫子，前脚掌踩在踏板边上，脚跟悬空 / 站直，膝盖伸直不锁死 / 脚跟慢慢往下，感觉小腿被拉长，停 1 秒 / 尽量踮高，同时呼气，顶上停 1 秒 / 全程不要弯膝盖借力
+e Shoulders under the pads, balls of the feet on the edge and heels free / Stand tall with straight, unlocked knees / Lower the heels slowly until the calves stretch and hold for 1 second / Rise as high as you can, breathing out, and hold for 1 second / Do not bend the knees to help
+# Standing Calf Raise Machine Shrug
+@ Calf-Machine Shoulder Shrug
+z 肩膀顶住提踵机的垫子，双脚踩平站直 / 手臂自然垂下，收紧肚子 / 肩膀往耳朵方向耸起来，同时呼气 / 顶上停 1 秒 / 慢慢放下，感觉脖子两侧被拉长
+e Put the shoulders under the pads of the calf machine and stand tall with flat feet / Let the arms hang and brace the belly / Shrug the shoulders toward the ears, breathing out / Hold for 1 second / Lower slowly until the sides of the neck stretch
+# Bent Knee Soleus Raise
+@ Seated Calf Raise
+z 站着，手扶稳，膝盖弯一点，之后角度不变 / 重心放在前脚掌 / 慢慢踮起脚尖，停 1 秒 / 慢慢放下。膝盖弯着，练的是小腿深处的比目鱼肌
+e Stand and hold on, bend the knees a little and keep that angle / Put the weight on the balls of the feet / Rise slowly and hold for 1 second / Lower slowly. With bent knees this works the soleus, deep in the calf
+# Bodyweight Donkey Calf Raise
+@ Donkey Calf Raises
+z 弯腰，手撑在凳子或桌子上，背挺直 / 前脚掌踩地或踩在台阶边上，腿伸直 / 脚跟慢慢往下，感觉小腿被拉长 / 尽量踮高，停 1 秒，同时呼气 / 慢慢放下
+e Bend over with the hands on a bench or table and a straight back / Stand on the balls of the feet, on the floor or a step, with straight legs / Lower the heels slowly until the calves stretch / Rise as high as you can and hold for 1 second, breathing out / Lower slowly
+# Machine Seated Calf Raise; Seated Calf Raise[-,scdb]
+@ Seated Calf Raise
+z 坐好，前脚掌踩在踏板边上，重量压在膝盖上方 / 脚跟慢慢往下，感觉小腿被拉长，停 1 秒 / 尽量踮高，同时呼气，顶上停 1 秒 / 慢慢放下，不要弹
+e Sit with the balls of the feet on the edge and the weight above the knees / Lower the heels slowly until the calves stretch and hold for 1 second / Rise as high as you can, breathing out, and hold for 1 second / Lower slowly without bouncing
+# Tibialis Raise
+@ Anterior Tibialis-SMR
+z 背靠墙站，双脚往前走一步，腿伸直 / 脚跟踩地，把脚尖尽量往上勾 / 感觉小腿前面用力，停 1 秒 / 慢慢放下，脚尖不要拍地。脚离墙越远越难
+e Lean your back on a wall with the feet one step forward and the legs straight / Keep the heels down and pull the toes up as high as you can / Feel the front of the shins work and hold for 1 second / Lower slowly without slapping the feet. The further from the wall, the harder
+# Dumbbell Tibialis Raise
+@ Anterior Tibialis-SMR
+z 坐在凳子边上，双脚夹稳一只轻哑铃，脚跟着地或悬空 / 大腿不动，脚尖尽量往上勾，同时呼气 / 停 1 秒，感觉小腿前面用力 / 慢慢放下
+e Sit on the edge of a bench with a light dumbbell held firmly between the feet / Keep the thighs still and pull the toes up as high as you can, breathing out / Hold for 1 second and feel the front of the shins / Lower slowly
+# Banded Eccentric Tibialis Raise
+@ Anterior Tibialis-SMR
+z 坐在地上，腿伸直，弹力带一头固定在前方，另一头套在脚背上 / 把脚尖往自己方向勾到底 / 用 3–5 秒慢慢放回去，一直拉住带子 / 再勾回来，重复
+e Sit on the floor with straight legs, the band fixed in front of you and looped over the top of the foot / Pull the toes all the way toward you / Take 3–5 seconds to let them go, resisting the band / Pull back and repeat
