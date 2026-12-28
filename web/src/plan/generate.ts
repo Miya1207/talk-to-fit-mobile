@@ -29,6 +29,8 @@ export interface Wish {
   weekdays: number[]
   /** Places that hurt: exercises that load them are left out. */
   avoid?: Site[]
+  /** English names of exercises that hurt right now. */
+  hurt?: string[]
   /** Times a week that the person plays the sport itself. */
   play?: 1 | 3 | 5
   /** From what the person told about themselves. */
@@ -213,17 +215,17 @@ const FREE = /dumbbell|floor press/i
 const GYM = /barbell|machine|cable|smith|press$|pulldown|leg curl \(|seated leg curl|lying leg curl|pec deck|landmine|belt squat|leg press|leg extension|ball/i
 const fits = (name: string, gear: Gear) => gear === 'gym' || (gear === 'dumbbell' && FREE.test(name)) || !(FREE.test(name) || GYM.test(name))
 
-export function choices(slot: string, wish: Pick<Wish, 'gear' | 'have' | 'level' | 'avoid' | 'soft' | 'calm' | 'careful'>) {
+export function choices(slot: string, wish: Pick<Wish, 'gear' | 'have' | 'level' | 'avoid' | 'hurt' | 'soft' | 'calm' | 'careful'>) {
   if (wish.calm && POWER.has(slot)) return []
   // Slow lowering of the whole body is too hard for a careful start.
   const own = slot === 'nordic' && wish.careful ? 'ham' : slot
   let names = SLOTS[own][wish.gear]
   if (wish.have) names = [...new Set([...SLOTS[own].gym, ...SLOTS[own].dumbbell, ...(ALSO[own] ?? []), ...SLOTS[own].body])].filter((n) => hasFor(n, wish))
   if (slot === 'jump' && wish.level === 'new') names = ['Snap Down Landing', ...names]
-  if (wish.avoid?.length) {
+  if (wish.avoid?.length || wish.hurt?.length) {
     // The gentle ones first, since they were chosen for this.
     const gentle = (GENTLE[slot] ?? []).filter((n) => hasFor(n, wish))
-    const calm = (n: string) => !hardOn(n, wish.avoid!)
+    const calm = (n: string) => !hardOn(n, wish.avoid ?? [], wish.hurt)
     names = names.every(calm) ? names : [...new Set([...names.filter(calm), ...gentle.filter(calm)])]
   }
   // After an old injury, the exercises that load that place the least come first.

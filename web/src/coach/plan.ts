@@ -31,7 +31,7 @@ export function allowed(wish: Wish, byEnglish: Map<string, Entry>) {
     const names = wish.have ? choices(slot, wish) : [...choices(slot, wish), ...(wish.gear === 'gym' ? choices(slot, { ...wish, gear: 'dumbbell' }) : []), ...(wish.gear === 'gym' ? (GENTLE[slot] ?? []) : [])]
     for (const name of names) {
       const entry = byEnglish.get(name)
-      if (entry && !list.has(entry.id) && !hardOn(name, wish.avoid ?? [])) list.set(entry.id, { entry, slot })
+      if (entry && !list.has(entry.id) && !hardOn(name, wish.avoid ?? [], wish.hurt)) list.set(entry.id, { entry, slot })
     }
   }
   return list

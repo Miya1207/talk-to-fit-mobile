@@ -55,6 +55,20 @@ describe('pain', () => {
       }
     }
   })
+  it('never brings back the exercise that hurts, even a gentle one', () => {
+    for (const [site, name] of [['knee', 'Machine Leg Press'], ['shoulder', 'Machine Chest Press'], ['lowback', 'Machine Seated Cable Row']] as [Site, string][]) {
+      const wish = { avoid: [site], hurt: [name] }
+      for (const goal of ['muscle', 'badminton', 'cycle'] as Goal[]) for (const days of [2, 3, 4]) {
+        const p = make({ ...wish, goal, days })
+        for (const d of p.days) {
+          expect(d.exercises.length, `${name} ${goal} ${d.name}`).toBeGreaterThanOrEqual(3)
+          for (const e of d.exercises) expect(find(e.id)!.english).not.toBe(name)
+        }
+        for (const { entry } of allowed({ ...base, ...wish, goal }, all).values()) expect(entry.english).not.toBe(name)
+      }
+    }
+    expect(loadLimits('[{"site":"knee","since":"a","asked":"a","score":5,"moves":[1],"changed":[]}]')).toEqual([])
+  })
   it('reads only sound notes about pain', () => {
     expect(loadLimits('nonsense')).toEqual([])
     expect(loadLimits('[{"site":"moon"}]')).toEqual([])

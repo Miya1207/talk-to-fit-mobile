@@ -13,7 +13,7 @@ export interface Move {
 type Child = Node | string | null | false
 
 /** "Something is not right": pain, soreness, or a movement that is felt in another place than the library shows. */
-export function askBody(move: Move | null, moves: Move[], tools: { show(id: string, mistake?: string): void; protect(site: Site, score: number): Promise<string[]>; rest(): void }) {
+export function askBody(move: Move | null, moves: Move[], tools: { show(id: string, mistake?: string): void; protect(site: Site, score: number, move: Move | null): Promise<string[]>; rest(): void }) {
   const dialog = h('dialog', { className: 'tall', id: 'body' })
   const box = h('div', { className: 'steps' })
   const stop = new AbortController()
@@ -136,7 +136,7 @@ export function askBody(move: Move | null, moves: Move[], tools: { show(id: stri
     const guard = h('button', { className: 'main', id: 'protect' }, `暂时避开会加重${place}的动作`)
     guard.onclick = async () => {
       guard.disabled = true
-      const changes = await tools.protect(r.site, r.score)
+      const changes = await tools.protect(r.site, r.score, move)
       done.replaceChildren(h('p', { className: 'hint good' }, changes.length ? '计划已经改好，等不疼了可以一键换回来：' : '记下了。现在的计划里没有需要换的动作，下次制定计划也会避开。'), h('ul', {}, ...changes.map((t) => h('li', {}, t))))
     }
     draw(

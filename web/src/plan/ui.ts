@@ -66,6 +66,7 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
     return {
       ...wish,
       avoid: [...new Set([...limits().map((l) => l.site), ...own])],
+      hurt: limits().flatMap((l) => l.moves ?? []),
       ...(r && { level: r.level ?? wish.level, sleep: me()!.sleep, soft: r.soft, calm: r.calm, light: r.light, careful: r.careful, minRep: r.minRep, goal: r.noFat && wish.goal === 'fat' ? 'muscle' : wish.goal }),
     }
   }
@@ -253,22 +254,26 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
   /** Opens the questions about pain or a strange feeling. */
   function trouble(id: string | null, program: Program | null) {
     const moves = [...new Set((program?.days ?? []).flatMap((d) => d.exercises.map((e) => e.id)))].map((x) => byId.get(x)).filter((m): m is Entry => m !== undefined)
-    askBody(id ? (byId.get(id) ?? null) : null, moves, { show: openExercise, protect: (site, score) => protect(site, score, program), rest: () => void home() })
+    askBody(id ? (byId.get(id) ?? null) : null, moves, { show: openExercise, protect: (site, score, move) => protect(site, score, program, move?.english), rest: () => void home() })
   }
 
   /** Takes out the exercises that load a sore place, and remembers them for later. */
-  async function protect(site: Site, score: number, program: Program | null) {
+  async function protect(site: Site, score: number, program: Program | null, move?: string) {
     const before = limits()
     const sites = [...new Set([...before.map((l) => l.site), site])]
+    const old = before.find((l) => l.site === site)
+    // The exercise that hurts goes too, even if it is usually gentle there.
+    const moves = [...new Set([...(old?.moves ?? []), ...(move ? [move] : [])])]
+    const hurt = [...new Set([...before.flatMap((l) => l.moves ?? []), ...moves])]
     const changed: Limit['changed'] = []
     const told: string[] = []
     if (program)
       program.days.forEach((d, day) => {
         for (let index = d.exercises.length - 1; index >= 0; index--) {
           const from = d.exercises[index]
-          if (!hardOn(english(from.id), sites)) continue
+          if (!hardOn(english(from.id), sites, hurt)) continue
           const taken = new Set(d.exercises.map((x) => x.id))
-          const to = [...choices(from.slot, { ...wanted(), avoid: sites }), ...(GENTLE[from.slot] ?? []).filter((n) => (wish.have ? hasFor(n, wish) : wish.gear === 'gym') && !hardOn(n, sites))].map((n) => byEnglish.get(n)).find((x) => x && !taken.has(x.id))
+          const to = [...choices(from.slot, { ...wanted(), avoid: sites, hurt }), ...(GENTLE[from.slot] ?? []).filter((n) => (wish.have ? hasFor(n, wish) : wish.gear === 'gym') && !hardOn(n, sites, hurt))].map((n) => byEnglish.get(n)).find((x) => x && !taken.has(x.id))
           changed.push({ day, index, from, to: to?.id ?? null })
           if (to) d.exercises[index] = { ...from, id: to.id, name: to.name, ...shape(from.slot, { ...wanted(), goal: program.goal ?? wish.goal, gear: isBodyweight(to.english) ? 'body' : 'gym' }) }
           else if (d.exercises.length > 1) d.exercises.splice(index, 1)
@@ -277,15 +282,14 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
         }
       })
     if (program && changed.length) await db.programs.put(program)
-    const old = before.find((l) => l.site === site)
-    const next: Limit = { site, score, since: old?.since ?? local(), asked: local(), programId: program?.id, changed: [...(old?.changed ?? []), ...changed] }
+    const next: Limit = { site, score, since: old?.since ?? local(), asked: local(), programId: program?.id, moves, changed: [...(old?.changed ?? []), ...changed] }
     remember('limits', JSON.stringify([...before.filter((l) => l.site !== site), next]))
     if (session && program) {
       // Today's workout too, except for what is already done.
       const s = session
       const kept = []
       for (const e of s.exercises) {
-        if (!hardOn(english(e.id), sites) || e.sets.some((x) => x.done)) {
+        if (!hardOn(english(e.id), sites, hurt) || e.sets.some((x) => x.done)) {
           kept.push(e)
           continue
         }
@@ -311,7 +315,8 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
           const list = program.days[c.day]?.exercises
           if (!list || list.some((e) => e.id === c.from.id)) continue
           // Something else may hurt still.
-          if (hardOn(english(c.from.id), limits().filter((x) => x.site !== l.site).map((x) => x.site))) continue
+          const others = limits().filter((x) => x.site !== l.site)
+          if (hardOn(english(c.from.id), others.map((x) => x.site), others.flatMap((x) => x.moves ?? []))) continue
           const at = c.to ? list.findIndex((e) => e.id === c.to) : -1
           c.from.name = byId.get(c.from.id)?.name ?? c.from.name
           if (at >= 0) list[at] = c.from

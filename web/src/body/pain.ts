@@ -31,7 +31,8 @@ const HARD: Record<Site, RegExp> = {
   knee: /leg extension|jump|bound|hops?$|landing|sissy|lunge|split squat|hack|pistol|step-up|clean|snatch|barbell squat|front squat|smith machine squat|goblet|dumbbell squat|bodyweight squat|copenhagen|single-leg press/i,
   ankle: /calf|soleus|jump|bound|hops?$|landing|lunge|step-up|clean|snatch|split squat|tibialis/i,
 }
-export const hardOn = (english: string, sites: Site[]) => sites.some((s) => HARD[s].test(english))
+/** Whether an exercise loads one of these places, or is itself one that hurt. */
+export const hardOn = (english: string, sites: Site[], hurt: string[] = []) => hurt.includes(english) || sites.some((s) => HARD[s].test(english))
 
 /** Gentler exercises of each slot, used when the usual ones are left out. */
 export const GENTLE: Record<string, string[]> = {
@@ -173,6 +174,8 @@ export interface Limit {
   asked: string
   score: number
   programId?: number
+  /** English names of the exercises that hurt, whatever place they usually load. */
+  moves?: string[]
   /** Exercises that were taken out, to bring them back later. */
   changed: { day: number; index: number; from: Exercise; to: string | null }[]
 }
@@ -180,7 +183,7 @@ export function loadLimits(text: string): Limit[] {
   try {
     const list = JSON.parse(text || '[]') as Limit[]
     const fine = (e: unknown) => typeof e === 'object' && e !== null && typeof (e as Exercise).id === 'string' && typeof (e as Exercise).slot === 'string'
-    return Array.isArray(list) ? list.filter((l) => l && l.site in SITES && typeof l.since === 'string' && typeof l.asked === 'string' && Number.isFinite(l.score) && Array.isArray(l.changed) && l.changed.every((c) => Number.isInteger(c.day) && Number.isInteger(c.index) && fine(c.from))) : []
+    return Array.isArray(list) ? list.filter((l) => l && l.site in SITES && typeof l.since === 'string' && typeof l.asked === 'string' && Number.isFinite(l.score) && (l.moves === undefined || (Array.isArray(l.moves) && l.moves.every((m) => typeof m === 'string'))) && Array.isArray(l.changed) && l.changed.every((c) => Number.isInteger(c.day) && Number.isInteger(c.index) && fine(c.from))) : []
   } catch {
     return []
   }
