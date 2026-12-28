@@ -1,4 +1,4 @@
-import { APPLE, h } from './plan/ui'
+import { APPLE, h, remembered } from './plan/ui'
 import { SPORT, SPORTS, SURE } from './plan/sports'
 
 const steps = (...items: string[]) => h('ol', {}, ...items.map((text) => h('li', {}, text)))
@@ -41,6 +41,11 @@ export function drawGuide(root: HTMLElement, open: (view: 'plan' | 'library') =>
         ...(phone() ? [steps(...(APPLE ? IPHONE : ANDROID))] : [h('h3', {}, '苹果手机'), steps(...IPHONE), h('h3', {}, '安卓手机'), steps(...ANDROID)]),
         h('p', { className: 'quiet' }, '请先添加到主屏幕，再做计划。浏览器和图标里的数据可能是分开的。'),
       )
+  const begin = h('button', { id: 'begin', className: 'main', onclick: () => open('plan') })
+  const label = () => (begin.textContent = remembered('me') ? '去训练' : '开始：先说说我的情况')
+  label()
+  addEventListener('me', label)
+  addEventListener('restored', label)
   root.replaceChildren(
     h(
       'div',
@@ -49,7 +54,7 @@ export function drawGuide(root: HTMLElement, open: (view: 'plan' | 'library') =>
       h('p', {}, '这里有 680 个 3D 健身动作，还能帮你排计划、记训练、记饮食。几个功能可以分开用。'),
       inChat() && h('p', { className: 'hint' }, '你现在是在聊天软件里打开的。请点右上角的 ⋯，选“在浏览器中打开”，否则可能装不了，记录也容易丢。'),
       install,
-      h('button', { id: 'begin', className: 'main', onclick: () => open('plan') }, '开始：先说说我的情况'),
+      begin,
       h('button', { onclick: () => open('library') }, '先逛 3D 动作库'),
       more(
         '身体情况怎么影响计划',

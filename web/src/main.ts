@@ -156,7 +156,6 @@ function view(name: View) {
     player.pause()
   } else if (library && before !== 'library' && resume) player.play()
   document.body.dataset.view = name
-  if (name !== 'guide' && name !== 'me') remember('tab', name)
   if (name === 'diet') freshDiet()
   for (const b of document.querySelectorAll<HTMLElement>('[data-to]')) b.setAttribute('aria-pressed', String(b.dataset.to === name))
   if (current) press()
@@ -335,9 +334,8 @@ fetch('./d/catalog.json')
     player.library.order = new Map(all.map((e, i) => [e.id, i]))
     for (const name of [...new Set(all.flatMap((e) => e.muscles.map((m) => m.name)))].sort((a, b) => a.localeCompare(b, 'zh'))) filter.add(new Option(name))
     list()
-    const first = !remembered('seen') && location.hash.length < 2
-    remember('seen', '1')
-    view(first ? 'guide' : remembered('tab') === 'diet' && location.hash.length < 2 ? 'diet' : remembered('tab') === 'library' || (location.hash.length > 1 && !remembered('tab')) ? 'library' : 'plan')
+    // The guide is the front page. Only a link from someone else opens the library, not the address left from last time.
+    view(location.hash.length > 1 && location.hash.slice(1) !== remembered() ? 'library' : 'guide')
     startPlanner(all, visitFromPlan, () => view('library'), () => view('me'))
     return open()
   })
