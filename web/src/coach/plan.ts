@@ -17,6 +17,8 @@ export interface Facts {
   now: Program | null
   note: string
   answers: { ask: string; answer: string }[]
+  /** What the person's health and age ask for. */
+  notes: string[]
 }
 
 /** The exercises that an assistant may choose from: those of the plan for this gear, without what hurts. */
@@ -52,6 +54,9 @@ export function prompt(f: Facts, list: ReturnType<typeof allowed>): string {
     w.weekdays.length === w.days && `能练的日子：周${w.weekdays.map((d) => DAYS[d]).join('、周')}`,
     `恢复速度：${{ slow: '偏慢', normal: '一般', fast: '偏快' }[f.pace]}；睡眠：${w.sleep === 'poor' ? '经常不到 6 小时' : '7 小时左右'}`,
     f.body && `${f.body.sex === 'male' ? '男' : '女'}，${f.body.age} 岁，${f.body.height} 厘米，${f.body.weight} 公斤`,
+    f.notes.length && `身体情况带来的要求（必须遵守）：${f.notes.join(' ')}`,
+    w.minRep && `每组至少 ${w.minRep} 次`,
+    w.calm && '不要跳跃和快速提拉（已从列表去掉）',
     f.limits.length && `现在不舒服的地方：${f.limits.map((l) => `${SITES[l.site]}（疼 ${l.score}/10，从 ${l.since} 开始）`).join('、')}。会加重它的动作已经从列表里去掉`,
     Object.keys(f.taken).length && `在吃的补剂：${(Object.keys(f.taken) as Supplement[]).map((s) => SUPPLEMENTS[s].label).join('、')}。不要因此增加训练量`,
     recent.length && `最近的训练：\n${recent.join('\n')}`,
@@ -114,9 +119,9 @@ export function readPlan(text: string, wish: Wish, list: ReturnType<typeof allow
       if (exercises.some((x) => x.id === found.entry.id)) continue
       const usual = shape(found.slot, wish)
       const power = POWER.has(found.slot)
-      const repMin = whole(e.repMin, power ? 1 : wish.level === 'new' ? 5 : 3, power ? 10 : 25, usual.repMin)
-      const startSets = whole(e.sets, 1, 5, 3)
-      const last = whole(e.setsLast, startSets, Math.min(6, startSets + 2), startSets)
+      const repMin = whole(e.repMin, power ? 1 : Math.max(wish.minRep ?? 0, wish.level === 'new' ? 5 : 3), power ? 10 : 25, usual.repMin)
+      const startSets = whole(e.sets, 1, wish.light ? 3 : 5, 3)
+      const last = whole(e.setsLast, startSets, Math.min(wish.light ? 3 : 6, startSets + 2), startSets)
       exercises.push({ id: found.entry.id, name: found.entry.name, slot: found.slot, repMin, repMax: Math.max(repMin + 1, whole(e.repMax, repMin, power ? 12 : 30, usual.repMax)), rest: whole(e.rest, 45, 300, usual.rest), startSets, maxSets: power ? startSets : last })
     }
     // A muscle never gets more sets in one workout than studies support.
@@ -151,7 +156,7 @@ export function readPlan(text: string, wish: Wish, list: ReturnType<typeof allow
   const byId = (id: string) => list.get(id)?.entry
   const place = layout(days, byId, 1, pace, start, wish.weekdays.length === days.length ? wish.weekdays : null, true)
   return {
-    program: { goal: wish.goal, level: wish.level, sleep: wish.sleep, ai: true, weekdays: place.weekdays, name: `${GOALS[wish.goal]} · AI 定制`, weeks: 6, days: place.order.map((i) => days[i]), status: 'active', createdAt: new Date().toISOString() },
+    program: { goal: wish.goal, level: wish.level, sleep: wish.sleep, careful: wish.careful, ai: true, weekdays: place.weekdays, name: `${GOALS[wish.goal]} · AI 定制`, weeks: 6, days: place.order.map((i) => days[i]), status: 'active', createdAt: new Date().toISOString() },
     why: lines(data.why, 5),
     ask: lines(data.ask, 3),
     fixed,

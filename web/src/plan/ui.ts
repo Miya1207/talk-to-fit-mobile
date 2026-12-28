@@ -2,6 +2,8 @@ import { db, type Exercise, type Program, type Session, type SetLog } from './db
 import { GENTLE, hardOn, loadLimits, SITES, type Limit, type Site } from '../body/pain'
 import { askBody, type Move } from '../body/ui'
 import { aiPlan, aiSettings } from '../coach/ui'
+import { me } from '../me/ui'
+import { loadMe, rulesFor } from '../me/rules'
 import { loadTaken, SUPPLEMENTS, type Supplement } from '../diet/supplements'
 import { clashes, between, layout, local, nextDay, pace, tired, verdict, type Check, type Pace } from './recovery'
 import { aim, choices, generate, GOALS, isSport, SPORT, sportDays, SPORTS, SURE, minutes, PARTS, shape, SLOTS, STYLES, suggestedParts, type Gear, type Goal, type Level, type Part, type Style, type Wish } from './generate'
@@ -33,7 +35,7 @@ const LEVEL: Record<Level, string> = { new: '新手（不到半年）', some: '�
 let loading: { text: string; tell: (text: string) => void; end: () => void } | null = null
 let failed = false
 
-export function startPlanner(entries: Entry[], openExercise: (id: string, mistake?: string) => void, openLibrary: () => void) {
+export function startPlanner(entries: Entry[], openExercise: (id: string, mistake?: string) => void, openLibrary: () => void, openMe: () => void) {
   const root = $('plan')
   const byEnglish = new Map(entries.map((e) => [e.english, e]))
   const byId = new Map(entries.map((e) => [e.id, e]))
@@ -44,8 +46,20 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
   /** Workouts that the person started without the questions. */
   const skipped = new Set<number>()
   const limits = () => loadLimits(remembered('limits'))
-  /** The wish, without what hurts right now. */
-  const wanted = (): Wish => ({ ...wish, avoid: limits().map((l) => l.site) })
+  const rules = () => {
+    const m = me()
+    return m && rulesFor(m)
+  }
+  /** The wish, without what hurts right now and within what suits this person. */
+  const wanted = (): Wish => {
+    const r = rules()
+    const own = me()?.conditions.includes('bones') ? (['lowback', 'neck'] as Site[]) : []
+    return {
+      ...wish,
+      avoid: [...new Set([...limits().map((l) => l.site), ...own])],
+      ...(r && { level: r.level ?? wish.level, sleep: me()!.sleep, soft: r.soft, calm: r.calm, light: r.light, careful: r.careful, minRep: r.minRep, goal: r.noFat && wish.goal === 'fat' ? 'muscle' : wish.goal }),
+    }
+  }
   let session: Session | null = null
 
   function draw(...children: Child[]) {
@@ -60,7 +74,7 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
     keepAwake(false)
     const program = await active()
     const every = await db.sessions.toArray()
-    const learned = pace(every, program?.sleep ?? wish.sleep)
+    const learned = pace(every, me()?.sleep ?? program?.sleep ?? wish.sleep)
     speed = learned.pace
     if (!program) {
       remember('next', '')
@@ -105,6 +119,9 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
       weekCard(program),
       recoveryCard(ready, learned, now, every),
       h('h3', {}, '本计划的训练日'),
+      !me() && h('div', { className: 'hint' }, h('p', {}, '新功能：先说说你的身体情况，计划会更适合你。'), h('button', { id: 'tell', onclick: openMe }, '填写我的情况')),
+      rules()?.stop ? h('p', { className: 'hint alarm' }, `${rules()!.stop!.text}在那之前，先不要照这份计划练。`) : null,
+      me() && !rules()?.stop && program.goal && remembered('rules') !== mark() ? h('p', { className: 'hint', id: 'changed' }, '这份计划还没有按你现在的身体情况调整。点下面的“重新制定计划”就能更新，训练记录会保留。') : null,
       !program.goal && h('p', { className: 'hint' }, '训练规则已经按研究更新。你现在的计划是旧规则生成的，点下面的“重新制定计划”就能用新规则，训练记录会保留。'),
       ...program.days.map((_, i) => dayCard(program, i, next?.week ?? program.weeks)),
       checkCard(program, program.weekdays ?? []),
@@ -242,9 +259,9 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
           const from = d.exercises[index]
           if (!hardOn(english(from.id), sites)) continue
           const taken = new Set(d.exercises.map((x) => x.id))
-          const to = [...choices(from.slot, { gear: wish.gear, level: wish.level, avoid: sites }), ...(GENTLE[from.slot] ?? []).filter((n) => wish.gear === 'gym' && !hardOn(n, sites))].map((n) => byEnglish.get(n)).find((x) => x && !taken.has(x.id))
+          const to = [...choices(from.slot, { ...wanted(), avoid: sites }), ...(GENTLE[from.slot] ?? []).filter((n) => wish.gear === 'gym' && !hardOn(n, sites))].map((n) => byEnglish.get(n)).find((x) => x && !taken.has(x.id))
           changed.push({ day, index, from, to: to?.id ?? null })
-          if (to) d.exercises[index] = { ...from, id: to.id, name: to.name, ...shape(from.slot, { ...wish, goal: program.goal ?? wish.goal, gear: isBodyweight(to.english) ? 'body' : 'gym' }) }
+          if (to) d.exercises[index] = { ...from, id: to.id, name: to.name, ...shape(from.slot, { ...wanted(), goal: program.goal ?? wish.goal, gear: isBodyweight(to.english) ? 'body' : 'gym' }) }
           else if (d.exercises.length > 1) d.exercises.splice(index, 1)
           else changed.pop()
           told.push(to ? `${from.name} → ${to.name}` : `去掉 ${from.name}`)
@@ -429,7 +446,27 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
     )
   }
 
+  /** No plan before the person is known, or while a doctor should decide first. */
+  function first(old?: Program) {
+    const r = rules()
+    draw(
+      h('h1', {}, '制定训练计划'),
+      h('p', { className: r?.stop ? 'hint alarm' : '' }, r?.stop?.text ?? '计划要适合你的身体，所以先花 1 分钟说说你的情况：年龄、体型、运动量、疾病和旧伤。'),
+      h('button', { className: 'main', id: 'tell', onclick: openMe }, r ? '修改我的情况' : '填写我的情况'),
+      h('button', { onclick: openLibrary }, '先看 3D 动作库'),
+      old ? h('button', { className: 'plain', onclick: () => void home() }, '返回') : null,
+      old ? null : backup(),
+    )
+  }
+
   function form(old?: Program) {
+    const r = rules()
+    if (!r || r.stop) return first(old)
+    if (r.noFat && wish.goal === 'fat') wish.goal = 'muscle'
+    if (wish.days > r.most) {
+      wish.days = r.most
+      wish.weekdays = []
+    }
     const pick = <T extends string | number>(title: string, key: keyof Wish, options: [T, string][]) =>
       h(
         'fieldset',
@@ -487,12 +524,19 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
       h('button', { className: 'plain back', onclick: openLibrary }, '先看看 3D 动作库 ›'),
       h('h1', {}, '制定训练计划'),
       h('p', { className: 'quiet' }, '选好下面几项，自动排出 6 周计划。每个动作都能看 3D 演示，也能换。'),
-      pick<Goal>('练身材和力量', 'goal', (Object.entries(GOALS) as [Goal, string][]).filter(([g]) => !isSport(g))),
+      h(
+        'details',
+        { className: 'card', id: 'forme' },
+        h('summary', {}, h('b', {}, r.notes.length ? `按你的情况做了 ${r.notes.length} 项调整` : '按你的情况，没有需要特别避开的')),
+        h('ul', { className: 'checked' }, ...r.notes.map((x) => h('li', { className: 'yes' }, x))),
+        h('button', { className: 'plain', onclick: openMe }, '修改我的情况'),
+      ),
+      pick<Goal>('练身材和力量', 'goal', (Object.entries(GOALS) as [Goal, string][]).filter(([g]) => !isSport(g) && !(g === 'fat' && r.noFat))),
       ...(['ability', 'ball', 'other'] as const).map((kind) => pick<Goal>({ ability: '练运动能力', ball: '为了打球', other: '为了其他运动' }[kind], 'goal', SPORTS.filter((g) => SPORT[g].kind === kind).map((g) => [g, GOALS[g]]))),
       isSport(wish.goal) && sportCard(wish.goal),
       isSport(wish.goal) && pick<number>(SPORT[wish.goal].kind === 'ability' ? '跑、跳或打球，每周几次' : `${GOALS[wish.goal]}本身每周练几次`, 'play', [[1, '0–2 次'], [3, '3–4 次'], [5, '5 次以上']]),
       isSport(wish.goal) && (wish.play ?? 1) >= 3 && h('p', { className: 'hint' }, (wish.play ?? 1) >= 5 ? '已经练得很多了，力量训练每周 2 天就够。跳跃和组数也会少排一些。' : '跳跃会少排一组，组数也不再逐周增加，把体力留给运动本身。'),
-      pick<number>(isSport(wish.goal) ? '每周做几次力量训练' : '每周练几天', 'days', (isSport(wish.goal) ? sportDays(wish.goal) : [2, 3, 4, 5, 6]).map((n) => [n, `${n} 天`])),
+      pick<number>(isSport(wish.goal) ? '每周做几次力量训练' : '每周练几天', 'days', (isSport(wish.goal) ? sportDays(wish.goal) : [2, 3, 4, 5, 6]).filter((n) => n <= r.most).map((n) => [n, `${n} 天`])),
       !isSport(wish.goal) && pick<Style>('怎么分', 'style', (Object.entries(STYLES) as [Style, string][]).filter(([s]) => s !== 'ppl' || wish.days > 2)),
       !isSport(wish.goal) && h('p', { className: 'quiet' }, about[wish.style]),
       ...(wish.style === 'custom' && !isSport(wish.goal) ? wish.parts.slice(0, wish.days).map((_, i) => partsOf(i)) : []),
@@ -504,9 +548,8 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
           ...[true, false].map((v) => h('button', { type: 'button', ariaPressed: String(wish.twice === v), data: { twice: String(v) }, onclick: () => choose({ twice: v }) }, v ? '另一天补 1 个动作（推荐）' : '不补')),
         ),
       pick<Gear>('有什么器械', 'gear', Object.entries(GEAR) as [Gear, string][]),
-      pick<Level>('训练经验', 'level', Object.entries(LEVEL) as [Level, string][]),
+      !r.level && pick<Level>('训练经验', 'level', Object.entries(LEVEL) as [Level, string][]),
       pick<number>('每次能练多久', 'time', [[45, '45 分钟以内'], [60, '1 小时左右'], [90, '1 个半小时']]),
-      pick<string>('平时睡多久', 'sleep', [['good', '7 小时左右或更多'], ['poor', '经常不到 6 小时']]),
       h(
         'fieldset',
         {},
@@ -517,7 +560,7 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
         }),
       ),
       h('p', { className: 'quiet' }, wish.weekdays.length && wish.weekdays.length < wish.days ? `还要选 ${wish.days - wish.weekdays.length} 天。` : wish.weekdays.length ? '会在这几天里，把同一块肌肉尽量隔开。' : '不选就自动安排，把休息日均匀插进去。'),
-      wish.level === 'new' && wish.days > 4 && h('p', { className: 'hint' }, '新手每周练 3 天通常就够了，恢复也更充分。'),
+      wanted().level === 'new' && wish.days > 4 && h('p', { className: 'hint' }, '新手每周练 3 天通常就够了，恢复也更充分。'),
       wish.goal === 'fat' && h('p', { className: 'hint' }, '减脂主要靠饮食。力量训练帮你在减脂时保住肌肉，所以练法和增肌一样，不用刻意多做次数。另外建议每周做 150 分钟以上的中等强度有氧，比如快走。'),
       empty && h('p', { className: 'hint' }, '每天至少选一个部位。'),
       preview && h('h3', {}, '这样安排'),
@@ -537,17 +580,18 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
   }
 
   /** What the log says about recovery, or else the sleep. */
-  const paceFor = (): Pace => (wish.sleep === 'poor' ? 'slow' : speed)
+  const paceFor = (): Pace => ((me()?.sleep ?? wish.sleep) === 'poor' ? 'slow' : speed)
 
   async function coach(old?: Program) {
-    let body = null
+    const m = me()
+    let body: { sex: 'male' | 'female'; age: number; height: number; weight: number; goal: string } | null = m && m.height && m.weight && !m.conditions.includes('eating') ? { sex: m.sex, age: m.age, height: m.height, weight: m.weight, goal: '' } : null
     try {
       const d = JSON.parse(remembered('diet') || 'null')
-      if (d && typeof d === 'object' && Number.isFinite(d.weight)) body = { sex: d.sex, age: d.age, height: d.height, weight: d.weight, goal: d.goal }
+      if (!m && d && typeof d === 'object' && Number.isFinite(d.weight)) body = { sex: d.sex, age: d.age, height: d.height, weight: d.weight, goal: d.goal }
     } catch {
       // Goes on without the numbers.
     }
-    const facts = { wish: wanted(), pace: paceFor(), limits: limits(), taken: loadTaken(remembered('taken')), body, sessions: await db.sessions.toArray(), now: old ?? null, note: '', answers: [] }
+    const facts = { wish: wanted(), pace: paceFor(), limits: limits(), taken: loadTaken(remembered('taken')), body, sessions: await db.sessions.toArray(), now: old ?? null, note: '', answers: [], notes: rules()?.notes ?? [] }
     aiPlan(facts, byEnglish, (p) => checkCard(p, p.weekdays ?? [], true), (p) => void use(p))
   }
 
@@ -555,7 +599,11 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
     await use(generate(wanted(), (name) => byEnglish.get(name), paceFor()))
   }
 
+  /** The rules that a plan was made with, to notice when they change. */
+  const mark = () => JSON.stringify({ ...rules(), notes: undefined })
+
   async function use(program: Program) {
+    remember('rules', mark())
     await db.transaction('rw', db.programs, async () => {
       await db.programs.where({ status: 'active' }).modify({ status: 'done' })
       await db.programs.add(program)
@@ -714,7 +762,7 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
     const dialog = h('dialog', {})
     const change = async (to: Entry) => {
       const base: Exercise = { id: to.id, name: to.name, slot: e.slot, startSets: e.startSets, maxSets: e.maxSets, repMin: e.repMin, repMax: e.repMax, rest: e.rest }
-      if (isBodyweight(to.english) !== isBodyweight(english(e.id))) Object.assign(base, shape(e.slot, { ...wish, gear: isBodyweight(to.english) ? 'body' : 'gym' }))
+      if (isBodyweight(to.english) !== isBodyweight(english(e.id))) Object.assign(base, shape(e.slot, { ...wanted(), gear: isBodyweight(to.english) ? 'body' : 'gym' }))
       s.exercises[index] = await logFor(base, to.english, e.sets.length, s.id)
       const place = program.days[s.dayIndex].exercises.findIndex((x) => x.id === e.id)
       if (place >= 0) program.days[s.dayIndex].exercises[place] = base
@@ -742,6 +790,8 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
       weights: await db.weights.toArray(),
       // The key of the photo service stays on the phone.
       diet: remembered('diet'),
+      me: remembered('me'),
+      rules: remembered('rules'),
       taken: remembered('taken'),
       limits: remembered('limits'),
       tests: await db.tests.toArray(),
@@ -896,6 +946,8 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
             }
           })
           if (typeof data.diet === 'string' && data.diet) remember('diet', data.diet)
+          if (typeof data.me === 'string' && loadMe(data.me)) remember('me', JSON.stringify(loadMe(data.me)))
+          if (typeof data.rules === 'string') remember('rules', data.rules)
           if (typeof data.taken === 'string') remember('taken', JSON.stringify(loadTaken(data.taken)))
           if (typeof data.limits === 'string') remember('limits', JSON.stringify(loadLimits(data.limits).filter((l) => l.changed.every((c) => c.from.slot in SLOTS))))
           dispatchEvent(new Event('restored'))
@@ -940,6 +992,8 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
     )
   }
 
+  // What the person told may change the form or stop the plan.
+  addEventListener('me', () => void home())
   try {
     const old = JSON.parse(localStorage.getItem('wish') ?? 'null')
     if (old && old.goal in GOALS && old.gear in GEAR && old.level in LEVEL && old.days >= 2 && old.days <= 6) {

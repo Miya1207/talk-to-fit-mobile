@@ -2,6 +2,7 @@ import { ExercisePlayer, type Mistake, type Sex } from './player'
 import { bindRest, startPlanner } from './plan/ui'
 import { startDiet } from './diet/ui'
 import { drawGuide } from './guide'
+import { me, startMe } from './me/ui'
 import zh from './zh.json'
 
 const translate = (text: string) => (zh as Record<string, string>)[text] ?? text
@@ -146,7 +147,7 @@ function remembered(key = 'last') {
 }
 
 /** The plan covers the player, which then rests to save the battery. */
-type View = 'plan' | 'library' | 'diet' | 'guide'
+type View = 'me' | 'plan' | 'library' | 'diet' | 'guide'
 function view(name: View) {
   const library = name === 'library'
   const before = document.body.dataset.view
@@ -155,7 +156,7 @@ function view(name: View) {
     player.pause()
   } else if (library && before !== 'library' && resume) player.play()
   document.body.dataset.view = name
-  if (name !== 'guide') remember('tab', name)
+  if (name !== 'guide' && name !== 'me') remember('tab', name)
   if (name === 'diet') freshDiet()
   for (const b of document.querySelectorAll<HTMLElement>('[data-to]')) b.setAttribute('aria-pressed', String(b.dataset.to === name))
   if (current) press()
@@ -297,7 +298,14 @@ $('back').onclick = () => {
   endVisit()
   view('plan')
 }
-drawGuide($('guide'), view)
+// Who trains here comes before the plan and the library.
+drawGuide($('guide'), (to) => view(me() ? to : 'me'))
+startMe($('me'), (to) => {
+  const m = me()
+  // The model of the library follows the person.
+  if (m && to === 'library' && current && (sex === 'female') !== (m.sex === 'female')) location.hash = place(current.id, m.sex)
+  view(to)
+})
 addEventListener('hashchange', open)
 addEventListener('keydown', (e) => {
   if (e.target !== document.body || document.body.dataset.view !== 'library') return
@@ -330,7 +338,7 @@ fetch('./d/catalog.json')
     const first = !remembered('seen') && location.hash.length < 2
     remember('seen', '1')
     view(first ? 'guide' : remembered('tab') === 'diet' && location.hash.length < 2 ? 'diet' : remembered('tab') === 'library' || (location.hash.length > 1 && !remembered('tab')) ? 'library' : 'plan')
-    startPlanner(all, visitFromPlan, () => view('library'))
+    startPlanner(all, visitFromPlan, () => view('library'), () => view('me'))
     return open()
   })
   .catch((error) => {

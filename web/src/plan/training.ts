@@ -11,7 +11,8 @@ export const isBodyweight = (name: string) =>
  * Repetitions to leave in reserve. Growth gains a little from stopping closer to failure, strength does not,
  * and failure itself is not needed.
  */
-export function spare(program: Pick<Program, 'goal' | 'level' | 'weeks'>, week: number) {
+export function spare(program: Pick<Program, 'goal' | 'level' | 'weeks' | 'careful'>, week: number) {
+  if (program.careful) return 3
   if (program.goal && !['muscle', 'fat'].includes(program.goal)) return 3
   return Math.max(program.level === 'new' ? 2 : 1, targetRir(week, program.weeks))
 }

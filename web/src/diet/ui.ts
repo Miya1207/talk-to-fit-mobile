@@ -1,5 +1,6 @@
 import foods from '../foods.json'
 import { db, type Eaten, type OwnFood } from '../plan/db'
+import { me } from '../me/ui'
 import { local, plus } from '../plan/recovery'
 import { ask, h, note, remember, remembered } from '../plan/ui'
 import { loadService, type Service } from '../coach/service'
@@ -124,16 +125,17 @@ export function startDiet(root: HTMLElement) {
   }
 
   function form(old: Profile | null) {
-    const p: Partial<Profile> = old ? { ...old } : { activity: 1.55, goal: 'gain', adjust: 0 }
+    const who = me()
+    const p: Partial<Profile> = old ? { ...old } : { activity: who?.active === 'none' ? 1.4 : who?.active === 'much' ? 1.7 : 1.55, goal: 'gain', adjust: 0, ...(who && { sex: who.sex, age: who.age, height: who.height ?? undefined, weight: who.weight ?? undefined }) }
     const wrong = h('p', { className: 'hint', hidden: true, role: 'alert' })
     const say = (text: string) => {
       wrong.textContent = text
       wrong.hidden = false
     }
-    let medical = false
-    let troubled = false
-    const check = (text: string, change: (on: boolean) => void) => {
-      const box = h('input', { type: 'checkbox' })
+    let medical = who ? who.conditions.some((c) => ['pregnant', 'diabetes', 'kidney'].includes(c)) : false
+    let troubled = who ? who.conditions.includes('eating') : false
+    const check = (text: string, on: boolean, change: (on: boolean) => void) => {
+      const box = h('input', { type: 'checkbox', checked: on })
       box.onchange = () => change(box.checked)
       return h('label', { className: 'check' }, box, h('span', {}, text))
     }
@@ -150,6 +152,8 @@ export function startDiet(root: HTMLElement) {
         if (old && (old.goal !== p.goal || old.activity !== p.activity)) p.adjust = 0
         remember('diet', JSON.stringify(p))
         await db.weights.put({ date: local(), kg: p.weight! })
+        const now = me()
+        if (now) remember('me', JSON.stringify({ ...now, sex: p.sex, age: p.age, height: p.height, weight: p.weight }))
       }
       await draw()
       root.scrollTop = 0
@@ -161,7 +165,7 @@ export function startDiet(root: HTMLElement) {
       h('div', { className: 'fields' }, field('年龄', p.age ? String(p.age) : '', (n) => (p.age = n), '岁'), field('身高', p.height ? String(p.height) : '', (n) => (p.height = n), '厘米'), field('体重', p.weight ? String(p.weight) : '', (n) => (p.weight = n), '公斤')),
       picks('平时活动量', ACTIVITY, () => p.activity, (v) => (p.activity = v), 'activity'),
       picks('目标', Object.entries(GOALS) as [DietGoal, string][], () => p.goal, (v) => (p.goal = v), 'aim'),
-      h('fieldset', { className: 'checks' }, h('legend', {}, '有下面的情况请勾选'), check('怀孕、哺乳，或有糖尿病、肾病等需要特殊饮食的疾病', (on) => (medical = on)), check('有或曾经有进食障碍，比如过度节食、暴食、催吐', (on) => (troubled = on))),
+      h('fieldset', { className: 'checks' }, h('legend', {}, '有下面的情况请勾选'), check('怀孕、哺乳，或有糖尿病、肾病等需要特殊饮食的疾病', medical, (on) => (medical = on)), check('有或曾经有进食障碍，比如过度节食、暴食、催吐', troubled, (on) => (troubled = on))),
       wrong,
       h('button', { id: 'calc', className: 'main', onclick: () => void save() }, '计算'),
       load() !== null && h('button', { className: 'plain', onclick: () => void draw() }, '取消'),
@@ -545,6 +549,8 @@ export function startDiet(root: HTMLElement) {
       if (!(kg >= 30 && kg <= 250)) return note('请检查体重，单位是公斤。')
       await db.weights.put({ date: local(), kg })
       if (profile) remember('diet', JSON.stringify({ ...profile, weight: kg }))
+      const now = me()
+      if (now) remember('me', JSON.stringify({ ...now, weight: kg }))
       await draw()
     }
     const change = trend(steady(weights, loadTaken(remembered('taken')), local()), local())
@@ -586,6 +592,7 @@ export function startDiet(root: HTMLElement) {
 
   const again = () => void draw().catch(() => show(h('h1', {}, '饮食'), h('p', {}, '这个浏览器不能保存数据。请关闭无痕模式，或换用 Safari（苹果）、Chrome（安卓）。')))
   addEventListener('restored', again)
+  addEventListener('me', again)
   addEventListener('trained', () => {
     stale = true
     if (diary && root.offsetParent) again()

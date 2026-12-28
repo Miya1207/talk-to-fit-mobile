@@ -30,6 +30,8 @@ export type Program = {
   /** The day of the week of each workout, 0 is Sunday. Missing in older plans, like the next one. */
   weekdays?: number[]
   sleep?: 'good' | 'poor'
+  /** For people who should stay away from their limit. */
+  careful?: boolean
   createdAt: string
 }
 export type SetLog = { weight: number | null; reps: number | null; rir: number | null; done: boolean }

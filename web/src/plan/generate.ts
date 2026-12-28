@@ -27,6 +27,12 @@ export interface Wish {
   avoid?: Site[]
   /** Times a week that the person plays the sport itself. */
   play?: 1 | 3 | 5
+  /** From what the person told about themselves. */
+  soft?: Site[]
+  calm?: boolean
+  light?: boolean
+  careful?: boolean
+  minRep?: number
 }
 export type Style = 'auto' | 'parts' | 'full' | 'half' | 'ppl' | 'custom'
 export type Part = 'chest' | 'back' | 'shoulder' | 'legs' | 'glute' | 'biceps' | 'triceps' | 'core'
@@ -161,6 +167,9 @@ export const aim = (wish: Pick<Wish, 'goal' | 'level'>, group: Group, when: 0 | 
   return Math.round(AIM[wish.goal === 'strength' || isSport(wish.goal) ? 'strength' : 'size'][wish.level][when] * (GROUPS[group].small ? 0.6 : 1) * part)
 }
 
+/** For people who start again, are young, or should be careful. */
+const LIGHT: (typeof MOST)['new'] = { exercise: [2, 3], day: [14, 18] }
+
 const WEEKS = 6
 const HARD = /^barbell|^pull ups|^front squat|nordic h|copenhagen|archer|sissy|^trap bar|pistol/i
 
@@ -168,8 +177,10 @@ const FREE = /dumbbell|floor press/i
 const GYM = /barbell|machine|cable|smith|press$|pulldown|leg curl \(|seated leg curl|lying leg curl|pec deck|landmine|belt squat|leg press|leg extension|ball/i
 const fits = (name: string, gear: Gear) => gear === 'gym' || (gear === 'dumbbell' && FREE.test(name)) || !(FREE.test(name) || GYM.test(name))
 
-export function choices(slot: string, wish: Pick<Wish, 'gear' | 'level' | 'avoid'>) {
-  let names = SLOTS[slot][wish.gear]
+export function choices(slot: string, wish: Pick<Wish, 'gear' | 'level' | 'avoid' | 'soft' | 'calm' | 'careful'>) {
+  if (wish.calm && POWER.has(slot)) return []
+  // Slow lowering of the whole body is too hard for a careful start.
+  let names = SLOTS[slot === 'nordic' && wish.careful ? 'ham' : slot][wish.gear]
   if (slot === 'jump' && wish.level === 'new') names = ['Snap Down Landing', ...names]
   if (wish.avoid?.length) {
     // The gentle ones first, since they were chosen for this.
@@ -177,22 +188,25 @@ export function choices(slot: string, wish: Pick<Wish, 'gear' | 'level' | 'avoid
     const calm = (n: string) => !hardOn(n, wish.avoid!)
     names = names.every(calm) ? names : [...new Set([...names.filter(calm), ...gentle.filter(calm)])]
   }
+  // After an old injury, the exercises that load that place the least come first.
+  if (wish.soft?.length) names = [...names.filter((n) => !hardOn(n, wish.soft!)), ...names.filter((n) => hardOn(n, wish.soft!))]
   if (wish.level !== 'new') return names
   // Beginners start with the exercises that are easier to learn.
   return [...names.filter((n) => !HARD.test(n)), ...names.filter((n) => HARD.test(n))]
 }
 
 /** Repetitions and breaks of an exercise. */
-export function shape(slot: string, wish: Pick<Wish, 'goal' | 'gear' | 'level'>): Pick<Exercise, 'repMin' | 'repMax' | 'rest'> {
+export function shape(slot: string, wish: Pick<Wish, 'goal' | 'gear' | 'level' | 'minRep'>): Pick<Exercise, 'repMin' | 'repMax' | 'rest'> {
   if (slot === 'hop') return { repMin: 8, repMax: 10, rest: 60 }
   if (POWER.has(slot)) return { repMin: 3, repMax: 5, rest: 120 }
-  if (slot === 'nordic') return { repMin: 3, repMax: 6, rest: 120 }
+  if (slot === 'nordic' && !wish.minRep) return { repMin: 3, repMax: 6, rest: 120 }
   const plan = isSport(wish.goal) ? { ...SPORT[wish.goal], rest: [150, 90] } : REPS[wish.goal]
   const big = Boolean(SLOTS[slot].big)
   let [repMin, repMax] = big ? plan.big : plan.small
   if (wish.gear === 'body') [repMin, repMax] = big ? [6, 15] : [10, 20]
   // Beginners learn the movement with a little less weight.
   else if (wish.level === 'new' && repMin < 5) [repMin, repMax] = [5, 8]
+  if (wish.minRep && repMin < wish.minRep) [repMin, repMax] = [wish.minRep, Math.max(repMax, wish.minRep + 5)]
   return { repMin, repMax, rest: plan.rest[big ? 0 : 1] }
 }
 
@@ -219,7 +233,7 @@ function build(plan: string[][], wish: Wish, find: Look, picked: Map<string, Wor
       exercises.push({ id: pick.id, name: pick.name, slot, startSets: 2, maxSets: 2, ...shape(slot, wish) })
     }
     // When much had to be left out, something else fills the day.
-    for (const slot of wish.avoid?.length ? ['core', 'row', 'glute', 'chest', 'ham', 'quad', 'biceps', 'side'] : []) {
+    for (const slot of wish.avoid?.length || wish.calm ? ['core', 'row', 'glute', 'chest', 'ham', 'quad', 'biceps', 'side'] : []) {
       if (exercises.length >= 4) break
       const pick = choices(slot, wish).map(find).find((e) => e && !today.has(e.id))
       if (!pick) continue
@@ -257,7 +271,7 @@ export function generate(wish: Wish, find: Look, speed: Pace = wish.sleep === 'p
   const picked = new Map<string, Worked>()
   const byId = (id: string) => picked.get(id)
   let days = wish.twice && !isSport(wish.goal) ? twice(split(wish), wish, find, picked) : build(split(wish), wish, find, picked)
-  const most = MOST[wish.level]
+  const most = wish.light ? LIGHT : MOST[wish.level]
   const long = (field: 'startSets' | 'maxSets') => (exercises: Exercise[]) => seconds(exercises, (e) => e[field]) / 60 >= wish.time - 2
   // With slow recovery the sets grow half as much.
   const last = (g: Group) => (isSport(wish.goal) && (wish.play ?? 1) >= 3 ? aim(wish, g, 0) : speed === 'slow' ? Math.round((aim(wish, g, 0) + aim(wish, g, 1)) / 2) : aim(wish, g, 1))
@@ -276,10 +290,10 @@ export function generate(wish: Wish, find: Look, speed: Pace = wish.sleep === 'p
         if (!most) break
         most.startSets = --most.maxSets
       }
-  fill(days, 'maxSets', last, isSport(wish.goal) ? 4 : most.exercise[1], most.day[1], byId, long('maxSets'))
+  fill(days, 'maxSets', last, isSport(wish.goal) ? Math.min(4, most.exercise[1]) : most.exercise[1], most.day[1], byId, long('maxSets'))
   const place = layout(days, byId, 1, speed, start, wish.weekdays.length === wish.days ? wish.weekdays : null, wish.style !== 'custom' || isSport(wish.goal))
   days = place.order.map((i) => days[i])
-  return { goal: wish.goal, level: wish.level, sleep: wish.sleep, weekdays: place.weekdays, name: `${GOALS[wish.goal]} · 每周 ${days.length} 天`, weeks: WEEKS, days, status: 'active', createdAt: new Date().toISOString() }
+  return { goal: wish.goal, level: wish.level, sleep: wish.sleep, careful: wish.careful, weekdays: place.weekdays, name: `${GOALS[wish.goal]} · 每周 ${days.length} 天`, weeks: WEEKS, days, status: 'active', createdAt: new Date().toISOString() }
 }
 
 const seconds = (exercises: Exercise[], sets: (e: Exercise) => number) => exercises.reduce((sum, e) => sum + sets(e) * (40 + e.rest), 0)

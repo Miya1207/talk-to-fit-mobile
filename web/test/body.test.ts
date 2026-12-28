@@ -5,7 +5,8 @@ import { feel, FELT, FLAGS, flagsFor, GENTLE, hardOn, levelOf, loadLimits, reaso
 import { allowed, prompt, readBody, readPlan, type Entry, type Facts } from '../src/coach/plan'
 import { loadTaken, steady, SUPPLEMENTS } from '../src/diet/supplements'
 import { generate, isSport, minutes, SLOTS, SPORT, sportDays, SPORTS, suggestedParts, type Gear, type Goal, type Level, type Wish } from '../src/plan/generate'
-import { isBodyweight } from '../src/plan/training'
+import { loadMe, rulesFor, type Condition, type Me } from '../src/me/rules'
+import { isBodyweight, spare } from '../src/plan/training'
 import { clashes } from '../src/plan/recovery'
 import { coverage, ENOUGH, GROUPS, POWER, weekly, type Group } from '../src/plan/volume'
 
@@ -93,7 +94,7 @@ describe('sports', () => {
 
 describe('the assistant', () => {
   const list = allowed(base, all)
-  const facts: Facts = { wish: base, pace: 'normal', limits: [], taken: { creatine: '2026-12-01' }, body: null, sessions: [], now: null, note: '周末打球', answers: [] }
+  const facts: Facts = { wish: base, pace: 'normal', limits: [], taken: { creatine: '2026-12-01' }, body: null, sessions: [], now: null, note: '周末打球', answers: [], notes: [] }
   const day = (exercises: unknown[]) => ({ name: '一天', exercises })
   const good = ['machine-leg-press', 'barbell-bench-press', 'machine-seated-cable-row', 'seated-leg-curl'].map((id) => ({ id, sets: 3, setsLast: 4, repMin: 6, repMax: 10, rest: 120 }))
   it('is told the limits, and only offered fitting exercises', () => {
@@ -122,6 +123,52 @@ describe('the assistant', () => {
   it('reads advice about the body as plain text', () => {
     expect(readBody('{"maybe":["a"],"try":["b"],"ask":[],"doctor":"c"}')).toMatchObject({ maybe: ['a'], doctor: 'c' })
     expect(() => readBody('{"maybe":[]}')).toThrow()
+  })
+})
+
+describe('who trains', () => {
+  const man: Me = { sex: 'male', age: 25, height: 175, weight: 70, active: 'some', sleep: 'good', conditions: [], old: [], cleared: false }
+  const wishOf = (m: Me, w: Partial<Wish> = {}) => {
+    const r = rulesFor(m)
+    return make({ ...w, level: r.level ?? w.level ?? 'some', soft: r.soft, calm: r.calm, light: r.light, careful: r.careful, minRep: r.minRep })
+  }
+  it('lets a doctor decide first', () => {
+    expect(rulesFor(man)).toMatchObject({ stop: null, notes: [], calm: false })
+    for (const c of ['heart', 'highpressure', 'eyes', 'kidney', 'bones', 'surgery'] as Condition[]) {
+      expect(rulesFor({ ...man, conditions: [c] }).stop, c).toMatchObject({ can: true })
+      const ok = rulesFor({ ...man, conditions: [c], cleared: true })
+      expect(ok).toMatchObject({ stop: null, calm: true, careful: true, light: true })
+    }
+    for (const c of ['symptoms', 'pregnant'] as Condition[]) expect(rulesFor({ ...man, sex: 'female', conditions: [c], cleared: true }).stop, c).toMatchObject({ can: false })
+    expect(rulesFor({ ...man, age: 11, cleared: true }).stop).toMatchObject({ can: false })
+    expect(rulesFor({ ...man, conditions: ['diabetes'], active: 'none' }).stop).toMatchObject({ can: true })
+    expect(rulesFor({ ...man, conditions: ['pressure'] }).stop).toBeNull()
+  })
+  it('never offers fat loss to people it could harm', () => {
+    for (const m of [{ ...man, age: 16 }, { ...man, weight: 50 }, { ...man, conditions: ['eating'] as Condition[] }, { ...man, sex: 'female' as const, conditions: ['noperiod'] as Condition[] }]) expect(rulesFor(m).noFat).toBe(true)
+  })
+  it('keeps young and careful people away from jumps, few repetitions and many sets', () => {
+    for (const m of [{ ...man, age: 15 }, { ...man, conditions: ['pressure'] as Condition[] }, { ...man, age: 70 }]) for (const goal of ['strength', 'jump', 'football', 'muscle'] as Goal[]) for (const gear of ['gym', 'dumbbell', 'body'] as Gear[]) {
+      const p = wishOf(m, { goal, gear, days: 3 })
+      expect(spare(p, 6)).toBe(3)
+      for (const d of p.days) {
+        expect(d.exercises.length, `${m.age} ${goal} ${gear} ${d.name}`).toBeGreaterThanOrEqual(3)
+        for (const e of d.exercises) {
+          expect(POWER.has(e.slot)).toBe(false)
+          expect(e.repMin, `${e.name}`).toBeGreaterThanOrEqual(8)
+          if (m.age < 18) expect(e.maxSets).toBeLessThanOrEqual(3)
+        }
+      }
+    }
+  })
+  it('starts with gentle exercises after an old injury', () => {
+    const p = wishOf({ ...man, old: ['knee'] })
+    expect(hardOn(find(p.days[0].exercises[0].id)!.english, ['knee'])).toBe(false)
+  })
+  it('reads only sound answers', () => {
+    expect(loadMe('no')).toBeNull()
+    expect(loadMe('{"sex":"male","age":200}')).toBeNull()
+    expect(loadMe('{"sex":"male","age":20,"height":9,"conditions":["moon","heart"],"cleared":"yes"}')).toMatchObject({ height: null, conditions: ['heart'], cleared: false, active: 'some' })
   })
 })
 

@@ -401,16 +401,18 @@ nav {
   grid-row: 3;
   grid-column: 1 / -1;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
-  padding: 8px 16px calc(8px + env(safe-area-inset-bottom));
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+  padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
   background: var(--panel);
   border-top: 1px solid var(--line);
 }
 nav button {
   border-color: transparent;
   min-height: 44px;
+  padding: 0 4px;
   font-size: 16px;
+  white-space: nowrap;
 }
 nav button[aria-pressed='true'] {
   background: var(--ink);
@@ -436,6 +438,7 @@ nav button[aria-pressed='true'] {
 #rest button {
   color: var(--ink);
 }
+#me,
 #plan,
 #diet,
 #guide {
@@ -446,6 +449,7 @@ nav button[aria-pressed='true'] {
   background: var(--page);
   -webkit-overflow-scrolling: touch;
 }
+body:not([data-view='me']) #me,
 body:not([data-view='plan']) #plan,
 body:not([data-view='diet']) #diet,
 body:not([data-view='guide']) #guide {
