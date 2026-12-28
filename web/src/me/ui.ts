@@ -52,7 +52,7 @@ export function startMe(root: HTMLElement, open: (view: 'plan' | 'library' | 'di
       h('button', { onclick: () => open('library') }, '看 3D 动作库'),
       !r.stop && h('button', { onclick: () => open('diet') }, '看每天该吃多少'),
       h('button', { className: 'plain', id: 'edit', onclick: () => form(m) }, '修改'),
-      h('p', { className: 'quiet' }, '情况变了，比如生病、受伤或怀孕，记得回来改，再重新制定计划。规则的出处在“说明 → 身体情况怎么影响计划”。这些不能代替体检和医生的意见。'),
+      h('p', { className: 'quiet' }, '情况变了，比如生病、受伤或怀孕，记得回来改，再重新制定计划。规则的出处在“依据”页的“身体情况怎么影响计划”。这些不能代替体检和医生的意见。'),
     )
   }
 

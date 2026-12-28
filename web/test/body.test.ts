@@ -4,6 +4,7 @@ import zh from '../src/zh.json'
 import { feel, FELT, FLAGS, flagsFor, GENTLE, hardOn, levelOf, loadLimits, reasons, SITES, type Report, type Site } from '../src/body/pain'
 import { allowed, prompt, readBody, readPlan, type Entry, type Facts } from '../src/coach/plan'
 import { loadTaken, steady, SUPPLEMENTS } from '../src/diet/supplements'
+import { EVIDENCE, PAPERS } from '../src/plan/evidence'
 import { generate, isSport, minutes, SLOTS, SPORT, sportDays, SPORTS, suggestedParts, type Gear, type Goal, type Level, type Wish } from '../src/plan/generate'
 import { loadMe, rulesFor, type Condition, type Me } from '../src/me/rules'
 import { isBodyweight, spare } from '../src/plan/training'
@@ -84,9 +85,13 @@ describe('sports', () => {
     expect(isSport('muscle')).toBe(false)
   })
   it('says how sure it is, with sources', () => {
-    for (const s of Object.values(SPORT)) {
-      expect(s.sources.length).toBeGreaterThan(0)
-      for (const [, url] of s.sources) expect(url).toMatch(/^https:/)
+    for (const [id, s] of Object.entries(SPORT)) {
+      const { moves, effects } = EVIDENCE[id as keyof typeof EVIDENCE]
+      for (const list of [moves, effects]) expect(list.length, id).toBeGreaterThan(0)
+      for (const [, , papers] of [...moves, ...effects]) {
+        expect(papers.length, id).toBeGreaterThan(0)
+        for (const p of papers) expect(PAPERS[p][1]).toMatch(/^https:/)
+      }
       for (const slot of `${s.a[1]} ${s.b[1]}`.split(' ')) expect(SLOTS[slot], slot).toBeDefined()
     }
   })

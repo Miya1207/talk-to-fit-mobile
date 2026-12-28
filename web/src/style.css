@@ -468,9 +468,9 @@ nav {
   grid-row: 3;
   grid-column: 1 / -1;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 4px;
-  padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+  grid-template-columns: repeat(6, auto);
+  gap: 2px;
+  padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
   background: var(--panel);
   border-top: 1px solid var(--line);
 }
@@ -508,7 +508,8 @@ nav button[aria-pressed='true'] {
 #me,
 #plan,
 #diet,
-#guide {
+#guide,
+#why {
   grid-row: 1;
   grid-column: 1 / -1;
   z-index: 1;
@@ -519,7 +520,8 @@ nav button[aria-pressed='true'] {
 body:not([data-view='me']) #me,
 body:not([data-view='plan']) #plan,
 body:not([data-view='diet']) #diet,
-body:not([data-view='guide']) #guide {
+body:not([data-view='guide']) #guide,
+body:not([data-view='why']) #why {
   display: none;
 }
 .page {
@@ -855,6 +857,26 @@ nav button {
 .guide details ol,
 .guide details ul {
   margin-top: 8px;
+}
+.guide dl {
+  margin: 0;
+}
+.guide dt {
+  margin-top: 10px;
+  font-weight: 600;
+}
+.guide dd {
+  margin: 2px 0 0;
+}
+.guide dd a {
+  display: inline-block;
+  padding: 4px;
+  margin: -4px 0;
+  font-variant-numeric: tabular-nums;
+}
+.guide .papers a {
+  display: inline-block;
+  padding: 6px 0;
 }
 .hint.good {
   background: #e2f3ea;
@@ -1320,4 +1342,11 @@ dialog button small {
 .four {
   display: grid;
   grid-template-columns: 1fr 1fr;
+}
+/* Six tabs on the smallest phones, in English too. */
+@media (max-width: 374px) {
+  nav button {
+    padding: 0 2px;
+    font-size: 14px;
+  }
 }

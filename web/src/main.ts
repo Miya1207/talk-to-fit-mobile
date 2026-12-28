@@ -2,6 +2,7 @@ import { ExercisePlayer, type Mistake, type Sex } from './player'
 import { bindRest, startPlanner } from './plan/ui'
 import { startDiet } from './diet/ui'
 import { drawGuide } from './guide'
+import { drawWhy } from './why'
 import { startWalk, STEPS, type Walk } from './steps'
 import { me, startMe } from './me/ui'
 import { lang, translatePage } from './i18n'
@@ -187,7 +188,7 @@ function remembered(key = 'last') {
 }
 
 /** The plan covers the player, which then rests to save the battery. */
-type View = 'me' | 'plan' | 'library' | 'diet' | 'guide'
+type View = 'me' | 'plan' | 'library' | 'diet' | 'guide' | 'why'
 function view(name: View) {
   const library = name === 'library'
   const before = document.body.dataset.view
@@ -367,7 +368,12 @@ $('back').onclick = () => {
   view('plan')
 }
 // Who trains here comes before the plan and the library.
-drawGuide($('guide'), (to) => view(me() ? to : 'me'))
+drawGuide($('guide'), (to) => view(to === 'why' || me() ? to : 'me'))
+const why = drawWhy($('why'))
+addEventListener('why', (e) => {
+  view('why')
+  why((e as CustomEvent<string>).detail)
+})
 startMe($('me'), (to) => {
   const m = me()
   // The model of the library follows the person.

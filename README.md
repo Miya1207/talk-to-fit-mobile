@@ -43,7 +43,7 @@
 
 ## 训练计划的依据
 
-每周组数、频率、次数、休息和余力的规则，对照了 [ACSM 2026 年指南](https://pubmed.ncbi.nlm.nih.gov/41843416/)、[Pelland 等 2025](https://pubmed.ncbi.nlm.nih.gov/41343037/) 等研究。完整出处，以及哪些规则没有直接的研究依据，都写在网站“说明”页的“训练计划的依据”和“饮食建议的依据”里。规则代码在 `web/src/plan/generate.ts`、`volume.ts`、`recovery.ts`、`sports.ts`，以及 `web/src/diet/targets.ts`、`day.ts`。
+每周组数、频率、次数、休息和余力的规则，对照了 [ACSM 2026 年指南](https://pubmed.ncbi.nlm.nih.gov/41843416/)、[Pelland 等 2025](https://pubmed.ncbi.nlm.nih.gov/41343037/) 等研究。完整出处，以及哪些规则没有直接的研究依据，都写在网站的“依据”页：每项运动先讲什么动作用到什么肌肉，再讲怎么练有什么效果，最后附论文链接。规则代码在 `web/src/plan/generate.ts`、`volume.ts`、`recovery.ts`、`sports.ts`、`evidence.ts`，以及 `web/src/diet/targets.ts`、`day.ts`。
 
 ## 开发
 

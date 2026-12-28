@@ -205,7 +205,7 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
       h('h2', {}, `${s.label}：练什么`),
       h('p', {}, s.about),
       h('p', {}, s.outside),
-      h('details', {}, h('summary', {}, `依据（${SURE[s.sure]}）`), h('p', {}, s.basis), h('p', { className: 'quiet' }, '出处：', ...s.sources.flatMap(([name, url], i) => [i ? '；' : '', link(name, url)]))),
+      h('button', { id: 'to-why-sport', onclick: () => dispatchEvent(new CustomEvent('why', { detail: goal })) }, `看肌肉、效果和论文（${SURE[s.sure]}）`),
       h('p', { className: 'quiet' }, '想看教练示范：', link('B 站', `https://search.bilibili.com/all?keyword=${encodeURIComponent(s.video)}`), '、', link('YouTube', `https://www.youtube.com/results?search_query=${encodeURIComponent(s.video)}`), '。视频没有经过我们核对，和这里不一样时以不疼、能控制为准。'),
     )
   }
@@ -246,7 +246,7 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
       { className: 'card', id: 'checked', open: isOpen },
       h('summary', {}, h('b', {}, bad ? `对照研究：${lines.length - bad} 项合适，${bad} 项要注意` : `对照研究：${lines.length} 项都合适`)),
       h('ul', { className: 'checked' }, ...lines),
-      h('p', { className: 'quiet' }, `每一项的论文出处，在“说明 → ${sport ? '为某项运动健身的依据' : '训练计划的依据'}”。`),
+      h('p', { className: 'quiet' }, '每一项的论文出处，都在“依据”页。'),
     )
   }
 

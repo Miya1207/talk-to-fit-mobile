@@ -588,7 +588,7 @@ export function startDiet(root: HTMLElement) {
         h('li', {}, '脂肪约占热量的 25%，剩下的给碳水。碳水和脂肪可以按口味互换，总热量差不多就行。'),
       ),
       !own && profile.adjust !== 0 && h('p', {}, `已按体重变化${profile.adjust > 0 ? '加' : '减'}了 ${Math.abs(profile.adjust)} 千卡。`),
-      h('p', { className: 'quiet' }, '论文出处在“说明 → 饮食建议的依据”。'),
+      h('p', { className: 'quiet' }, '论文出处在“依据”页最下面。'),
     )
   }
 
