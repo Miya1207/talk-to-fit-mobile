@@ -106,6 +106,10 @@ describe('the assistant', () => {
     const hurt = allowed({ ...base, avoid: ['knee'] }, all)
     for (const { entry } of hurt.values()) expect(hardOn(entry.english, ['knee'])).toBe(false)
   })
+  it('sends nothing about the body when the person says no', () => {
+    const text = prompt({ ...facts, note: '', taken: {}, private: true }, list)
+    expect(text).not.toMatch(/睡眠|补剂：|岁|公斤|身体情况/)
+  })
   it('keeps a stranger inside the rules', () => {
     for (const g of good) expect(list.has(g.id), g.id).toBe(true)
     const wild = [{ id: 'barbell-bench-press', sets: 50, setsLast: 90, repMin: -3, repMax: 999, rest: 1 }, { id: '<img src=x onerror=alert(1)>', sets: 3 }, { id: 'dumbbell-bench-press', sets: 9 }, { id: 'cable-pec-fly', sets: 9 }, { id: 'push-up', sets: 9 }, ...good]

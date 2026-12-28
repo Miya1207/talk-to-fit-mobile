@@ -21,6 +21,14 @@ function tellDiet(m: Me) {
   }
 }
 
+const safe = () =>
+  h(
+    'section',
+    { className: 'safe' },
+    h('b', {}, '🔒 数据只存在你这台手机里'),
+    h('p', {}, '不用注册，也不会上传，我们看不到。只有你自己用 AI 功能并同意附上时，才会发给你选的 AI。'),
+  )
+
 /** The first page: who trains here. The plan needs it, the library does not. */
 export function startMe(root: HTMLElement, open: (view: 'plan' | 'library' | 'diet') => void) {
   const show = (...children: (Node | string | null | false)[]) => {
@@ -34,6 +42,7 @@ export function startMe(root: HTMLElement, open: (view: 'plan' | 'library' | 'di
     show(
       h('h1', {}, '我的情况'),
       h('p', { className: 'quiet' }, about),
+      safe(),
       r.stop && h('p', { className: 'hint alarm', id: 'stop' }, r.stop.text),
       h('h2', {}, r.stop ? '可以先看看' : '计划会这样为你调整'),
       !r.stop && (r.notes.length ? h('ul', { className: 'checked', id: 'notes' }, ...r.notes.map((t) => h('li', { className: 'yes' }, t))) : h('p', { id: 'notes' }, '没有需要特别避开的，按目标正常安排就行。')),
@@ -109,7 +118,8 @@ export function startMe(root: HTMLElement, open: (view: 'plan' | 'library' | 'di
     health()
     show(
       h('h1', {}, old ? '修改我的情况' : '先说说你的情况'),
-      h('p', { className: 'quiet' }, '大约 1 分钟。训练计划和饮食建议都会按它调整，数据只存在这台手机里。'),
+      h('p', { className: 'quiet' }, '大约 1 分钟。训练计划和饮食建议都会按它调整。'),
+      safe(),
       pick('性别', 'sex', [['male', '男'], ['female', '女']]),
       h('div', { className: 'fields' }, field('年龄', 'age', '岁'), field('身高', 'height', '厘米'), field('体重', 'weight', '公斤')),
       h('p', { className: 'quiet' }, '身高体重不想填可以空着，只是饮食页没法算。'),

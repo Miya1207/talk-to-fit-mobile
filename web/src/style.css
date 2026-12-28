@@ -1109,3 +1109,15 @@ select {
 #sport a {
   color: inherit;
 }
+.safe {
+  display: grid;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 2px solid var(--good);
+  border-radius: 16px;
+  background: #e2f4ea;
+  color: #075c34;
+}
+.safe b {
+  font-size: 18px;
+}

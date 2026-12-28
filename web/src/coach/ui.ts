@@ -118,16 +118,16 @@ export function aiPlan(facts: Facts, byEnglish: Map<string, Entry>, check: (prog
   const list = allowed(facts.wish, byEnglish)
   dialog.addEventListener('close', () => stop.abort())
   dialog.append(h('h2', {}, 'AI 定制计划'), body, h('button', { className: 'plain', onclick: () => dialog.close() }, '取消'))
-  const whole = { body: facts.body, sessions: facts.sessions }
+  const whole = { body: facts.body, sessions: facts.sessions, notes: facts.notes, limits: facts.limits, taken: facts.taken, private: false }
   const first = () => {
     const say = h('textarea', { rows: 4, value: facts.note, placeholder: '比如：周末要打球；想多练肩；卧推一直上不去；不喜欢深蹲…', ariaLabel: '说说你的情况' })
     say.oninput = () => (facts.note = say.value)
-    const share = h('input', { type: 'checkbox', checked: true })
+    const share = h('input', { type: 'checkbox', checked: !facts.private })
     const preview = h('pre', {})
     const fill = () => (preview.textContent = prompt(facts, list))
     share.onchange = () => {
-      facts.body = share.checked ? whole.body : null
-      facts.sessions = share.checked ? whole.sessions : []
+      // The rules still hold on the phone, whatever is sent.
+      Object.assign(facts, share.checked ? whole : { body: null, sessions: [], notes: [], limits: [], taken: {}, private: true })
       fill()
     }
     const seen = h('details', { className: 'card' }, h('summary', {}, '看看会发出去什么'), preview)
@@ -135,7 +135,7 @@ export function aiPlan(facts: Facts, byEnglish: Map<string, Entry>, check: (prog
     body.replaceChildren(
       h('p', {}, '会按你上面选的目标、天数和器械来排。还有什么想告诉它的？'),
       say,
-      h('label', { className: 'check' }, share, h('span', {}, '附上身体数据和最近的训练，会更准')),
+      h('label', { className: 'check' }, share, h('span', {}, '附上身体情况、不适、补剂和最近的训练，会更准')),
       seen,
       h('button', { className: 'main', id: 'ask', onclick: () => send() }, service() ? '生成' : '下一步'),
       h('p', { className: 'quiet' }, 'AI 出的计划会再过一遍这里的规则。研究里，教练给早期 AI 写的计划打分只是中等，所以请把它当参考。'),

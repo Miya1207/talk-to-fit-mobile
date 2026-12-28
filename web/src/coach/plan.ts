@@ -19,6 +19,8 @@ export interface Facts {
   answers: { ask: string; answer: string }[]
   /** What the person's health and age ask for. */
   notes: string[]
+  /** Nothing about the person is sent, only what the plan should look like. */
+  private?: boolean
 }
 
 /** The exercises that an assistant may choose from: those of the plan for this gear, without what hurts. */
@@ -52,7 +54,7 @@ export function prompt(f: Facts, list: ReturnType<typeof allowed>): string {
     `经验：${{ new: '不到半年', some: '半年到两年', much: '两年以上' }[w.level]}`,
     !isSport(w.goal) && `喜欢的分法：${STYLE[w.style]}`,
     w.weekdays.length === w.days && `能练的日子：周${w.weekdays.map((d) => DAYS[d]).join('、周')}`,
-    `恢复速度：${{ slow: '偏慢', normal: '一般', fast: '偏快' }[f.pace]}；睡眠：${w.sleep === 'poor' ? '经常不到 6 小时' : '7 小时左右'}`,
+    !f.private && `恢复速度：${{ slow: '偏慢', normal: '一般', fast: '偏快' }[f.pace]}；睡眠：${w.sleep === 'poor' ? '经常不到 6 小时' : '7 小时左右'}`,
     f.body && `${f.body.sex === 'male' ? '男' : '女'}，${f.body.age} 岁，${f.body.height} 厘米，${f.body.weight} 公斤`,
     f.notes.length && `身体情况带来的要求（必须遵守）：${f.notes.join(' ')}`,
     w.minRep && `每组至少 ${w.minRep} 次`,
