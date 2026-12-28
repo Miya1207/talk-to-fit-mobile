@@ -256,6 +256,73 @@ main {
   font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
+#walk {
+  display: grid;
+  gap: 8px;
+  max-width: 640px;
+  width: 100%;
+  margin: 0 auto;
+}
+.walking #forms,
+.walking #transport,
+.walking #muscles,
+.walking #turning {
+  display: none;
+}
+#walk .head {
+  margin-bottom: -10px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+#walk .at {
+  flex: 1;
+  color: var(--quiet);
+}
+#walk .dots {
+  display: flex;
+  gap: 6px;
+}
+#walk .dots i {
+  flex: 1;
+  height: 12px;
+  background: linear-gradient(var(--line), var(--line)) center / 100% 4px no-repeat;
+  cursor: pointer;
+}
+#walk .dots i.now {
+  background-image: linear-gradient(var(--accent), var(--accent));
+}
+#walk .words {
+  display: grid;
+}
+#walk .words p {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  font-size: 18px;
+  line-height: 1.45;
+}
+#walk .words p.now {
+  visibility: visible;
+}
+#walk .turns {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr 1fr;
+  gap: 8px;
+}
+#walk .turns button {
+  padding: 0 6px;
+}
+#walk .turns button:disabled {
+  opacity: 0.4;
+}
+#walk .run[aria-pressed='false'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--panel);
+}
+.how span {
+  cursor: pointer;
+}
 #message {
   position: absolute;
   inset: 45% 20px auto;
@@ -544,7 +611,8 @@ summary {
 .row span {
   flex: none;
 }
-.page .link {
+.page .link,
+#walk .link {
   padding: 0;
   border: 0;
   background: none;

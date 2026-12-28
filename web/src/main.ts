@@ -2,7 +2,7 @@ import { ExercisePlayer, type Mistake, type Sex } from './player'
 import { bindRest, startPlanner } from './plan/ui'
 import { startDiet } from './diet/ui'
 import { drawGuide } from './guide'
-import { openSteps } from './steps'
+import { startWalk, STEPS, type Walk } from './steps'
 import { me, startMe } from './me/ui'
 import { lang, translatePage } from './i18n'
 import zh from './zh.json'
@@ -51,6 +51,7 @@ const player = new ExercisePlayer($<HTMLCanvasElement>('stage'), {
     turn.setAttribute('aria-valuetext', `${Math.round(degrees)} 度`)
     $('spin').setAttribute('aria-pressed', String(turning))
   },
+  onRepeat: () => walk?.repeated(),
   onMuscle: (hit) => pickMuscle(hit === muscle ? 0 : hit),
 })
 
@@ -75,6 +76,33 @@ function pickMuscle(index: number) {
   }
   muscle = index
   player.select(index)
+  press()
+}
+
+/** The steps under the model, while they are shown. */
+let walk: Walk | null = null
+async function walkThrough() {
+  const e = current!
+  if (walk || !player.frames) return
+  show(null, false)
+  player.spin(false)
+  player.home()
+  document.body.classList.add('walking')
+  try {
+    const started = await startWalk(e, player, $('walk'), { mistake: (id) => show(e.mistakes.find((m) => m.id === id) ?? null, true), end: stopWalk })
+    // Another exercise may have come while the texts loaded.
+    if (current === e) walk = started
+    else started.end()
+  } catch (error) {
+    console.error(error)
+    stopWalk()
+    say('步骤加载失败，请检查网络再试一次。')
+  }
+}
+function stopWalk() {
+  walk = null
+  $('walk').hidden = true
+  document.body.classList.remove('walking')
   press()
 }
 
@@ -104,6 +132,9 @@ function press() {
 async function open() {
   const [id, body] = (location.hash.slice(1) || remembered()).split('--')
   const next = exercises.find((e) => e.id === id) ?? exercises[0]
+  // The steps stay open when only the model changes.
+  const again = walk !== null && next === current
+  walk?.end()
   sex = body === 'female' ? 'female' : 'male'
   current = next
   muscle = 0
@@ -128,6 +159,7 @@ async function open() {
     if (current === next) {
       say('')
       if (point) pointOut()
+      else if (again) void walkThrough()
     }
   } catch (error) {
     if (current !== next || (error instanceof DOMException && error.name === 'AbortError')) return
@@ -174,7 +206,7 @@ const freshDiet = startDiet($('diet'))
 /** The exercise of the library while the plan shows one of its own, or null. */
 let visit: string | null = null
 
-/** The mistake to show when the exercise is there. */
+/** The mistake to show when the exercise is there, or its steps. */
 let point: string | undefined
 
 function visitFromPlan(id: string, wanted?: string) {
@@ -188,8 +220,11 @@ function visitFromPlan(id: string, wanted?: string) {
 }
 
 function pointOut() {
+  const steps = point === STEPS
   const found = current?.mistakes.find((m) => m.id === point)
   point = undefined
+  walk?.end()
+  if (steps) void walkThrough()
   if (found) show(found, true)
 }
 
@@ -307,7 +342,7 @@ $('spin').onclick = () => {
 $<HTMLSelectElement>('speed').onchange = (e) => (player.speed = Number((e.target as HTMLSelectElement).value))
 search.oninput = filter.onchange = list
 $('thing').onclick = pickThing
-$('how').onclick = () => current && void openSteps(current, (id) => show(current!.mistakes.find((m) => m.id === id) ?? null, true))
+$('how').onclick = () => (walk ? walk.end() : void walkThrough())
 for (const b of document.querySelectorAll<HTMLElement>('[data-sex]')) {
   b.onclick = () => (location.hash = place(current!.id, b.dataset.sex!))
 }

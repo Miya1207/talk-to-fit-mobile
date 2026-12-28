@@ -1,0 +1,12 @@
+Bodyweight Deadlift|s o f b
+Lever Lying Chest Press Plate Loaded|f f b o w
+Band Pullover|f f b s o s
+Suspension Assisted Jump Squat|s s 50-95 s 4-44 4-90
+Hang Power Clean|s 18-28 27-36 36-48 48-96 0-18
+Hang Clean|s 12-24 22-30 30-44 45-96 0-14 30-62
+Barbell Power Snatch|s 6-22 22-32 30-44 44-97 30-42
+Hang Snatch|s 18-26 25-33 31-42 45-97 0-18
+Barbell Muscle Snatch|s 6-22 22-32 32-50 55-97 30-50
+Split Jerk|s 10-20 20-28 26-38 38-98 38-64
+Snatch-Grip High Pull|s 6-30 30-38 36-42 50-94 36-46
+Suspension Atomic Push-Up|s 51-72 72-78 78-99 1-49

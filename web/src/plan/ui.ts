@@ -13,7 +13,7 @@ import { coverage, ENOUGH, GROUPS, weekly, type Group } from './volume'
 import { findOrCreateSession, isBodyweight, logFor, nextWorkout, spare } from './training'
 import { canDo, FIRST, isThing, needText, thingsOf, tiles, type Thing } from '../gear'
 import { lang, locale, savedNames } from '../i18n'
-import { openSteps } from '../steps'
+import { STEPS } from '../steps'
 import { downloadAll, offlineState, removeAll } from './offline'
 
 type Entry = Move
@@ -735,7 +735,7 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
       h('p', { className: 'quiet' }, `${e.repMin}–${e.repMax} 次 · 休息 ${e.rest} 秒`),
       h('p', {}, e.note),
       e.previous.length > 0 && h('p', { className: 'quiet' }, `上次：${e.previous.map(setText).join('，')}`),
-      h('div', { className: 'tools four' }, h('button', { onclick: () => openExercise(e.id) }, '看 3D 动作'), h('button', { data: { how: e.id }, onclick: () => { const x = byId.get(e.id); if (x) void openSteps(x, (id) => openExercise(e.id, id)) } }, '动作步骤'), h('button', { onclick: () => swap(program, index) }, '换动作'), h('button', { data: { wrong: e.id }, onclick: () => trouble(e.id, program) }, '不对劲')),
+      h('div', { className: 'tools four' }, h('button', { onclick: () => openExercise(e.id) }, '看 3D 动作'), h('button', { data: { how: e.id }, onclick: () => openExercise(e.id, STEPS) }, '动作步骤'), h('button', { onclick: () => swap(program, index) }, '换动作'), h('button', { data: { wrong: e.id }, onclick: () => trouble(e.id, program) }, '不对劲')),
       warmup(e, index),
       h('div', { className: 'set head' }, h('span', {}, '组'), h('span', {}, body ? '负重 kg' : '重量 kg'), h('span', {}, '次数'), h('span', {}, '完成')),
       ...e.sets.map((set, n) => {

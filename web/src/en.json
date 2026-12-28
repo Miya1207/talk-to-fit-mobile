@@ -708,7 +708,6 @@
 "怎么看 3D 动作": "How to use the 3D exercises",
 "点“动作库”打开列表，可以搜动作或器械的名字，中英文都行，也可以按肌肉、按器械筛选。器械都有图。": "Tap “Library” to open the list. Search by the name of an exercise or a piece of equipment, in Chinese or English, or filter by muscle or by equipment. All equipment has a picture.",
 "拖动模型下面的旋转条，从正面、侧面、背面看。在模型上双指捏合可以放大缩小。": "Drag the bar under the model to see it from the front, side and back. Pinch the model to zoom.",
-"点“动作步骤”，看怎么一步一步做，还有常见错误。训练时每个动作下面也有这个按钮。": "Tap “How to do it” for step-by-step instructions and common mistakes. The button is also under every exercise in a workout.",
 "点肌肉名称，只看这块肌肉。": "Tap a muscle name to see only that muscle.",
 "点“错误动作”，看常见的错误，再切回“正确动作”对比。": "Tap “Wrong form” to see the common mistakes, then switch back to “Good form” to compare.",
 "底部可以暂停、放慢，或一帧一帧地拖着看。": "At the bottom you can pause, slow down, or drag through it frame by frame.",
@@ -1657,5 +1656,12 @@
 "主导航": "Main navigation",
 "说明": "Guide",
 "我的": "Me",
-"3D 健身计划": "3D Workout Planner"
+"3D 健身计划": "3D Workout Planner",
+"第 {0} 步，共 {1} 步": "Step {0} of {1}",
+"全部步骤": "All steps",
+"退出步骤": "Close",
+"上一步": "Back",
+"停在这步": "Stay on this step",
+"自动播放": "Play all",
+"点“动作步骤”，3D 模型会跟着文字一步一步演示，每一步只重复那一小段。点“停在这步”可以反复看。训练时每个动作下面也有这个按钮。": "Tap “How to do it” and the 3D model shows the exercise step by step, repeating only the part each step is about. Tap “Stay on this step” to keep watching one. The button is also under every exercise in a workout."
 }

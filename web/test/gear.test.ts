@@ -6,6 +6,7 @@ import needs from '../src/gear.json'
 import english from '../src/en.json'
 import stepsEn from '../src/steps/en.json'
 import stepsZh from '../src/steps/zh.json'
+import play from '../src/steps/play.json'
 import { canDo, isThing, THINGS, thingsOf, wordsOf, type Thing } from '../src/gear'
 import { choices, generate, idOf, NAMES, SLOTS, suggestedParts, type Goal, type Level, type Style } from '../src/plan/generate'
 import { hardOn } from '../src/body/pain'
@@ -67,6 +68,19 @@ describe('steps', () => {
       expect(b, e.id).toHaveLength(a.length)
       expect(a.join('') + b.join('')).not.toMatch(/[{}[\]|/]\s|undefined/)
       expect(b.join('')).not.toMatch(/[\u4e00-\u9fff]/)
+    }
+  })
+})
+
+describe('steps with the model', () => {
+  it('has a part of the movement for every step, inside the movement', () => {
+    for (const e of catalog) {
+      const parts = (play as Record<string, (number | number[])[]>)[e.id]
+      expect(parts.length, e.id).toBe((stepsZh as Record<string, string[]>)[e.id].length)
+      for (const p of parts) {
+        const [a, b] = Array.isArray(p) ? p : [Math.max(0, p), e.frames - 1]
+        expect(a >= 0 && a < b && b < e.frames, `${e.id} ${p}`).toBe(true)
+      }
     }
   })
 })

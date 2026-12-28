@@ -1,0 +1,343 @@
+Bodyweight Squat|s s o f b
+Barbell Hack Squat|f f b o w
+Barbell Thruster|s 8-28 38-76 70-82 82-95
+Bodyweight Squat to Stand|s o f b w
+Goblet Squat Prying Hold|s o f f b
+Squat to Calf Raise|s o b 60-80 80-97
+Wall Sit|s s s s w
+Forward Lunge|s o o f b
+Bodyweight Reverse Lunge|s o o f b
+Dumbbell Goblet Alternating Curtsy Lunge|s o o f b
+Walking Lunge|27-27 28-50 50-98 w w
+Barbell Split Squat|s s o f b
+Split Squat Isometric Hold|s s s s s
+Bulgarian Split Squat|s s o f b
+Bodyweight Step-Up|s 5-20 5-50 b w
+Pistol Squat|s o f b w
+Assisted Pistol Squat|s s o b w
+Single-Leg Barbell Squat (Low Box)|s s o b w
+Single-Leg Step-Down|s o o f b
+Bodyweight Alternating Lateral Lunge|s o o f b
+Cossack Squat|s s o f 31-70
+Machine Leg Press|s s o b w
+Calf Press|s s o b w
+Machine Hack Squat|s s o f b
+Reverse Hack Squat|s s o f b
+Pendulum Squat / V-Squat|s s o f b
+Sissy Squat|s o f b w
+Machine Goblet Sissy Squat|s s o f b
+Machine Leg Extension|s s of b w
+Seated Leg Curl|s s o fb w
+Lying Leg Curl|s s o fb w
+Hamstring Curl|s s o fb w
+Dumbbell Leg Curl|s s o fb w
+Band Leg Curl|s s o fb
+Cable Single Leg Laying Leg Curl|s s o fb
+Nordic Hamstring Curl|s s o f b
+Towel Slide Leg Curl|f f b o w
+Stability Ball Leg Curl|s s o fb
+Barbell Deadlift|s s o f b
+Dumbbell Deadlift|f b s o
+Trap Bar Deadlift|s s o f b
+Barbell Romanian Deadlift|s s o f b
+Single Legged Romanian Deadlifts|s s o f b
+Barbell Spinal Jefferson Curl|s s o f b w
+Good Mornings|s s o f b w
+Hip Hinge Drill|s o f f b
+Romanian Deadlift Hamstring Sweeps|s o f 31-75 w
+Kettlebell Swing|s b o b w
+Dumbbell Farmer Carry|s s w w w
+Dumbbell Suitcase Carry|s s w w
+Cable Pull Through|s f b s o
+Lever Romanian Deadlift Plate Loaded|s s o f b
+Glute Bridge|s s o f b
+Frog Pump|s s of b
+Single Leg Glute Bridge|s o f b
+Barbell Hip Thrust|s s o f b
+Machine Hip Thrust|s s o f b
+Machine 45 Degree Back Extension|s s o b w
+Machine Back Extension|s s of b
+Reverse Hyperextension|s s o fb
+Roman Chair 45 Degree Side Bend|s s o b w
+Supermans|s o f b
+Banded Clamshell|s s o f b
+Bodyweight Hip Abduction|s s o f b
+Band Hip Abduction|s s o f b
+Cable Kickback|s s o f b
+Cable Bench Straight Leg Kickback|s s o fb
+Glute Kickback Machine|s s o f b
+Fire Hydrants|s s o f b
+Quadruped Bent Knee Hip Extension|s s o f b
+Hip Circles|s 0-30 30-99 w w
+Machine Hip Abduction|s s o f b
+Machine Hip Adduction|s s o f b
+Slider Adductor Slide|s o f b w
+Banded Monster Walk|s s w w w
+Single-Leg Standing Calf Raise|s s b of w
+Eccentric Calf Lowers|s 78-95 15-40 15-62 78-95
+Standing Calf Raise (Machine)|s s b of w
+Standing Calf Raise Machine Shrug|s s o f b
+Bent Knee Soleus Raise|s s of b
+Bodyweight Donkey Calf Raise|s s b of b
+Machine Seated Calf Raise|s b of b
+Tibialis Raise|s o f b
+Dumbbell Tibialis Raise|s o f b
+Banded Eccentric Tibialis Raise|s 77-99 0-67 77-99
+Barbell Bench Press|s s o b w
+Smith Machine Bench Press|s s o b w
+JM Press|s o o b w
+Barbell Floor Press|s s o f b
+Dumbbell Bench Press|s s o b w
+Dumbbell Chest Fly|s s o f b
+Cable Bench Chest Fly|s s o b
+Cable Bench Press|f f b o
+Barbell Pullover|s s o f b
+Front Raise and Pullover|s 10-30 30-46 b w
+Barbell Skullcrusher|s s o b w
+Tate Press|s o f b
+Push Up|s s o f b
+Plyometric Kettlebell Push-Up|s s w o w
+Archer Push-Up|s o f b 56-95
+Push-Up Plus|s s o b w
+Plyometric Push-Up Test|s s w o w
+Incline Push-Up Depth Jump|s o b w w
+Pike Push-Up|s s o b w
+Parallel Bar Dips|s s o b w
+Parallel Bar Support Hold|s s s s s
+Bench Dips|s s o b w
+Machine Dips|s s of b
+Machine Chest Press|s s o b w
+Machine Pec Fly|s s of b
+Reverse Pec Deck|s s o f b
+Cable Pec Fly|s s of b
+Cable Chest Press|s s o b
+Barbell Overhead Press|s s o f b
+Bradford Press|s 2-20 20-98 w w
+Arnold Press|s o f b w
+Dumbbell Push Press|s 5-18 18-38 f b
+Selectorized Overhead Press Machine|s s o b
+Smith Machine Single Arm Shoulder Press Seated Side On|s s o b w
+Dumbbell Lateral Raise|s s o f b
+Machine Lateral Raise|s s o f b
+Lying Single Arm Lateral Raise|s s o b
+Dumbbell Lying Single Arm Rear Lateral Raise|s s o f b
+Single Arm Incline Lateral Raise|s s o b
+Dumbbell Front Raise|s s o f b
+Lateral Raise to Front Raise|s 4-32 32-60 60-96 w
+Dumbbell Rear Delt Fly|s s o f b
+Cable Crossover Rear Delt Fly|s s o fb
+Prone Y T Raises|s 6-44 56-94 w w
+Anti Gravity Press|s s o fb w
+Barbell Upright Row|s s o f b
+Cuban Press|s 3-20 20-36 36-48 55-97
+Barbell Shrug|s s o f b
+Band External Rotation|s s o f b
+Band Internal Rotation Endurance Test|s s w w w
+Dumbbell Halo|s s w w w
+Landmine Press|s s o f b
+Overhead Hold with Load|s s s s s
+Broomstick Pass Throughs|s 5-27 27-50 55-96 w
+Arm Circles Front / Back|s w w w
+Plate Pinch|s s s s
+Barbell Curl|s s o f b
+Barbell Drag Curl|s o f b
+Dumbbell Hammer Curl|s s o fb
+Zottman Curl|s 7-28 36-56 56-88 88-99
+Bayesian Curl|s s o fb
+Dumbbell Incline Curl|s s of b
+Spider Curl|s o f b
+Dumbbell Concentration Curl|s s o fb
+EZ Bar Preacher Curl|s o f b
+Machine Preacher Curl|s s of b
+Towel Isometric Curls|s s s s s
+Cable Bar Pushdown|s s of b
+Cross Body Cable Tricep Extension|s s of b
+Cable Rope Overhead Tricep Extension|s s of b
+Single-Arm Tricep Extension|f f b o w
+Dumbbell Seated Overhead Tricep Extension|f f b o w
+Dumbbell Tricep Kickback|s s o f b
+Machine Tricep Extension|s s of b
+Barbell Wrist Curl|s s b o w
+Dumbbell Wrist Extension|s s b of b
+Loaded Wrist Flexor Eccentric|s s 5-25 45-90 w
+Controlled Forearm Pronation Supination|s s w w w
+Wrist Roller|s 0-50 50-100 w
+Barbell Bent Over Row|s s s of b
+Pendlay Row|s s of b
+Dumbbell Single Arm Row|s s o fb w
+Kettlebell Gorilla Row|s s 2-30 30-98 w
+Single-Arm Landmine Row|s s s of b
+Landmine T Bar Rows|s s o fb
+Chest-Supported T-Bar Row|s s o f b
+Chest-Supported Dumbbell Row|s s o f b
+Seal Row|s s o fb w
+Inverted Row|s s o fb w
+Towel Doorframe Row|s s o fb w
+Kettlebell Renegade Rows|s s 5-31 31-75 w
+Machine Seated Cable Row|s s of b
+Cable Row Bar Standing Row|s s of b
+Cable Single Arm High Row Bench Supported|s s o fb
+Hammer Strength High Row|s s o f b
+Cable Rope Face Pulls|s s o f b
+Pull Ups|s s o f b
+L-Sit Pull-Up|s s o fb w
+Dead Hang|s s s s s
+Scapular Pull-Up|s o f b w
+Muscle Up|w s 3-36 36-46 46-97
+Lat Pulldown|s s of b w
+Straight-Arm Lat Pulldown|s s o fb
+Machine Lat Pullover|s s o fb
+Crunches|s s o fb
+Sit-Up|s o f b
+Press Sit-Up|s 7-45 45-60 60-92
+V-Up|s o f b w
+Hollow Body Hold|s s s s
+Lying Straight Leg Raise|s o b w
+Reverse Crunch|s o f b
+Bicycle Crunches|s o b w
+Dead Bug|s s o 31-95 w
+Bodyweight Russian Twist|s s o b w
+Decline Crunch|s s o fb
+Decline Sit-Up|f b o w
+Bench Dragon Flag|s s o b w
+Kneeling Cable Crunch|s s o fb
+Machine Crunch|s o f b
+Selectorized Torso Rotation Machine|s s of b
+Front Plank on Elbows|s s s s s
+Body Saw|s s o b w
+Mountain Climber|s 0-46 w w w
+Bird Dog|s o f 31-95
+Bear Crawl|s s w w w
+Elbow Side Plank|s s s s s
+Side Plank Lateral Raise|s s o b
+Copenhagen Plank|s o f f w
+Hanging Knee Raises|s s o fb
+Hanging Leg Raise|s s o fb w
+Toes-to-Bar|s s o b w
+Dip Bar Knee Raise|s s o fb
+Weighted Parallel Bar Straight Leg Raise|s s o fb w
+L-Sit Hold Parallel Bars|s s s s
+Cable Wood Chopper|s s o f b
+Pallof Press|s s o fb
+Dumbbell Side Bend|s s o b w
+Power Clean - no overhead press|s 6-20 20-32 32-50 48-96
+Barbell Clean And Press|s 6-34 34-42 42-58 66-98
+Barbell Clean and Jerk|3-40 40-49 48-58 57-70 w
+Push Jerk|s 17-28 28-38 33-45 45-98
+Barbell Snatch|s 6-20 20-30 28-40 42-97
+Snatch Pull|s 6-34 34-44 42-50 50-94
+Single Arm Dumbbell Snatch|s 4-24 22-34 32-42 45-97
+Dumbbell Single Arm Clean And Press|s 3-24 22-34 36-55 67-97
+Burpee|0-18 16-30 28-55 55-85 82-99
+Squat Thrusts|0-20 20-48 52-72 72-99 w
+Devil Press|0-36 36-52 52-62 60-76 82-99
+Man Maker|0-12 10-57 57-78 78-88 88-100
+Dumbbell Turkish Get-Up|s 1-16 16-30 30-48 52-99
+Dumbbell Windmill|s s o f b
+Wall Ball|s 75-98 2-38 60-98
+Medicine Ball Throw|s s 10-32 30-42 w
+Vertical Jump|s 13-30 33-56 56-76 76-95
+Jump Squats|s 60-98 4-42 42-95 w
+Pogo Hops|s w w w w
+Tuck Jump|s 12-30 33-55 55-75 75-98
+Snap Down Landing|s 31-44 f f w
+Jumping Jack|s 3-50 50-97 w
+Jump Rope|s w w w w
+Box Jump|s 9-24 26-46 50-90 w
+Broad Jump|s 4-14 16-34 34-44 44-100
+Single Leg Hop|s 4-46 46-96 w w
+Timed Side Hop Test|s s w w w
+Skater Bound|s 3-47 40-53 53-97 w
+2-to-1 Landing|0-28 26-38 34-44 40-60 w
+Suspension Row|s s o fb
+Suspension Biceps Curl|s s o fb
+Suspension Face Pull|s s o fb
+Suspension Y Raise|s s o fb w
+Suspension Power Pull|s s o b w
+Suspension Squat|s s o f b
+Suspension Squat Row|s o b b o
+Suspension Assisted Hip Hinge|s s o f b
+Suspension Assisted Lateral Lunge|s o o f b
+Suspension Assisted Reverse Lunge|s o o f b
+Suspension Assisted Single Leg Squat|s s o f b
+Suspension Resisted Rotation|s s o b w
+Suspension Chest Press|s s o b w
+Suspension Chest Fly|s s o b w
+Suspension Standing Triceps Extension|s s o b
+Suspension Kneeling Rollout|s s o f b
+Suspension Chest Stretch|s s o f w
+Suspension High Plank|s s s s
+Suspension Feet Elevated Push-Up|s s o b
+Suspension Knee Tuck|s o f b
+Suspension Pike|s s o fb
+Suspension Mountain Climber|s 4-46 w w
+Suspension Body Saw|s s w w
+Suspension Inverted Shoulder Press|s s o b w
+Suspension Hamstring Curl|s s o fb
+Suspension Hip Press|s o f b
+Suspension Hamstring Stretch|s o f f
+Suspension Lunge|s s o b w
+Suspension Sprinter Start|s s o fb w
+Suspension Half Kneeling Hip Flexor Stretch|s s o f
+Suspension Side Plank|s s s s
+Suspension Burpee|s 0-46 w 52-98 w
+90/90 Hip Switches|s s o fb w
+Pilates Mermaid|s s o fb
+Knee Flexion Extension Range of Motion|s o f b w
+Supine Overhead Shoulder Flexion Test|s s o f w
+Abdominals Stretch Variation One|s o f f w
+Abdominals Stretch Variation Two|s s o f w
+Abdominals Stretch Variation Three|s o f f
+Abdominals Stretch Variation Four|s s o f
+Thomas Test Hip Extension|s s o f w
+Thoracic Extension over Foam Roller|s s o fb w
+Open Book Rotation|s o f fb
+Cat Camel|s b o w
+Quadruped Thoracic Rotation|s s o fb
+Frog Rock Backs|s s o fb
+Prone Press Up Spinal Extension|s s o fb w
+Half Kneeling Hip Flexor Rock|s s o fb w
+Banded Ankle Dorsiflexion Mobilization|s s o fb
+Knee to Wall Ankle Dorsiflexion Test|s o w f w
+Adductor Groin Stretch|s o f f
+Leg Swings (Front to Back)|s s w w w
+Single Leg Balance|s s s s s
+Walking Knee Hugs|s o f 31-75
+Standing Wall Shoulder Opening Stretch|s o f f
+Spiderman Stretch|s 0-21 21-33 21-33 33-70
+World’s Greatest Stretch|0-18 18-30 30-60 64-92 w
+Seated Ankle Circles|s w w w
+Seated Chin Tuck Neck Retraction|s o f b w
+Seated Lateral Neck Flexion Hold|s o f f
+Seated Pelvic Tilt Anterior Posterior|s b o w
+Seated Shoulder Rolls Scapular Retraction|s w f w
+Seated Thoracic Extension Chest Opener|s s o fb
+Seated Wrist Extensor Stretch|s o f f
+Seated Wrist Flexor Stretch|s o f f
+Seated Hip Rotation Range Test|s w w w w
+Neck Curl|s o fb w
+Neck Extension|f b o w
+Heel and Toe Walks|52-98 2-48 w w
+Treadmill Run|s w w w w
+Incline Treadmill Walk|s w w w w
+Long Run|w w w w w
+High Knees Running|s w w w w
+Bounds|w 0-50 w w w
+Hiking|w w w w w
+Lunge Sprint|s s 14-38 70-95 w
+Indoor Cycling (Spin Bike)|s s w w w
+Assault Bike|s s w w w
+Elliptical|s w w w w
+Stair Climber|s w w w w
+Steady-State Rowing Machine|s 3-28 22-36 40-91 w
+Ski Erg|s s 4-30 22-49 50-98
+Battle Ropes|s s w w w
+Sled Push/Pull|s s w w w
+Sled Pull|s s w w w
+Shadow Boxing|s s 0-28 w w
+Freestyle Swim|s w w w w
+Swim Pull Drill|s s w w w
+Swim Kick Drill|s s w w w
+Backstroke Swim|s w w w w
+Breaststroke Swim|s 1-35 30-50 50-80 80-100
+Butterfly Swim|w w w w w

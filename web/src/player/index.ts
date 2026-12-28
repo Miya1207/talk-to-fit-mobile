@@ -27,9 +27,13 @@ export interface PlayerOptions {
   onMuscle?: (muscle: number) => void
   /** The side the camera looks from, in degrees from -180 to 180, and whether the body turns by itself. */
   onTurn?: (degrees: number, turning: boolean) => void
+  /** The part chosen with `repeat` was shown once more. */
+  onRepeat?: () => void
 }
 
 const FOV = 6
+/** Seconds that a part of a movement rests before it, after it, and as a held pose; and its speed. */
+const [BEFORE, AFTER, HELD, SLOW] = [0.4, 0.9, 1.5, 0.6]
 const GOOD = 0x03d173
 const BAD = 0xff2417
 const STEEL = [0xd4dcde, 0xbac1c2]
@@ -77,11 +81,12 @@ export class ExercisePlayer {
   private weights: Weights = { good: 1 }
   private change: { from: Weights; to: string; time: number } | null = null
   private move: { from: View; to: View; time: number } | null = null
-  private home: View | null = null
+  private start: View | null = null
   private opacity: number[] = []
   private muscle = 0
   private mistake: Mistake | null = null
   private wrong = false
+  private part: { from: number; to: number; whole: boolean; rest: number } | null = null
   speed = 1
 
   constructor(
@@ -189,13 +194,13 @@ export class ExercisePlayer {
     this.clock = 0
     this.last = 0
     this.weights = { good: 1 }
-    this.change = this.move = this.mistake = null
+    this.change = this.move = this.mistake = this.part = null
     this.wrong = false
     this.muscle = 0
     this.opacity = opacity.map((o) => 0.8 * o)
-    this.home = this.view(clip.header.camera)
+    this.start = this.view(clip.header.camera)
     this.controls.autoRotate = !still()
-    this.look(this.home)
+    this.look(this.start)
     this.draw()
     this.repaint()
     this.wake()
@@ -211,6 +216,11 @@ export class ExercisePlayer {
     this.camera.position.copy(this.controls.target).add(from)
     this.controls.update()
     this.wake()
+  }
+
+  /** Look from the usual side again. */
+  home() {
+    if (this.start) this.go(this.start)
   }
 
   /** Let the body turn by itself, or stop it. */
@@ -234,6 +244,15 @@ export class ExercisePlayer {
     this.clock = ((Math.round(frame) % this.frames) + this.frames) % this.frames
     this.draw()
     this.wake()
+  }
+
+  /** Repeat one part of the movement, slowly and with a rest at its end: a frame to hold, [from, to], or -1 for all of it. Null ends this. */
+  repeat(part: number | number[] | null) {
+    if (!this.frames) return
+    const whole = part === -1
+    const [from, to] = whole ? [0, this.frames - 1] : Array.isArray(part) ? part : [part ?? 0, part ?? 0]
+    this.part = part === null ? null : { from, to, whole, rest: from === to ? HELD : BEFORE }
+    if (part !== null) this.seek(from)
   }
 
   /** Show one muscle, or all of them with 0. */
@@ -261,7 +280,7 @@ export class ExercisePlayer {
     }
     if (place) {
       const guide = mistake && this.loaded.skin.clip.header.guides?.[mistake.id]
-      const view = guide ? this.view(guide) : this.home
+      const view = guide ? this.view(guide) : this.start
       if (view) this.go(view)
     }
     this.repaint()
@@ -422,7 +441,8 @@ export class ExercisePlayer {
       if (this.running) {
         const before = this.frame
         const rush = this.loaded.skin.rushes ? (this.weights.tempo ?? 0) : 0
-        this.clock = (this.clock + dt * this.fps * this.speed * (1 + rush)) % this.frames
+        if (this.part) this.playPart(this.part, dt)
+        else this.clock = (this.clock + dt * this.fps * this.speed * (1 + rush)) % this.frames
         stale ||= before !== this.frame
       }
       if (stale) this.draw()
@@ -433,6 +453,27 @@ export class ExercisePlayer {
     this.options.onTurn?.(THREE.MathUtils.radToDeg(Math.atan2(x, z)), this.controls.autoRotate)
     if (this.loaded && (this.running || this.change || this.move)) this.wake()
     else this.last = 0
+  }
+
+  private playPart(part: NonNullable<typeof this.part>, dt: number) {
+    if (part.rest > 0) {
+      part.rest -= dt
+      if (part.rest > 0) return
+      if (this.clock < part.to) return
+      // The rest after the end is over, or the held pose was shown long enough.
+      this.clock = part.from
+      part.rest = part.from === part.to ? HELD : BEFORE
+      this.options.onRepeat?.()
+      return
+    }
+    this.clock += dt * this.fps * this.speed * (part.whole ? 1 : SLOW)
+    if (part.whole && this.clock >= this.frames) {
+      this.clock %= this.frames
+      this.options.onRepeat?.()
+    } else if (!part.whole && this.clock >= part.to) {
+      this.clock = part.to
+      part.rest = AFTER
+    }
   }
 
   private view({ center, from, height, width }: Framing): View {
@@ -465,10 +506,10 @@ export class ExercisePlayer {
     this.camera.updateProjectionMatrix()
     const header = this.loaded?.skin.clip.header
     if (header) {
-      this.home = this.view(header.camera)
+      this.start = this.view(header.camera)
       const guide = this.mistake && header.guides?.[this.mistake.id]
       this.move = null
-      this.look(guide ? this.view(guide) : this.home)
+      this.look(guide ? this.view(guide) : this.start)
     }
     this.wake()
   }

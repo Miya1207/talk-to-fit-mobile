@@ -57,7 +57,7 @@ npm run site   # 构建到 docs/，GitHub Pages 从这里发布
 
 界面文字直接写中文，英文在 `web/src/en.json`，构建时由 `web/i18n-plugin.ts` 自动对应；漏翻会在测试里报错。每个动作需要什么器械在 `web/src/gear.json`，由 `scripts/gear.py` 生成；器械图片来自网站自己的 3D 模型。
 
-动作步骤写在 `scripts/steps/*.txt`，由 `scripts/steps.py` 生成 `web/src/steps`。
+动作步骤写在 `scripts/steps/*.txt`，由 `scripts/steps.py` 生成 `web/src/steps`。每一步对应动画的哪一段，写在 `scripts/steps/phases*.txt`，由 `scripts/play.py` 生成。
 
 `docs/d` 里的动作数据由 `scripts/pack.py` 从原项目的 `data` 文件夹打包而来。
 
