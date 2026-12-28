@@ -30,6 +30,26 @@ const GAP: [string, string] = ['连续练与隔天练的试验 2018', 'https://p
 const IPHONE = ['用 Safari 打开这个网页', '点“分享”按钮（方框加向上的箭头）', '选“添加到主屏幕”，再点“添加”', '以后都从主屏幕的图标打开']
 const ANDROID = ['用 Chrome 打开这个网页', '点右上角的 ⋮ 菜单', '选“添加到主屏幕”或“安装应用”', '以后都从主屏幕的图标打开']
 
+const MAIL = 'shiye428@gmail.com'
+/** The last thing on the page: ways to thank the author, and to write to her. */
+const support = () => {
+  const code = (name: string, file: string) => {
+    const src = `./pay/${file}.jpg`
+    return h('figure', {}, h('img', { src, alt: `${name}收款码`, width: 720, loading: 'lazy' }), h('a', { href: src, download: `${name}收款码.jpg` }, `保存${name}码`))
+  }
+  return h(
+    'section',
+    { className: 'card', id: 'support' },
+    h('h2', {}, '☕ 请作者喝杯咖啡'),
+    h('p', {}, '这个网页由我一个人维护，所有功能都免费。如果它帮到了你，欢迎随意打赏，支持一下作者，多少都是鼓励！'),
+    h('p', {}, '如果支持的人多，我会租一台云服务器，部署本地大模型，让大家不用自己填密钥，也能免费用上 AI 功能。'),
+    h('div', { className: 'codes' }, code('微信', 'wechat'), code('支付宝', 'alipay')),
+    h('p', { className: 'quiet' }, '用手机看的话：先保存图片，再打开微信或支付宝的“扫一扫”，从相册里选这张图。打赏完全自愿，不打赏也能用全部功能。'),
+    h('h3', {}, '有改进意见？'),
+    h('p', {}, '遇到问题，或想要新功能，都欢迎写邮件告诉我：', h('a', { href: `mailto:${MAIL}?subject=${encodeURIComponent('3D 健身计划：改进意见')}` }, MAIL)),
+  )
+}
+
 export function drawGuide(root: HTMLElement, open: (view: 'plan' | 'library') => void) {
   const install = installed()
     ? h('p', { className: 'hint good' }, '✓ 你已经是从主屏幕打开的，这一步不用做了。')
@@ -201,6 +221,7 @@ export function drawGuide(root: HTMLElement, open: (view: 'plan' | 'library') =>
         h('p', {}, '训练中胸痛、头晕或关节刺痛，请立刻停下。症状不缓解，请马上就医。'),
       ),
       h('p', { className: 'quiet' }, '非官方作品。3D 动作来自开源项目 TalktoFit 3D Exercises。', h('a', { href: './licenses.txt' }, '查看许可证')),
+      support(),
     ),
   )
 }

@@ -1121,3 +1121,27 @@ select {
 .safe b {
   font-size: 18px;
 }
+.codes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  align-items: start;
+  margin: 12px 0;
+}
+.codes figure {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  text-align: center;
+}
+.codes img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+#support a {
+  color: inherit;
+  overflow-wrap: anywhere;
+}
