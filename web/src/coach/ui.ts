@@ -1,6 +1,6 @@
 import type { Program } from '../plan/db'
 import { minutes } from '../plan/generate'
-import { ask, h, note, remember, remembered } from '../plan/ui'
+import { ask, h, note, remember, remembered, WEEK } from '../plan/ui'
 import { allowed, prompt, readPlan, type Draft, type Entry, type Facts } from './plan'
 import { complete, loadService, QWEN, type Service } from './service'
 
@@ -150,7 +150,7 @@ export function aiPlan(facts: Facts, byEnglish: Map<string, Entry>, check: (prog
         h(
           'details',
           { className: 'card', open: i === 0 },
-          h('summary', {}, h('b', {}, `周${'日一二三四五六'[p.weekdays![i]]}　${d.name}`), h('small', {}, ` 约 ${minutes(d.exercises, (e) => e.maxSets)} 分钟以内`)),
+          h('summary', {}, h('b', {}, `${WEEK[p.weekdays![i]]}　${d.name}`), h('small', {}, ` 约 ${minutes(d.exercises, (e) => e.maxSets)} 分钟以内`)),
           ...d.exercises.map((e) => h('div', { className: 'row' }, h('span', {}, e.name), h('span', { className: 'quiet' }, `${e.startSets === e.maxSets ? e.startSets : `${e.startSets}→${e.maxSets}`} 组 × ${e.repMin}–${e.repMax}`))),
         ),
       ),

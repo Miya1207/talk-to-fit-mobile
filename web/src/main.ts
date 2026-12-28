@@ -3,9 +3,12 @@ import { bindRest, startPlanner } from './plan/ui'
 import { startDiet } from './diet/ui'
 import { drawGuide } from './guide'
 import { me, startMe } from './me/ui'
+import { lang, translatePage } from './i18n'
 import zh from './zh.json'
+import { FIRST, needText, THINGS, thingsOf, tiles, wordsOf, type Thing } from './gear'
 
-const translate = (text: string) => (zh as Record<string, string>)[text] ?? text
+const translate = (text: string) => (lang === 'en' ? text : ((zh as Record<string, string>)[text] ?? text))
+translatePage()
 
 interface Exercise {
   id: string
@@ -16,6 +19,8 @@ interface Exercise {
   /** In the order of the clip. The hardest working muscle has a share of 1. */
   muscles: { name: string; english: string; share: number }[]
   mistakes: (Mistake & { label: string })[]
+  /** What the search looks at: the names, and those of the things that it needs. */
+  words: string
 }
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
@@ -106,7 +111,9 @@ async function open() {
   $('forms').hidden = !next.mistakes.length
   document.title = `${next.name} · TalktoFit 3D 健身动作`
   $('name').textContent = next.name
-  $('english').textContent = next.english
+  const needed = needText(next.id)
+  $('english').textContent = lang === 'en' ? '' : next.english
+  $('needs').textContent = needed ? `需要：${needed}` : '不需要器械'
   $('muscles').replaceChildren(...next.muscles.map((m, i) => chip(m.name, () => pickMuscle(muscle === i + 1 ? 0 : i + 1))))
   $('mistakes').replaceChildren(...next.mistakes.map((m) => chip(m.label, () => (mistake?.id === m.id && wrong ? show(null, false) : show(m, true)))))
   time.max = String(next.frames - 1)
@@ -216,9 +223,9 @@ function mark() {
 }
 
 function list() {
-  const words = search.value.toLowerCase().split(/\s+/)
+  const words = search.value.trim().toLowerCase().split(/\s+/)
   shown = exercises.filter(
-    (e) => words.every((w) => `${e.name} ${e.english}`.toLowerCase().includes(w)) && (!filter.value || e.muscles.some((m) => m.name === filter.value)),
+    (e) => words.every((w) => e.words.includes(w)) && (!filter.value || e.muscles.some((m) => m.name === filter.value)) && (!thing || (thing === 'none' ? !thingsOf(e.id).length : thingsOf(e.id).includes(thing))),
   )
   $('count').textContent = `${shown.length} 个动作`
   $('list').replaceChildren(
@@ -240,6 +247,30 @@ function list() {
     }),
   )
   mark()
+}
+
+/** The thing that the list is limited to. */
+let thing: Thing | 'none' | '' = ''
+const opened = new Set([FIRST])
+function pickThing() {
+  const dialog = document.createElement('dialog')
+  dialog.className = 'tall'
+  const choose = (next: typeof thing) => {
+    thing = next
+    $('thing').textContent = thing === 'none' ? '徒手' : thing ? THINGS[thing] : '全部器械'
+    $('thing').setAttribute('aria-pressed', String(Boolean(thing)))
+    dialog.close()
+    list()
+  }
+  const title = document.createElement('h2')
+  title.textContent = '按器械找动作'
+  const used = new Set(exercises.flatMap((e) => thingsOf(e.id)))
+  const close = chip('关闭', () => dialog.close())
+  close.className = 'plain'
+  dialog.append(title, chip('全部器械', () => choose('')), chip('徒手，不用器械', () => choose('none')), ...tiles((t) => used.has(t), (t) => t === thing, choose, opened), close)
+  dialog.onclose = () => dialog.remove()
+  document.body.append(dialog)
+  dialog.showModal()
 }
 
 function step(by: number) {
@@ -274,6 +305,7 @@ $('spin').onclick = () => {
 }
 $<HTMLSelectElement>('speed').onchange = (e) => (player.speed = Number((e.target as HTMLSelectElement).value))
 search.oninput = filter.onchange = list
+$('thing').onclick = pickThing
 for (const b of document.querySelectorAll<HTMLElement>('[data-sex]')) {
   b.onclick = () => (location.hash = place(current!.id, b.dataset.sex!))
 }
@@ -329,10 +361,11 @@ fetch('./d/catalog.json')
         m.name = translate(m.name)
       }
       for (const m of e.mistakes) m.label = translate(m.label)
+      e.words = `${e.name} ${e.english} ${(zh as Record<string, string>)[e.english] ?? ''} ${wordsOf(e.id)}`.toLowerCase()
     }
     exercises = all
     player.library.order = new Map(all.map((e, i) => [e.id, i]))
-    for (const name of [...new Set(all.flatMap((e) => e.muscles.map((m) => m.name)))].sort((a, b) => a.localeCompare(b, 'zh'))) filter.add(new Option(name))
+    for (const name of [...new Set(all.flatMap((e) => e.muscles.map((m) => m.name)))].sort((a, b) => a.localeCompare(b, lang))) filter.add(new Option(name))
     list()
     // The guide is the front page. Only a link from someone else opens the library, not the address left from last time.
     view(location.hash.length > 1 && location.hash.slice(1) !== remembered() ? 'library' : 'guide')

@@ -1,4 +1,5 @@
-import foods from '../foods.json'
+import foods from './foods'
+import { lang, locale } from '../i18n'
 import { db, type Eaten, type OwnFood } from '../plan/db'
 import { me } from '../me/ui'
 import { local, plus } from '../plan/recovery'
@@ -11,7 +12,8 @@ import { daily, forDay, loadOf, menu, plain, portionOf, type Load } from './day'
 import { advise, measure, targets, trend, type DietGoal, type Profile } from './targets'
 
 type Per100 = [number, number, number, number]
-type Food = { name: string; per100: Per100; portions: [string, number][]; group: string; own?: OwnFood }
+/** `both` is the name in both languages, for the search. */
+type Food = { name: string; both?: string; per100: Per100; portions: [string, number][]; group: string; own?: OwnFood }
 
 const MEALS: Record<Eaten['meal'], string> = { breakfast: '早餐', lunch: '午餐', dinner: '晚餐', snack: '加餐' }
 const GOALS: Record<DietGoal, string> = { gain: '增肌、长力量', keep: '保持体重', cut: '减脂' }
@@ -22,7 +24,7 @@ const ACTIVITY: [number, string][] = [
   [2, '体力工作，或每天大量训练'],
 ]
 /** "3 个" for three times "1 个", "半盒 × 2" for others. */
-const amountOf = (label: string, times: number) => (/^1 /.test(label) ? label.replace(/^1/, String(times)).replace(/（.*?）/g, '') : times > 1 ? `${label} × ${times}` : label)
+const amountOf = (label: string, times: number) => (lang === 'en' ? (times > 1 ? `${times} × ${label.replace(/^1 | ?\(.*?\)/g, '')}` : label) : /^1 /.test(label) ? label.replace(/^1/, String(times)).replace(/（.*?）/g, '') : times > 1 ? `${label} × ${times}` : label)
 const round = (n: number) => Math.round(n * 10) / 10
 const mealNow = (): Eaten['meal'] => {
   const hour = new Date().getHours()
@@ -85,7 +87,7 @@ export function startDiet(root: HTMLElement) {
     const own = await db.foods.toArray()
     all = [
       ...own.map((f) => ({ name: f.name, per100: f.per100, portions: [] as [string, number][], group: '我的食物', own: f })),
-      ...foods.map((f) => ({ name: f.zh, per100: f.per100 as Per100, portions: f.portions as [string, number][], group: f.group })),
+      ...foods.map((f) => ({ name: f.zh, both: f.both, per100: f.per100 as Per100, portions: f.portions as [string, number][], group: f.group })),
     ]
     const eaten = await db.eaten.where({ date: day }).toArray()
     const profile = saved === 'track' ? null : saved
@@ -180,7 +182,7 @@ export function startDiet(root: HTMLElement) {
       if (local(next) <= local()) day = local(next)
       void draw()
     }
-    const title = day === local() ? '今天' : new Date(`${day}T12:00:00`).toLocaleDateString('zh-CN', { month: 'long', day: 'numeric', weekday: 'short' })
+    const title = day === local() ? '今天' : new Date(`${day}T12:00:00`).toLocaleDateString(locale, { month: 'long', day: 'numeric', weekday: 'short' })
     return h('div', { className: 'days' }, h('button', { ariaLabel: '前一天', onclick: () => move(-1) }, '‹'), h('b', {}, title), h('button', { ariaLabel: '后一天', disabled: day === local(), onclick: () => move(1) }, '›'))
   }
 
@@ -357,7 +359,7 @@ export function startDiet(root: HTMLElement) {
     const results = h('div', { className: 'results' })
     const fill = () => {
       const words = box.value.trim().toLowerCase().split(/\s+/)
-      const found = all.filter((f) => words.every((w) => f.name.toLowerCase().includes(w) || f.group.includes(w)))
+      const found = all.filter((f) => words.every((w) => `${f.both ?? f.name} ${f.group}`.toLowerCase().includes(w)))
       results.replaceChildren(
         ...found.map((f) => h('button', { className: 'item', onclick: () => { dialog.close(); portion(f) } }, h('span', {}, f.name, h('small', {}, ` ${f.group}`)), h('span', {}, `${Math.round(f.per100[0])} 千卡`, h('small', {}, '每 100 克')))),
       )

@@ -5,6 +5,7 @@ import { choices, GOALS, isSport, shape, SLOTS, SPORT, type Wish } from '../plan
 import { layout, type Pace } from '../plan/recovery'
 import { ENOUGH, GROUPS, POWER, type Worked } from '../plan/volume'
 import { lines, objectIn } from './service'
+import { THINGS } from '../gear'
 
 export type Entry = Worked & { name: string; english: string }
 export interface Facts {
@@ -27,7 +28,7 @@ export interface Facts {
 export function allowed(wish: Wish, byEnglish: Map<string, Entry>) {
   const list = new Map<string, { entry: Entry; slot: string }>()
   for (const slot of Object.keys(SLOTS)) {
-    const names = [...choices(slot, wish), ...(wish.gear === 'gym' ? choices(slot, { ...wish, gear: 'dumbbell' }) : []), ...(wish.gear === 'gym' ? (GENTLE[slot] ?? []) : [])]
+    const names = wish.have ? choices(slot, wish) : [...choices(slot, wish), ...(wish.gear === 'gym' ? choices(slot, { ...wish, gear: 'dumbbell' }) : []), ...(wish.gear === 'gym' ? (GENTLE[slot] ?? []) : [])]
     for (const name of names) {
       const entry = byEnglish.get(name)
       if (entry && !list.has(entry.id) && !hardOn(name, wish.avoid ?? [])) list.set(entry.id, { entry, slot })
@@ -37,7 +38,7 @@ export function allowed(wish: Wish, byEnglish: Map<string, Entry>) {
 }
 
 const STYLE: Record<string, string> = { auto: '由你决定', parts: '分部位', full: '全身', half: '上下肢分开', ppl: '推拉腿', custom: '自选部位' }
-const DAYS = '日一二三四五六'
+const DAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
 
 export function prompt(f: Facts, list: ReturnType<typeof allowed>): string {
   const w = f.wish
@@ -50,10 +51,10 @@ export function prompt(f: Facts, list: ReturnType<typeof allowed>): string {
     `目标：${GOALS[w.goal]}`,
     isSport(w.goal) && `${SPORT[w.goal].about}本人每周练这项运动 ${{ 1: '0–2', 3: '3–4', 5: '5 次以上' }[w.play ?? 1]} 次，力量训练是辅助，不要练到影响运动本身`,
     `每周 ${w.days} 天，每次最多 ${w.time} 分钟`,
-    `器械：${{ gym: '健身房', dumbbell: '只有哑铃', body: '徒手，最好有单杠' }[w.gear]}`,
+    w.have ? `手边只有这些器材：${w.have.map((t) => THINGS[t]).join('、') || '什么都没有，只能徒手'}` : `器械：${{ gym: '健身房', dumbbell: '只有哑铃', body: '徒手，最好有单杠' }[w.gear]}`,
     `经验：${{ new: '不到半年', some: '半年到两年', much: '两年以上' }[w.level]}`,
     !isSport(w.goal) && `喜欢的分法：${STYLE[w.style]}`,
-    w.weekdays.length === w.days && `能练的日子：周${w.weekdays.map((d) => DAYS[d]).join('、周')}`,
+    w.weekdays.length === w.days && `能练的日子：${w.weekdays.map((d) => DAYS[d]).join('、')}`,
     !f.private && `恢复速度：${{ slow: '偏慢', normal: '一般', fast: '偏快' }[f.pace]}；睡眠：${w.sleep === 'poor' ? '经常不到 6 小时' : '7 小时左右'}`,
     f.body && `${f.body.sex === 'male' ? '男' : '女'}，${f.body.age} 岁，${f.body.height} 厘米，${f.body.weight} 公斤`,
     f.notes.length && `身体情况带来的要求（必须遵守）：${f.notes.join(' ')}`,

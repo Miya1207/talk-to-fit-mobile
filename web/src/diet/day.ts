@@ -1,4 +1,4 @@
-import foods from '../foods.json'
+import foods from './foods'
 import type { Program, Session } from '../plan/db'
 import { local } from '../plan/recovery'
 import type { Targets } from './targets'
@@ -54,12 +54,12 @@ export const DAILY = {
 }
 export const NAMES = { protein: 1, carbs: 2 } as const
 export const daily = (key: keyof typeof DAILY) => pick(DAILY[key])
-export const plain = (name: string) => name.replace(/（.*?）/g, '')
+export const plain = (name: string) => name.replace(/（.*?）| ?\(.*?\)/g, '')
 
 /** What one usual portion holds. */
 export function portionOf(food: Food, key: keyof typeof DAILY) {
   const [label, grams] = food.portions[0] as [string, number]
-  return { label: label.replace(/（.*?）|中等/g, ''), grams, holds: Math.round((food.per100[NAMES[key]] * grams) / 100) }
+  return { label: label.replace(/（.*?）|中等| ?\(.*?\)|medium /g, ''), grams, holds: Math.round((food.per100[NAMES[key]] * grams) / 100) }
 }
 
 /** One way to fill what is missing with everyday food; `turn` changes it from day to day. */

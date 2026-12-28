@@ -1,6 +1,7 @@
 import { SITES, type Site } from '../body/pain'
 import { db } from '../plan/db'
 import { local } from '../plan/recovery'
+import { languageButton } from '../i18n'
 import { h, remember, remembered } from '../plan/ui'
 import { CONDITIONS, loadMe, rulesFor, type Condition, type Me } from './rules'
 
@@ -40,6 +41,7 @@ export function startMe(root: HTMLElement, open: (view: 'plan' | 'library' | 'di
     const r = rulesFor(m)
     const about = [m.sex === 'male' ? '男' : '女', `${m.age} 岁`, m.height && `${m.height} 厘米`, m.weight && !m.conditions.includes('eating') && `${m.weight} 公斤`].filter(Boolean).join(' · ')
     show(
+      languageButton(),
       h('h1', {}, '我的情况'),
       h('p', { className: 'quiet' }, about),
       safe(),
@@ -117,6 +119,7 @@ export function startMe(root: HTMLElement, open: (view: 'plan' | 'library' | 'di
     }
     health()
     show(
+      languageButton(),
       h('h1', {}, old ? '修改我的情况' : '先说说你的情况'),
       h('p', { className: 'quiet' }, '大约 1 分钟。训练计划和饮食建议都会按它调整。'),
       safe(),

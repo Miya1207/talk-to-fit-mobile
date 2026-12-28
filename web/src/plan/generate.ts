@@ -2,6 +2,8 @@ import type { Exercise, Program } from './db'
 import { GENTLE, hardOn, type Site } from '../body/pain'
 import { isSport, SPORT, type Sport } from './sports'
 import { layout, type Pace } from './recovery'
+import { canDo, type Thing } from '../gear'
+import { isBodyweight } from './training'
 import { credit, ENOUGH, fill, GROUPS, often, POWER, weekly, type Group, type Worked } from './volume'
 
 export type Goal = 'muscle' | 'strength' | 'fat' | Sport
@@ -11,6 +13,8 @@ export type Level = 'new' | 'some' | 'much'
 export interface Wish {
   goal: Goal
   gear: Gear
+  /** The things at hand, when the person picked them one by one. Then `gear` does not matter. */
+  have?: Thing[]
   level: Level
   days: number
   style: Style
@@ -85,6 +89,38 @@ export const SLOTS: Record<string, { label: string; big?: boolean } & Record<Gea
   grip: { label: '小臂', gym: ['Dumbbell Wrist Curl', 'Dumbbell Wrist Extension'], dumbbell: ['Dumbbell Wrist Curl', 'Dumbbell Wrist Extension'], body: ['Towel Isometric Curls'] },
   core: { label: '核心', gym: ['Kneeling Cable Crunch', 'Hanging Knee Raises', 'Cable Pallof Press', 'Dead Bug'], dumbbell: ['Dumbbell Russian Twist', 'Reverse Crunch', 'Dead Bug'], body: ['Reverse Crunch', 'Dead Bug', 'Bicycle Crunches', 'Hanging Knee Raises'] },
 }
+
+/** For people who pick their things one by one: more ways to train a slot, best first. */
+const ALSO: Record<string, string[]> = {
+  squat: ['Kettlebell Goblet Squat', 'Belt Squat', 'Band Squat', 'Suspension Squat'],
+  hinge: ['Kettlebell Romanian Deadlift', 'Kettlebell Sumo Deadlift', 'Smith Machine Sumo Romanian Deadlift', 'Band Romanian Deadlift'],
+  glute: ['Kettlebell Hip Thrust', 'Barbell Glute Bridge', 'Glute Kickback Machine', 'Band Pull Through', 'Suspension Hip Press', 'Band Glute Bridge'],
+  lunge: ['Barbell Reverse Lunge', 'Smith Machine Bulgarian Split Squat', 'Kettlebell Walking Lunges', 'Suspension Lunge'],
+  ham: ['Band Leg Curl', 'Suspension Hamstring Curl'],
+  calf: ['Smith Machine Calf Raise', 'Kettlebell Calf Raise'],
+  chest: ['Barbell Floor Press', 'Kettlebell Floor Press', 'Cable Chest Press', 'Suspension Chest Press'],
+  upperchest: ['Smith Machine Incline Bench Press', 'Kettlebell Incline Bench Press', 'Cable Incline Bench Press'],
+  shoulder: ['Smith Machine Seated Overhead Press', 'Two Arm Kettlebell Military Press', 'Cable Overhead Press', 'Band Overhead Press'],
+  pulldown: ['Machine Pulldown', 'Band Kneeling Pulldown', 'Band Seated Pulldown'],
+  row: ['Hammer Strength Iso-Lateral Row', 'Machine Neutral Row', 'Chest-Supported T-Bar Row', 'Kettlebell Row', 'Cable Single Arm Neutral Grip Row', 'Smith Machine Bent-Over Row', 'Band Row', 'Suspension Row', 'Backpack Row'],
+  fly: ['Suspension Chest Fly'],
+  straight: ['Band Pullover', 'Prone Y T Raises'],
+  side: ['Band Lateral Raise'],
+  rear: ['Band High Face Pull', 'Suspension Face Pull'],
+  biceps: ['Barbell Curl', 'EZ Bar Preacher Curl', 'Machine Preacher Curl', 'Kettlebell Curl', 'Band Curl', 'Suspension Biceps Curl', 'Backpack Curls'],
+  triceps: ['Barbell Skullcrusher', 'Machine Tricep Extension', 'Parallel Bar Dips', 'Band Tricep Kickbacks', 'Suspension Standing Triceps Extension'],
+  clean: ['Kettlebell Swing'],
+  cuff: ['Band External Rotation'],
+  twist: ['Pallof Press', 'Band Wood Chopper'],
+  core: ['Machine Crunch', 'Decline Crunch', 'Suspension Knee Tuck'],
+}
+/** Every name that a plan can use, to show only the things that matter. */
+export const NAMES = [...new Set([...Object.values(SLOTS).flatMap((s) => [...s.gym, ...s.dumbbell, ...s.body]), ...Object.values(ALSO).flat(), ...Object.values(GENTLE).flat()])]
+
+/** The id of an English name, as in the catalog. */
+export const idOf = (name: string) => name.toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+/** Whether the things at hand are enough for an exercise. */
+export const hasFor = (name: string, wish: Pick<Wish, 'gear' | 'have'>) => (wish.have ? canDo(idOf(name), wish.have) : fits(name, wish.gear))
 
 const FULL = [
   ['全身 A', 'squat chest row ham side core'],
@@ -177,14 +213,16 @@ const FREE = /dumbbell|floor press/i
 const GYM = /barbell|machine|cable|smith|press$|pulldown|leg curl \(|seated leg curl|lying leg curl|pec deck|landmine|belt squat|leg press|leg extension|ball/i
 const fits = (name: string, gear: Gear) => gear === 'gym' || (gear === 'dumbbell' && FREE.test(name)) || !(FREE.test(name) || GYM.test(name))
 
-export function choices(slot: string, wish: Pick<Wish, 'gear' | 'level' | 'avoid' | 'soft' | 'calm' | 'careful'>) {
+export function choices(slot: string, wish: Pick<Wish, 'gear' | 'have' | 'level' | 'avoid' | 'soft' | 'calm' | 'careful'>) {
   if (wish.calm && POWER.has(slot)) return []
   // Slow lowering of the whole body is too hard for a careful start.
-  let names = SLOTS[slot === 'nordic' && wish.careful ? 'ham' : slot][wish.gear]
+  const own = slot === 'nordic' && wish.careful ? 'ham' : slot
+  let names = SLOTS[own][wish.gear]
+  if (wish.have) names = [...new Set([...SLOTS[own].gym, ...SLOTS[own].dumbbell, ...(ALSO[own] ?? []), ...SLOTS[own].body])].filter((n) => hasFor(n, wish))
   if (slot === 'jump' && wish.level === 'new') names = ['Snap Down Landing', ...names]
   if (wish.avoid?.length) {
     // The gentle ones first, since they were chosen for this.
-    const gentle = (GENTLE[slot] ?? []).filter((n) => fits(n, wish.gear))
+    const gentle = (GENTLE[slot] ?? []).filter((n) => hasFor(n, wish))
     const calm = (n: string) => !hardOn(n, wish.avoid!)
     names = names.every(calm) ? names : [...new Set([...names.filter(calm), ...gentle.filter(calm)])]
   }
@@ -215,31 +253,37 @@ const AGAIN: [Group, string, string][] = [['quad', 'squat', '大腿前侧'], ['h
 
 export const GOALS: Record<Goal, string> = { muscle: '增肌', strength: '力量', fat: '减脂', ...(Object.fromEntries(Object.entries(SPORT).map(([k, s]) => [k, s.label])) as Record<Sport, string>) }
 
+/** Exercises without a weight, by id. */
+const byName = new Map(NAMES.map((n) => [idOf(n), isBodyweight(n)]))
+
 type Look = (english: string) => (Worked & { name: string }) | undefined
 
 function build(plan: string[][], wish: Wish, find: Look, picked: Map<string, Worked>) {
   const used: Record<string, number> = {}
+  const all = (slot: string) => choices(slot, wish).flatMap((n) => find(n) ?? [])
+  // With things of all kinds, light exercises get more repetitions than those with a weight.
+  const reps = (slot: string, id: string) => shape(slot, wish.have ? { ...wish, gear: byName.get(id) ? 'body' : 'gym' } : wish)
   return plan.map(([name, slots]) => {
     const today = new Set<string>()
     const exercises: Exercise[] = []
     for (const slot of slots.split(' ')) {
-      const all = choices(slot, wish).map(find).filter((e) => e !== undefined)
+      const some = all(slot)
       const start = used[slot] ?? 0
-      const pick = all.map((_, i) => all[(start + i) % all.length]).find((e) => !today.has(e.id))
+      const pick = some.map((_, i) => some[(start + i) % some.length]).find((e) => !today.has(e.id))
       if (!pick) continue
       used[slot] = start + 1
       today.add(pick.id)
       picked.set(pick.id, pick)
-      exercises.push({ id: pick.id, name: pick.name, slot, startSets: 2, maxSets: 2, ...shape(slot, wish) })
+      exercises.push({ id: pick.id, name: pick.name, slot, startSets: 2, maxSets: 2, ...reps(slot, pick.id) })
     }
     // When much had to be left out, something else fills the day.
-    for (const slot of wish.avoid?.length || wish.calm ? ['core', 'row', 'glute', 'chest', 'ham', 'quad', 'biceps', 'side'] : []) {
+    for (const slot of wish.avoid?.length || wish.calm || wish.have ? ['core', 'row', 'glute', 'chest', 'ham', 'quad', 'biceps', 'side'] : []) {
       if (exercises.length >= 4) break
-      const pick = choices(slot, wish).map(find).find((e) => e && !today.has(e.id))
+      const pick = all(slot).find((e) => !today.has(e.id))
       if (!pick) continue
       today.add(pick.id)
       picked.set(pick.id, pick)
-      exercises.push({ id: pick.id, name: pick.name, slot, startSets: 2, maxSets: 2, ...shape(slot, wish) })
+      exercises.push({ id: pick.id, name: pick.name, slot, startSets: 2, maxSets: 2, ...reps(slot, pick.id) })
     }
     return { name, exercises }
   })

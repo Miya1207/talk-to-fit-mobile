@@ -14,16 +14,19 @@
     <meta name="description" content="680 个 3D 健身动作，可旋转、放慢，并查看常见错误。" />
     <meta name="color-scheme" content="light" />
     <link rel="icon" href="./icon-192.png" />
-    <script type="module" crossorigin src="./assets/index-CI8hYsUq.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-BeW-TeFP.css">
+    <script type="module" crossorigin src="./assets/index-HFQifDnS.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-0N3ScM1C.css">
   </head>
   <body data-view="library">
     <aside id="library">
       <header>
         <h1>3D 健身动作</h1>
         <button id="close">完成</button>
-        <input id="search" type="search" placeholder="搜索（中文或英文）" aria-label="搜索动作" autocomplete="off" />
-        <select id="muscle" aria-label="肌肉"><option value="">全部肌肉</option></select>
+        <input id="search" type="search" placeholder="搜动作或器械，如 哑铃" aria-label="搜索动作" autocomplete="off" />
+        <div class="filters">
+          <select id="muscle" aria-label="肌肉"><option value="">全部肌肉</option></select>
+          <button id="thing" aria-pressed="false" aria-haspopup="dialog">全部器械</button>
+        </div>
         <p id="count" role="status"></p>
       </header>
       <ul id="list"></ul>
@@ -39,6 +42,7 @@
         <div>
           <h2 id="name"></h2>
           <p id="english" lang="en"></p>
+          <p id="needs"></p>
           <div id="muscles" class="chips" role="group" aria-label="发力肌肉"></div>
         </div>
         <div id="side">

@@ -1145,3 +1145,78 @@ select {
   color: inherit;
   overflow-wrap: anywhere;
 }
+
+/* Things to train with, with a picture. */
+.filters {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.filters > * {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.filters button[aria-pressed='true'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--panel);
+}
+.things {
+  margin-top: 8px;
+}
+.things summary {
+  padding: 10px 2px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.things > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.things button {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 4px;
+  width: 100%;
+  min-height: 0;
+  padding: 8px 6px 10px;
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  background: var(--panel);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.25;
+}
+.things button[aria-pressed='true'] {
+  border-color: var(--good);
+  background: #e3f3ea;
+  color: var(--ink);
+}
+.things img {
+  width: 100%;
+  max-width: 120px;
+  height: auto;
+}
+#needs {
+  color: var(--quiet);
+  font-size: 13px;
+}
+.page .language {
+  justify-self: end;
+  width: auto;
+  margin-bottom: -10px;
+  min-height: 40px;
+}
+dialog button small {
+  display: block;
+  color: var(--quiet);
+}
+@media (max-width: 760px) and (max-height: 620px) {
+  #needs {
+    display: none;
+  }
+}

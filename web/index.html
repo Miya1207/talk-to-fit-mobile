@@ -21,8 +21,11 @@
       <header>
         <h1>3D 健身动作</h1>
         <button id="close">完成</button>
-        <input id="search" type="search" placeholder="搜索（中文或英文）" aria-label="搜索动作" autocomplete="off" />
-        <select id="muscle" aria-label="肌肉"><option value="">全部肌肉</option></select>
+        <input id="search" type="search" placeholder="搜动作或器械，如 哑铃" aria-label="搜索动作" autocomplete="off" />
+        <div class="filters">
+          <select id="muscle" aria-label="肌肉"><option value="">全部肌肉</option></select>
+          <button id="thing" aria-pressed="false" aria-haspopup="dialog">全部器械</button>
+        </div>
         <p id="count" role="status"></p>
       </header>
       <ul id="list"></ul>
@@ -38,6 +41,7 @@
         <div>
           <h2 id="name"></h2>
           <p id="english" lang="en"></p>
+          <p id="needs"></p>
           <div id="muscles" class="chips" role="group" aria-label="发力肌肉"></div>
         </div>
         <div id="side">

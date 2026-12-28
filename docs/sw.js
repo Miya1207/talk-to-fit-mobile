@@ -1,7 +1,7 @@
 // Makes the site work without a network. The page itself is asked for first, so updates arrive.
-const SHELL = 'fit3d-shell-056580f509a6'
+const SHELL = 'fit3d-shell-741bd7932eee'
 const DATA = 'fit3d-data-v1'
-const FILES = ["./", "manifest.webmanifest", "icon-192.png", "d/catalog.json", "d/files.json", "assets/index-BeW-TeFP.css", "assets/index-CI8hYsUq.js"]
+const FILES = ["./", "manifest.webmanifest", "icon-192.png", "d/catalog.json", "d/files.json", "assets/en-BhMev39Q.js", "assets/index-0N3ScM1C.css", "assets/index-HFQifDnS.js"]
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -26,7 +26,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url)
   if (request.method !== 'GET' || url.origin !== location.origin || !url.href.startsWith(self.registration.scope)) return
   if (request.mode === 'navigate') event.respondWith(page(request))
-  else if (/\/d\/.+\.(bin|jpg)$/.test(url.pathname)) event.respondWith(stored(request, url))
+  else if (/\/(d|gear)\/.+\.(bin|jpg|webp)$/.test(url.pathname)) event.respondWith(stored(request, url))
   else event.respondWith(caches.match(url.href).then((hit) => hit ?? fetch(request)))
 })
 
