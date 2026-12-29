@@ -31,6 +31,8 @@ export interface Wish {
   avoid?: Site[]
   /** English names of exercises that hurt right now. */
   hurt?: string[]
+  /** Parts to bring out for the looks, two at most. Set, even when empty, when that is the aim. */
+  focus?: Focus[]
   /** Times a week that the person plays the sport itself. */
   play?: 1 | 3 | 5
   /** From what the person told about themselves. */
@@ -55,6 +57,43 @@ export const PARTS: Record<Part, { label: string; slots: string }> = {
   biceps: { label: '二头', slots: 'biceps biceps' },
   triceps: { label: '三头', slots: 'triceps triceps' },
   core: { label: '核心', slots: 'core core' },
+}
+
+export type Focus = 'shoulders' | 'waist' | 'glute' | 'back' | 'chest' | 'arms' | 'legs'
+/** What gets more work, with the exercises to add in turn. `also` holds muscles that help the same look and keep their work. */
+export const FOCUS: Record<Focus, { label: string; groups: [Group, string[]][]; also?: Group[] }> = {
+  shoulders: { label: '肩练宽', groups: [['side', ['side']]], also: ['back'] },
+  waist: { label: '马甲线', groups: [['core', ['twist', 'core']]] },
+  glute: { label: '臀', groups: [['glute', ['glute', 'lunge']]] },
+  back: { label: '背', groups: [['back', ['pulldown', 'row']]] },
+  chest: { label: '胸', groups: [['chest', ['upperchest', 'fly']]] },
+  arms: { label: '手臂', groups: [['biceps', ['biceps']], ['triceps', ['triceps']]] },
+  legs: { label: '大腿', groups: [['quad', ['quad']]], also: ['ham'] },
+}
+export const shaping = (wish: Pick<Wish, 'goal' | 'focus'>) => Boolean(wish.focus?.length) && wish.goal === 'muscle'
+
+/** Adds exercises for the parts to bring out: near the start of the day, and on two or three days of the week. */
+function focused(plan: string[][], wish: Wish): string[][] {
+  if (!shaping(wish)) return plan
+  const days = plan.map(([name, slots]) => [name, slots.split(' ')] as [string, string[]])
+  for (const [group, add] of wish.focus!.flatMap((f) => FOCUS[f].groups)) {
+    const count = (slots: string[]) => slots.filter((s) => add.includes(s)).length
+    const n = days.length
+    // Up to three days a week there is a day of rest between them anyway.
+    const hold = n <= 3 ? [...days.keys()] : [...days.keys()].filter((i) => count(days[i][1]) > 0)
+    for (let i = 0; hold.length < 2 && i < n; i++) if (hold.every((d) => Math.min((d - i + n) % n, (i - d + n) % n) > 1)) hold.push(i)
+    let turn = 0
+    const put = (i: number) => {
+      const slot = add[turn++ % add.length]
+      const slots = days[i][1]
+      // After the first big lift. The core stays at the end, it holds the body during the others.
+      slots.splice(group === 'core' ? slots.length : 1, 0, slot)
+    }
+    for (const i of hold) if (!count(days[i][1])) put(i)
+    const want = Math.ceil(aim(wish, group, 1) / MOST[wish.level].exercise[1])
+    for (let total = hold.reduce((s, i) => s + count(days[i][1]), 0); total < want; total++) put(hold.reduce((a, b) => (count(days[b][1]) < count(days[a][1]) ? b : a)))
+  }
+  return days.map(([name, slots]) => [name, slots.join(' ')])
 }
 
 /** Names from the catalog, best first. `big` lifts get fewer reps and longer breaks. */
@@ -199,7 +238,13 @@ const MOST: Record<Level, { exercise: [number, number]; day: [number, number] }>
   some: { exercise: [4, 5], day: [22, 26] },
   much: { exercise: [4, 5], day: [25, 30] },
 }
-export const aim = (wish: Pick<Wish, 'goal' | 'level'>, group: Group, when: 0 | 1) => {
+export const aim = (wish: Pick<Wish, 'goal' | 'level' | 'focus'>, group: Group, when: 0 | 1) => {
+  if (shaping(wish)) {
+    // More for the parts to bring out, a little less for the rest, so that the time stays the same.
+    const chosen = wish.focus!.map((f) => FOCUS[f])
+    const more = chosen.some((f) => f.groups.some(([g]) => g === group)) ? (GROUPS[group].small ? 1.7 : 1.35) : group === 'core' || chosen.some((f) => f.also?.includes(group)) ? 1 : 0.8
+    return Math.round(AIM.size[wish.level][when] * (GROUPS[group].small ? 0.6 : 1) * more)
+  }
   // For a sport, the muscles that it needs get most of the work.
   const part = !isSport(wish.goal) || group === 'core' ? 1 : SPORT[wish.goal].focus.includes(group) ? (group === 'back' ? 1.6 : 1.25) : 0.6
   return Math.round(AIM[wish.goal === 'strength' || isSport(wish.goal) ? 'strength' : 'size'][wish.level][when] * (GROUPS[group].small ? 0.6 : 1) * part)
@@ -254,6 +299,9 @@ export function shape(slot: string, wish: Pick<Wish, 'goal' | 'gear' | 'level' |
 const AGAIN: [Group, string, string][] = [['quad', 'squat', '大腿前侧'], ['ham', 'hinge', '大腿后侧'], ['glute', 'glute', '臀'], ['back', 'row', '背'], ['chest', 'chest', '胸'], ['core', 'core', '核心']]
 
 export const GOALS: Record<Goal, string> = { muscle: '增肌', strength: '力量', fat: '减脂', ...(Object.fromEntries(Object.entries(SPORT).map(([k, s]) => [k, s.label])) as Record<Sport, string>) }
+
+/** What a plan is called after. */
+export const titleOf = (p: Pick<Wish, 'goal' | 'focus'>) => (p.focus && p.goal === 'muscle' ? '塑形' : GOALS[p.goal])
 
 /** Exercises without a weight, by id. */
 const byName = new Map(NAMES.map((n) => [idOf(n), isBodyweight(n)]))
@@ -323,7 +371,7 @@ function twice(plan: string[][], wish: Wish, find: Look, picked: Map<string, Wor
 export function generate(wish: Wish, find: Look, speed: Pace = wish.sleep === 'poor' ? 'slow' : 'normal', start = new Date().getDay()): Program {
   const picked = new Map<string, Worked>()
   const byId = (id: string) => picked.get(id)
-  let days = wish.twice && !isSport(wish.goal) ? twice(split(wish), wish, find, picked) : build(split(wish), wish, find, picked)
+  let days = wish.twice && !isSport(wish.goal) ? twice(focused(split(wish), wish), wish, find, picked) : build(focused(split(wish), wish), wish, find, picked)
   const most = wish.light ? LIGHT : MOST[wish.level]
   const long = (field: 'startSets' | 'maxSets') => (exercises: Exercise[]) => seconds(exercises, (e) => e[field]) / 60 >= wish.time - 2
   // With slow recovery the sets grow half as much.
@@ -346,7 +394,7 @@ export function generate(wish: Wish, find: Look, speed: Pace = wish.sleep === 'p
   fill(days, 'maxSets', last, isSport(wish.goal) ? Math.min(4, most.exercise[1]) : most.exercise[1], most.day[1], byId, long('maxSets'))
   const place = layout(days, byId, 1, speed, start, wish.weekdays.length === wish.days ? wish.weekdays : null, wish.style !== 'custom' || isSport(wish.goal))
   days = place.order.map((i) => days[i])
-  return { goal: wish.goal, level: wish.level, sleep: wish.sleep, careful: wish.careful, weekdays: place.weekdays, name: `${GOALS[wish.goal]} · 每周 ${days.length} 天`, weeks: WEEKS, days, status: 'active', createdAt: new Date().toISOString() }
+  return { goal: wish.goal, level: wish.level, sleep: wish.sleep, careful: wish.careful, ...(wish.focus && wish.goal === 'muscle' && { focus: wish.focus }), weekdays: place.weekdays, name: `${titleOf(wish)} · 每周 ${days.length} 天`, weeks: WEEKS, days, status: 'active', createdAt: new Date().toISOString() }
 }
 
 const seconds = (exercises: Exercise[], sets: (e: Exercise) => number) => exercises.reduce((sum, e) => sum + sets(e) * ((e.unit ? e.repMax : 40) * (e.side ? 2 : 1) + e.rest), 0)

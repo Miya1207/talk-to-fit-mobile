@@ -1,7 +1,7 @@
 import { GENTLE, hardOn, SITES, type Limit } from '../body/pain'
 import { SUPPLEMENTS, type Supplement, type Taken } from '../diet/supplements'
 import type { Exercise, Program, Session, TrainingDay } from '../plan/db'
-import { choices, GOALS, isSport, shape, SLOTS, SPORT, type Wish } from '../plan/generate'
+import { choices, FOCUS, isSport, shape, SLOTS, SPORT, titleOf, type Wish } from '../plan/generate'
 import { layout, type Pace } from '../plan/recovery'
 import { ENOUGH, GROUPS, POWER, type Worked } from '../plan/volume'
 import { lines, objectIn } from './service'
@@ -48,7 +48,8 @@ export function prompt(f: Facts, list: ReturnType<typeof allowed>): string {
     .slice(0, 6)
     .map((s) => `${s.date.slice(0, 10)}：${s.exercises.map((e) => ({ e, sets: e.sets.filter((x) => x.done) })).filter((x) => x.sets.length).map(({ e, sets }) => `${e.name} ${sets.map((x) => `${x.weight ? `${x.weight}kg×` : ''}${x.reps ?? 0}`).join('/')}`).join('；')}`)
   const facts = [
-    `目标：${GOALS[w.goal]}`,
+    `目标：${titleOf(w)}`,
+    w.focus?.length && w.goal === 'muscle' && `主要为了好看，想突出：${w.focus.map((f) => FOCUS[f].label).join('、')}。这些部位多排，其他部位少排一点但不能不练；不要承诺能减掉某个部位的脂肪，也不要建议节食`,
     isSport(w.goal) && `${SPORT[w.goal].about}本人每周练这项运动 ${{ 1: '0–2', 3: '3–4', 5: '5 次以上' }[w.play ?? 1]} 次，力量训练是辅助，不要练到影响运动本身`,
     `每周 ${w.days} 天，每次最多 ${w.time} 分钟`,
     w.have ? `手边只有这些器材：${w.have.map((t) => THINGS[t]).join('、') || '什么都没有，只能徒手'}` : `器械：${{ gym: '健身房', dumbbell: '只有哑铃', body: '徒手，最好有单杠' }[w.gear]}`,
@@ -159,7 +160,7 @@ export function readPlan(text: string, wish: Wish, list: ReturnType<typeof allow
   const byId = (id: string) => list.get(id)?.entry
   const place = layout(days, byId, 1, pace, start, wish.weekdays.length === days.length ? wish.weekdays : null, true)
   return {
-    program: { goal: wish.goal, level: wish.level, sleep: wish.sleep, careful: wish.careful, ai: true, weekdays: place.weekdays, name: `${GOALS[wish.goal]} · AI 定制`, weeks: 6, days: place.order.map((i) => days[i]), status: 'active', createdAt: new Date().toISOString() },
+    program: { goal: wish.goal, level: wish.level, sleep: wish.sleep, careful: wish.careful, ai: true, ...(wish.focus && wish.goal === 'muscle' && { focus: wish.focus }), weekdays: place.weekdays, name: `${titleOf(wish)} · AI 定制`, weeks: 6, days: place.order.map((i) => days[i]), status: 'active', createdAt: new Date().toISOString() },
     why: lines(data.why, 5),
     ask: lines(data.ask, 3),
     fixed,

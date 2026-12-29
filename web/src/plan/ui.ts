@@ -6,7 +6,7 @@ import { me } from '../me/ui'
 import { loadMe, rulesFor } from '../me/rules'
 import { loadTaken, SUPPLEMENTS, type Supplement } from '../diet/supplements'
 import { clashes, between, agenda, dateOf, layout, local, nextDay, plus, pace, tired, verdict, type Check, type Pace } from './recovery'
-import { aim, choices, generate, GOALS, hasFor, idOf, NAMES, isSport, SPORT, sportDays, SPORTS, SURE, minutes, PARTS, shape, SLOTS, STYLES, suggestedParts, type Gear, type Goal, type Level, type Part, type Style, type Wish } from './generate'
+import { aim, choices, FOCUS, generate, GOALS, titleOf, hasFor, idOf, NAMES, isSport, SPORT, sportDays, SPORTS, SURE, minutes, PARTS, shape, SLOTS, STYLES, suggestedParts, type Focus, type Gear, type Goal, type Level, type Part, type Style, type Wish } from './generate'
 import type { Sport } from './sports'
 import { bestSet, estimated1RM, setsForWeek } from './progression'
 import { coverage, ENOUGH, GROUPS, weekly, type Group } from './volume'
@@ -84,6 +84,7 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
       avoid: [...new Set([...limits().map((l) => l.site), ...own])],
       hurt: limits().flatMap((l) => l.moves ?? []),
       ...(r && { level: r.level ?? wish.level, sleep: me()!.sleep, soft: r.soft, calm: r.calm, light: r.light, careful: r.careful, minRep: r.minRep, goal: r.noFat && wish.goal === 'fat' ? 'muscle' : wish.goal }),
+      focus: noCardio() ? undefined : wish.focus,
     }
   }
   let session: Session | null = null
@@ -411,9 +412,9 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
   }
 
   /** What the research would say about a plan. */
-  function checkCard(program: Pick<Program, 'days' | 'goal' | 'level' | 'cardio'>, on: number[], isOpen = false) {
+  function checkCard(program: Pick<Program, 'days' | 'goal' | 'level' | 'cardio' | 'focus'>, on: number[], isOpen = false) {
     const cover = coverage(program, find)
-    const wishOf = { goal: program.goal ?? 'muscle', level: program.level ?? 'some' }
+    const wishOf = { goal: program.goal ?? 'muscle', level: program.level ?? 'some', focus: program.focus }
     const names = (list: { label: string }[]) => [...new Set(list.map((c) => c.label))].join('、')
     const none = cover.filter((c) => c.end === 0)
     const once = cover.filter((c) => !c.small && c.days === 1)
@@ -435,7 +436,9 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
       line(!once.length && !none.some((c) => !c.small), '每个大肌群每周练到 2 次以上', `${names([...none.filter((c) => !c.small), ...once])}每周不到 2 次。总组数够的话增肌差别不大，但对力量不利`),
       line(!few.length, '大肌群每周的组数够', `${names(few)}每周组数偏少。加一天，或每次多练一会儿`),
     ]
+    const shown = (program.focus ?? []).flatMap((f) => FOCUS[f].groups.map(([g]) => cover.find((c) => c.group === g)!))
     const lines = [
+      ...shown.map((c) => line(c.days >= 2 && c.end >= aim(wishOf, c.group, 1) * 0.8, `想突出的${c.label}：每周练 ${c.days} 次，加到 ${c.end} 组`, `想突出的${c.label}每周只有 ${c.end} 组。加一天，或每次多练一会儿`)),
       ...(sport ? sportLines.filter((l) => l !== false) : sizeLines),
       line(!much.length, `每次训练，一块肌肉不超过 ${ENOUGH} 组`, `${names(much)}一次练得太多，后面的组收益很小`),
       line(!close.length, '同一块肌肉两次之间休息够', `${names(close)}有时隔得太近。换一天练，或减少每周天数`),
@@ -637,7 +640,7 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
   }
 
   function volumeCard(program: Program) {
-    const wishOf = { goal: program.goal ?? 'muscle', level: program.level ?? 'some' }
+    const wishOf = { goal: program.goal ?? 'muscle', level: program.level ?? 'some', focus: program.focus }
     return h(
       'details',
       { className: 'card' },
@@ -717,6 +720,7 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
       )
     const choose = (change: Partial<Wish>) => {
       wish = { ...wish, ...change }
+      if (isSport(wish.goal)) delete wish.focus
       // Playing five times a week leaves room for two workouts.
       if (change.play === 5 && wish.days > 2) change = { ...change, days: (wish.days = 2) }
       if (isSport(wish.goal) && !sportDays(wish.goal).includes(wish.days)) {
@@ -767,6 +771,20 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
           return h('button', { type: 'button', ariaPressed: String(has), data: { part }, onclick: toggle }, PARTS[part].label)
         }),
       )
+    const looks = wish.goal === 'muscle' && Boolean(wish.focus) && !noCardio()
+    const shapeCard = (thin: boolean) => {
+      const on = wish.focus!
+      const toggle = (f: Focus) => choose({ focus: on.includes(f) ? on.filter((x) => x !== f) : [...on, f] })
+      return h(
+        'section',
+        { className: 'card', id: 'focus' },
+        h('fieldset', {}, h('legend', {}, '最想突出哪里（最多选 2 个）'), ...(Object.keys(FOCUS) as Focus[]).map((f) => h('button', { type: 'button', ariaPressed: String(on.includes(f)), disabled: !on.includes(f) && on.length >= 2, data: { focus: f }, onclick: () => toggle(f) }, FOCUS[f].label))),
+        h('p', { className: 'quiet' }, on.length ? '选中的部位多排动作和组数，其他部位少排一点，但还是全身都练，看起来才匀称。' : '先选想突出的部位。不选就全身平均练。'),
+        on.includes('shoulders') && h('p', { className: 'told' }, '肩膀：骨架宽度改不了，能练厚的是肩膀外侧的中束，主要靠侧平举；背练宽一点，也会显得肩宽腰细。'),
+        on.includes('waist') && h('p', { className: 'told' }, thin ? '马甲线：先把腹肌和腹斜肌练强、饭吃够就好。你的情况不建议为了线条去减重。' : '马甲线：腹肌要练厚，腰腹脂肪也不能太多，才看得出来。练肚子基本不能专门减肚子的脂肪；本来就偏瘦的话，先练肌肉，不用减重。脂肪长在哪里、腹肌的形状主要看天生，练得好也可能不明显。'),
+        h('p', { className: 'quiet' }, '男生女生用同样的动作和组数就行，按比例算长得差不多。想要的样子不同，选不同的重点就好。'),
+      )
+    }
     const empty = !isSport(wish.goal) && wish.style === 'custom' && wish.parts.slice(0, wish.days).some((p) => !p.length)
     const preview = empty ? null : withCardio(generate(wanted(), (name) => byEnglish.get(name), paceFor()))
     const about: Record<Style, string> = {
@@ -790,7 +808,15 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
         h('ul', { className: 'checked' }, ...r.notes.map((x) => h('li', { className: 'yes' }, x))),
         h('button', { className: 'plain', onclick: openMe }, '修改我的情况'),
       ),
-      pick<Goal>('练身材和力量', 'goal', (Object.entries(GOALS) as [Goal, string][]).filter(([g]) => !isSport(g) && !(g === 'fat' && r.noFat))),
+      h(
+        'fieldset',
+        {},
+        h('legend', {}, '练身材和力量'),
+        // Looks are left out where thinking about them can do harm.
+        !noCardio() && h('button', { type: 'button', id: 'shape', ariaPressed: String(looks), onclick: () => choose({ goal: 'muscle', focus: wish.focus ?? [] }) }, '塑形（为了好看）'),
+        ...(Object.entries(GOALS) as [Goal, string][]).filter(([g]) => !isSport(g) && !(g === 'fat' && r.noFat)).map(([g, label]) => h('button', { type: 'button', ariaPressed: String(!looks && wish.goal === g), data: { goal: g }, onclick: () => choose({ goal: g, focus: undefined }) }, label)),
+      ),
+      looks && shapeCard(r.noFat),
       ...(['ability', 'ball', 'other'] as const).map((kind) => pick<Goal>({ ability: '练运动能力', ball: '为了打球', other: '为了其他运动' }[kind], 'goal', SPORTS.filter((g) => SPORT[g].kind === kind).map((g) => [g, GOALS[g]]))),
       isSport(wish.goal) && sportCard(wish.goal),
       isSport(wish.goal) && pick<number>(SPORT[wish.goal].kind === 'ability' ? '跑、跳或打球，每周几次' : `${GOALS[wish.goal]}本身每周练几次`, 'play', [[1, '0–2 次'], [3, '3–4 次'], [5, '5 次以上']]),
@@ -1487,7 +1513,7 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
       if (e.note) e.note = say(e.note)
     }
     await db.programs.toCollection().modify((p) => {
-      p.name = !p.goal ? say(p.name) : p.ai ? `${GOALS[p.goal]} · AI 定制` : `${GOALS[p.goal]} · 每周 ${p.days.length} 天`
+      p.name = !p.goal || p.own ? say(p.name) : p.ai ? `${titleOf({ goal: p.goal, focus: p.focus })} · AI 定制` : `${titleOf({ goal: p.goal, focus: p.focus })} · 每周 ${p.days.length} 天`
       for (const d of p.days) {
         d.name = say(d.name)
         d.exercises.forEach(move)
@@ -1509,6 +1535,8 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
       const parts = Array.isArray(old.parts) && old.parts.length >= old.days && old.parts.every((d: unknown) => Array.isArray(d) && d.every((p) => p in PARTS))
       const kept = Array.isArray(old.weekdays) && old.weekdays.length <= old.days && old.weekdays.every((w: unknown) => Number.isInteger(w) && (w as number) >= 0 && (w as number) < 7)
       if (![1, 3, 5].includes(old.play)) delete old.play
+      if (Array.isArray(old.focus)) old.focus = old.focus.filter((f: unknown) => typeof f === 'string' && f in FOCUS).slice(0, 2)
+      else delete old.focus
       if (Array.isArray(old.have)) old.have = old.have.filter(isThing)
       else delete old.have
       Object.assign(old, { time: [45, 60, 90].includes(old.time) ? old.time : 60, sleep: old.sleep === 'poor' ? 'poor' : 'good', twice: old.twice !== false, weekdays: kept ? old.weekdays : [] })

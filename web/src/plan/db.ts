@@ -1,7 +1,7 @@
 // Adapted from https://github.com/Basartemiz/workout-tracker (MIT, © 2026 Basartemiz).
 import Dexie, { type EntityTable } from 'dexie'
 import type { Cardio, CardioKind } from './cardio'
-import type { Goal } from './generate'
+import type { Focus, Goal } from './generate'
 
 /** All data lives in the browser's IndexedDB. Nothing is sent to a server. */
 export type Exercise = {
@@ -33,6 +33,8 @@ export type Program = {
   ai?: boolean
   /** Put together by the person. */
   own?: boolean
+  /** Parts to bring out. */
+  focus?: Focus[]
   level?: 'new' | 'some' | 'much'
   /** The day of the week of each workout, 0 is Sunday. Missing in older plans, like the next one. */
   weekdays?: number[]

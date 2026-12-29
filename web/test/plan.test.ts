@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import catalog from '../../docs/d/catalog.json'
-import { generate, minutes, SLOTS, STYLES, suggestedParts, type Style, type Gear, type Goal, type Level } from '../src/plan/generate'
+import { aim, FOCUS, generate, minutes, SLOTS, STYLES, suggestedParts, type Focus, type Style, type Gear, type Goal, type Level } from '../src/plan/generate'
 import { isBodyweight, spare, target } from '../src/plan/training'
 import type { Session, SetLog } from '../src/plan/db'
 import { agenda, clashes, dateOf, layout, nextDay, pace, plus, restDays, tired, verdict, worse } from '../src/plan/recovery'
@@ -147,6 +147,28 @@ describe('plans', () => {
   it('reaches about ten weekly sets for growth from three days on', () => {
     for (const days of [3, 4, 5, 6]) for (const level of ['new', 'some', 'much'] as Level[])
       for (const c of sums(days, level)) if (!c.small) expect(c.end, `${days} ${level} ${c.label}`).toBeGreaterThanOrEqual(9)
+  })
+  it('brings out what a person wants to show, and still trains the rest', () => {
+    for (const focus of [['shoulders'], ['waist'], ['shoulders', 'waist'], ['glute'], ['back'], ['chest'], ['arms'], ['legs'], ['glute', 'waist']] as Focus[][])
+      for (const days of [2, 3, 4, 5, 6]) for (const level of ['new', 'some'] as Level[]) for (const gear of ['gym', 'dumbbell'] as Gear[]) {
+        const wish = { gear, focus }
+        const p = all('auto', days, level, wish)
+        const plain = coverage(all('auto', days, level, { gear }), find)
+        const at = `${focus} ${days} ${level} ${gear}`
+        const cover = coverage(p, find)
+        for (const [g] of focus.flatMap((f) => FOCUS[f].groups)) {
+          const [now, then] = [cover, plain].map((c) => c.find((x) => x.group === g)!)
+          expect(now.days, `${at} ${g}`).toBeGreaterThanOrEqual(2)
+          expect(now.end, `${at} ${g}`).toBeGreaterThan(Math.min(then.end, aim({ goal: 'muscle', level, focus }, g, 1) * 0.95))
+        }
+        for (const c of cover) if (!c.small) expect(c.days, `${at} ${c.label}`).toBeGreaterThanOrEqual(2)
+        for (const d of p.days) {
+          expect(new Set(d.exercises.map((e) => e.id)).size).toBe(d.exercises.length)
+          for (const g of Object.keys(GROUPS) as Group[]) expect(weekly([d], g, 'maxSets', find), `${at} ${g}`).toBeLessThanOrEqual(ENOUGH)
+        }
+      }
+    expect(all('auto', 3, 'new', { focus: ['shoulders'] }).name).toContain('塑形')
+    expect(all('auto', 3, 'new', { goal: 'jump', focus: ['shoulders'] }).focus).toBeUndefined()
   })
   it('keeps workouts to a sensible length and never removes sets later', () => {
     for (const style of Object.keys(STYLES) as Style[]) for (const days of [2, 3, 4, 5, 6]) for (const level of ['new', 'some', 'much'] as Level[]) {
