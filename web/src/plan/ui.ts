@@ -5,7 +5,7 @@ import { aiPlan, aiSettings } from '../coach/ui'
 import { me } from '../me/ui'
 import { loadMe, rulesFor } from '../me/rules'
 import { loadTaken, SUPPLEMENTS, type Supplement } from '../diet/supplements'
-import { clashes, between, layout, local, nextDay, pace, tired, verdict, type Check, type Pace } from './recovery'
+import { clashes, between, agenda, dateOf, layout, local, nextDay, plus, pace, tired, verdict, type Check, type Pace } from './recovery'
 import { aim, choices, generate, GOALS, hasFor, idOf, NAMES, isSport, SPORT, sportDays, SPORTS, SURE, minutes, PARTS, shape, SLOTS, STYLES, suggestedParts, type Gear, type Goal, type Level, type Part, type Style, type Wish } from './generate'
 import type { Sport } from './sports'
 import { bestSet, estimated1RM, setsForWeek } from './progression'
@@ -92,10 +92,17 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
 
   const active = () => db.programs.where({ status: 'active' }).last()
 
+  /** The day that the page shows. */
+  let drawn = local()
   async function home() {
     session = null
     keepAwake(false)
     const program = await active()
+    // Nobody pressed the button at the end: what was done on an earlier day counts.
+    const left = (await db.sessions.toArray()).filter((s) => !s.finished && doneSets(s) > 0 && dateOf(s, new Date()) !== s.date && local(s.date) < local())
+    for (const s of left) await db.sessions.update(s.id!, { finished: true })
+    if (left.length) note('上次的训练没点“完成训练”，已经自动记为完成。日期不对可以在“最近的训练”里改。')
+    drawn = local()
     const every = await db.sessions.toArray()
     const learned = pace(every, me()?.sleep ?? program?.sleep ?? wish.sleep)
     speed = learned.pace
@@ -139,7 +146,7 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
           )
         : h('button', { className: 'main', onclick: () => form() }, '制定下一个计划'),
       ...limits().map((l) => painCard(program, l, now)),
-      weekCard(program),
+      weekCard(program, { every, done: await db.cardio.toArray(), coming: comingDays(program, sessions, every, open, reserve, now), now }),
       await cardioCard(program, next?.week ?? program.weeks, now),
       recoveryCard(ready, learned, now, every),
       h('h3', {}, '本计划的训练日'),
@@ -162,7 +169,58 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
     )
   }
 
-  function weekCard(program: Pick<Program, 'days' | 'weekdays' | 'cardio'>) {
+  const sunday = (now: string) => plus(now, (7 - new Date(`${now}T12:00`).getDay()) % 7)
+  function comingDays(program: Program, sessions: Session[], every: Session[], open: Session | undefined, reserve: number, now: string) {
+    if (!open) return agenda(program, sessions, every, find, reserve, speed, now, sunday(now))
+    // The one that is going on belongs to today.
+    const ended = (list: Session[]) => list.map((s) => (s.id === open.id ? { ...s, date: new Date().toISOString(), finished: true } : s))
+    return agenda(program, ended(sessions), ended(every), find, reserve, speed, now, sunday(now)).set(now, open.dayIndex)
+  }
+
+  /** This week as it really goes: what was done, what moved, and what comes. */
+  function thisWeek(program: Program, { every, done, coming, now }: { every: Session[]; done: { date: string }[]; coming: Map<string, number>; now: string }) {
+    const week = Array.from({ length: 7 }, (_, i) => plus(sunday(now), i - 6))
+    const made = local(program.createdAt)
+    const trained = (d: string) => every.filter((s) => s.finished && local(s.date) === d)
+    let owed = 0
+    let moved = false
+    const cells = week.map((d) => {
+      const weekday = new Date(`${d}T12:00`).getDay()
+      const there = trained(d)
+      const slot = d >= made && program.weekdays?.includes(weekday)
+      if (slot) owed++
+      owed -= there.length
+      const lines: string[] = []
+      let look = ''
+      if (there.length) {
+        look = 'did'
+        const own = there.find((s) => s.programId === program.id)
+        lines.push(own ? `第 ${own.dayIndex + 1} 天` : '训练', '✓')
+      } else if (coming.has(d)) {
+        look = 'on'
+        lines.push(`第 ${coming.get(d)! + 1} 天`)
+      } else if (d < now && slot && owed > 0) {
+        look = 'late'
+        moved = true
+        lines.push('顺延')
+      }
+      const walked = done.some((x) => x.date === d)
+      if (walked) lines.push(lines.length ? '＋有氧' : '有氧', '✓')
+      else if (d >= now && program.cardio?.days.includes(weekday)) lines.push(lines.length ? '＋有氧' : '有氧')
+      look ||= walked ? 'did' : lines.length ? 'move' : ''
+      return h('div', { className: `${look}${d === now ? ' now' : ''}`, data: { date: d } }, h('b', {}, SHORT[weekday]), ...(lines.length ? lines : ['休息']).map((l) => h('span', {}, l)))
+    })
+    return h(
+      'section',
+      { className: 'card' },
+      h('h2', {}, '这一周'),
+      h('div', { className: 'week' }, ...cells),
+      h('p', { className: 'quiet' }, moved ? '没练成的那次已经往后顺延，后面几天也按实际情况重新排了。' : '✓ 是练完的。哪天没练成也没关系，后面会自动重新排。'),
+    )
+  }
+
+  function weekCard(program: Pick<Program, 'days' | 'weekdays' | 'cardio'>, real?: Parameters<typeof thisWeek>[1]) {
+    if (real) return thisWeek(program as Program, real)
     const on = program.weekdays ?? []
     const move = program.cardio?.days ?? []
     const rests = [0, 1, 2, 3, 4, 5, 6].filter((d) => !on.includes(d) && !move.includes(d)).length
@@ -228,7 +286,7 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
     const done = (await db.cardio.toArray()).filter((x) => between(x.date, now) <= monday && x.date <= now)
     const minutes = cardioMinutes(c, week, program.weeks)
     const today = c.days.includes(new Date(`${now}T12:00`).getDay()) && !done.some((x) => x.date === now)
-    const lifting = program.weekdays?.includes(new Date(`${now}T12:00`).getDay())
+    const lifting = JSON.parse(remembered('next') || 'null')?.day === now || (await db.sessions.toArray()).some((s) => s.finished && local(s.date) === now)
     const log = () => {
       const dialog = h('dialog', { id: 'cardio-log' })
       let kind: CardioKind = c.kind
@@ -538,6 +596,18 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
     )
   }
 
+  /** For a workout that was written down on another day. */
+  function whenField(s: Session) {
+    const input = h('input', { type: 'date', value: local(s.date), max: local(), ariaLabel: '训练日期' })
+    input.onchange = async () => {
+      if (!/^\d{4}-\d\d-\d\d$/.test(input.value) || input.value > local()) return
+      await db.sessions.update(s.id!, { date: new Date(`${input.value}T12:00:00`).toISOString() })
+      await home()
+      note('日期改好了，这一周和饮食也跟着更新了。')
+    }
+    return h('label', { className: 'field' }, h('span', {}, '训练日期（不对可以改）'), input)
+  }
+
   async function history() {
     const all = (await db.sessions.orderBy('date').reverse().filter((s) => s.finished).limit(8).toArray())
     if (!all.length) return null
@@ -552,6 +622,7 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
           'details',
           { className: 'past' },
           h('summary', {}, `${day(s.date)}　${sets.length} 组${volume ? `，共 ${volume.toLocaleString(locale)} 公斤` : ''}`),
+          whenField(s),
           ...s.exercises.filter((e) => e.sets.some((x) => x.done)).map((e) => h('p', {}, `${e.name}：${e.sets.filter((x) => x.done).map((x) => setText(x, e.unit)).join('，')}`)),
         )
       }),
@@ -726,8 +797,9 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
       const weekdays = fixed ? days.map((d) => d.weekday ?? -1) : layout(list, find, 2, paceFor(), new Date().getDay(), null, false).weekdays
       // Days without a wish go as far from the others as they can.
       for (const i of weekdays.keys()) if (weekdays[i] < 0) weekdays[i] = freeDay(weekdays.filter((d) => d >= 0))
-      // The workouts follow the week.
-      const order = fixed ? [...weekdays.keys()].sort((a, b) => ((weekdays[a] + 6) % 7) - ((weekdays[b] + 6) % 7)) : [...weekdays.keys()]
+      // A new plan begins with the next day that comes. One that goes on keeps its beginning.
+      const start = (from?.own && from.days.length === days.length ? from.weekdays?.[0] : undefined) ?? new Date().getDay()
+      const order = fixed ? [...weekdays.keys()].sort((a, b) => ((weekdays[a] - start + 7) % 7) - ((weekdays[b] - start + 7) % 7)) : [...weekdays.keys()]
       return withCardio({ name: `我的计划 · 每周 ${days.length} 天`, weeks, days: order.map((i) => list[i]), weekdays: order.map((i) => weekdays[i]), goal, level: r.level ?? wish.level, sleep: me()?.sleep ?? wish.sleep, careful: r.careful, own: true, status: 'active', createdAt: new Date().toISOString() })
     }
     const save = async (days: OwnDay[], weeks: number) => {
@@ -810,6 +882,7 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
       current = fresh
     }
     if (!current.check && !skipped.has(current.id!) && !current.exercises.some((e) => e.sets.some((x) => x.done))) return checkIn(program, current)
+    current.date = dateOf(current, new Date())
     session = current
     await greet()
     drawSession(program)
@@ -961,6 +1034,7 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
                 weight.classList.add('missing')
                 return
               }
+              if (!set.done) s.date = dateOf(s, new Date())
               set.done = !set.done
               if (set.done) {
                 set.reps ??= e.targetReps
@@ -1298,6 +1372,10 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
   } catch {
     // Start with the usual choices.
   }
+  // The app stayed open over night.
+  addEventListener('awake', () => {
+    if (drawn !== local() && !session && root.querySelector('.week .now') && !document.querySelector('dialog[open]')) void home()
+  })
   rename().then(home).catch(() => draw(h('h1', {}, '训练计划'), h('p', {}, '这个浏览器不能保存数据，计划功能用不了。请关闭无痕模式，或换用 Safari（苹果）、Chrome（安卓）打开。')))
 }
 
@@ -1440,6 +1518,7 @@ export function bindRest() {
   $('skip').onclick = () => rest(0)
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden && awake) keepAwake(true)
+    if (!document.hidden) dispatchEvent(new Event('awake'))
   })
 }
 

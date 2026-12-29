@@ -599,6 +599,14 @@ export function startDiet(root: HTMLElement) {
     stale = true
     if (diary && root.offsetParent) again()
   })
+  // The app stayed open over night.
+  addEventListener('awake', () => {
+    if (!root.dataset.today || root.dataset.today === local() || document.querySelector('dialog[open]')) return
+    if (day === root.dataset.today) day = local()
+    root.dataset.today = local()
+    stale = true
+    if (diary && root.offsetParent) again()
+  })
   again()
   return () => {
     // After midnight, show the new day.

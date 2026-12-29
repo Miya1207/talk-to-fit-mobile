@@ -1,4 +1,6 @@
 import type { Program, Session, SetLog } from './db'
+import { setsForWeek } from './progression'
+import { nextWorkout } from './training'
 import { credit, GROUPS, weekly, type Group, type Worked } from './volume'
 
 type Find = (id: string) => Worked | undefined
@@ -154,19 +156,70 @@ export function layout(days: Days, find: Find, reserve: number, speed: Pace, sta
   return { order: best.order, weekdays: best.weekdays }
 }
 
-/** The day for the next workout: the planned one, later when its muscles are still tired. */
+const onOrAfter = (day: string, weekday: number) => {
+  while (new Date(`${day}T12:00:00`).getDay() !== weekday) day = plus(day, 1)
+  return day
+}
+
+/**
+ * The day for the next workout: the planned one, later when its muscles are still tired. A workout that was done late
+ * keeps its place in the plan, so the ones after it follow soon instead of waiting for their day in the next week.
+ */
 export function nextDay(program: Program, sessions: Session[], dayIndex: number, find: Find, ready: Map<Group, string>, today: string) {
-  const done = sessions.filter((s) => s.finished).map((s) => local(s.date)).sort()
+  const done = sessions.filter((s) => s.finished).map((s) => ({ day: local(s.date), weekday: program.weekdays?.[s.dayIndex] })).sort((a, b) => a.day.localeCompare(b.day))
   const weekday = program.weekdays?.[dayIndex]
+  const real = (w: number | undefined): w is number => w !== undefined && w >= 0 && w <= 6
   let planned = today
-  if (weekday !== undefined) {
-    let day = done.length ? plus(done.at(-1)!, 1) : local(program.createdAt)
-    for (let i = 0; i < 6 && new Date(`${day}T12:00:00`).getDay() !== weekday; i++) day = plus(day, 1)
+  if (real(weekday)) {
+    /** The day that the plan had for the last workout. */
+    let due = ''
+    for (const d of done) {
+      if (!real(d.weekday)) continue
+      const made = local(program.createdAt)
+      let on = onOrAfter(due ? plus(due, 1) : made < d.day ? made : d.day, d.weekday)
+      while (plus(on, 7) <= d.day) on = plus(on, 7)
+      // Far too early for its day: an extra workout, which moves nothing.
+      if (between(d.day, on) < 4) due = on
+      else due ||= d.day
+    }
+    const last = done.at(-1)?.day
+    let day = onOrAfter(due ? plus(due, 1) : local(program.createdAt), weekday)
+    if (last && day <= last) {
+      // Catching up, but never three days in a row.
+      const row = done.some((d) => d.day === plus(last, -1))
+      day = plus(last, row ? 2 : 1)
+    }
     if (day > today) planned = day
   }
   const waiting = [...ready].filter(([group]) => weekly([program.days[dayIndex]], group, 'maxSets', find) >= 2)
   const until = waiting.reduce((late, [, day]) => (day > late ? day : late), planned)
   return { day: until, waiting: waiting.filter(([, day]) => day > planned).map(([group]) => group) }
+}
+
+/** The days of the coming workouts up to `end`, when each one is done on its day. */
+export function agenda(program: Program, sessions: Session[], every: Session[], find: Find, reserve: number, speed: Pace, today: string, end: string) {
+  const days = new Map<string, number>()
+  const more: Session[] = []
+  for (let from = today; from <= end; ) {
+    const next = nextWorkout(program, [...sessions, ...more])
+    if (!next) break
+    const { day } = nextDay(program, [...sessions, ...more], next.dayIndex, find, tired([...every, ...more], find, reserve, speed, from), from)
+    if (day > end) break
+    days.set(day, next.dayIndex)
+    more.push({
+      programId: program.id!, ...next, date: `${day}T12:00:00`, finished: true,
+      exercises: program.days[next.dayIndex].exercises.map((e) => ({ ...e, targetWeight: null, targetReps: e.repMin, note: '', previous: [], sets: Array.from({ length: setsForWeek(e, next.week, program.weeks) }, () => ({ weight: null, reps: null, rir: null, done: true })) })),
+    })
+    from = plus(day, 1)
+  }
+  return days
+}
+
+/** A workout belongs to the day it was really done, not to the day it was opened. */
+export function dateOf(s: Session, now: Date) {
+  const begun = s.exercises.some((e) => e.sets.some((x) => x.done))
+  const old = begun ? now.getTime() - Date.parse(s.date) > 6 * 3_600_000 : local(s.date) !== local(now)
+  return old ? now.toISOString() : s.date
 }
 
 export interface Check {

@@ -1489,3 +1489,25 @@ dialog button small {
   flex: 0 1 auto;
   text-align: right;
 }
+.week .did {
+  border-color: transparent;
+  background: #0b7a45;
+  color: #fff;
+}
+.week .late {
+  border-style: dashed;
+}
+.next button:not(.main) {
+  color: var(--ink);
+}
+@media (max-width: 360px) {
+  .week {
+    gap: 3px;
+  }
+  .week div {
+    font-size: 10px;
+  }
+  .week b {
+    font-size: 12px;
+  }
+}

@@ -29,7 +29,8 @@ export function loadOf(day: string, today: string, sessions: Session[], programs
     return { kind: 'done', name: nameOf(there[0]), sets: open && day === today ? Math.max(sets, plan?.sets ?? 0) : sets, week }
   }
   if (!plan || !week.length) return null
-  return day === today && plan.day === day ? { kind: 'plan', name: plan.name, sets: plan.sets, week } : { kind: 'rest', name: '', sets: 0, week }
+  // A workout that is overdue is planned for today.
+  return day === today && plan.day <= day ? { kind: 'plan', name: plan.name, sets: plan.sets, week } : { kind: 'rest', name: '', sets: 0, week }
 }
 
 /** Carbohydrates for a workout, in g per kg of body weight. Our own scale inside the 3 to 7 g that reviews discuss. */

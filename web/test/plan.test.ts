@@ -3,7 +3,7 @@ import catalog from '../../docs/d/catalog.json'
 import { generate, minutes, SLOTS, STYLES, suggestedParts, type Style, type Gear, type Goal, type Level } from '../src/plan/generate'
 import { isBodyweight, spare, target } from '../src/plan/training'
 import type { Session, SetLog } from '../src/plan/db'
-import { clashes, layout, nextDay, pace, plus, restDays, tired, verdict, worse } from '../src/plan/recovery'
+import { agenda, clashes, dateOf, layout, nextDay, pace, plus, restDays, tired, verdict, worse } from '../src/plan/recovery'
 import { coverage, ENOUGH, GROUPS, POWER, weekly, type Group } from '../src/plan/volume'
 
 const usual = { time: 90, sleep: 'good', twice: true, weekdays: [] as number[] } as const
@@ -105,6 +105,38 @@ describe('plans', () => {
     expect(nextDay(p, done, 1, find, ready, today).day).toBe('2026-12-30')
     expect(nextDay(p, done, 1, find, new Map(), '2027-01-09').day).toBe('2027-01-09')
     expect(nextDay({ ...p, weekdays: [9, 9, 9] }, done, 1, find, new Map(), today).day >= today).toBe(true)
+  })
+  it('follows what was really done', () => {
+    const on = (date: string, dayIndex = 0, week = 1): Session => ({ ...session(date, 8), dayIndex, week })
+    const p = { ...plan, id: 1, weekdays: [1, 3, 5], createdAt: '2026-12-28T09:00:00' }
+    const none = new Map()
+    const next = (done: Session[], i: number, today: string) => nextDay(p, done, i, find, none, today).day
+    // Monday's workout on Tuesday: the next one stays on Wednesday, unless muscles are tired.
+    expect(next([on('2026-12-29')], 1, '2026-12-29')).toBe('2026-12-30')
+    // Done on the day of the next one: it follows soon, not a week later.
+    expect(next([on('2026-12-30')], 1, '2026-12-30')).toBe('2026-12-31')
+    expect(next([on('2026-12-30'), on('2027-01-01', 1)], 2, '2027-01-01')).toBe('2027-01-02')
+    expect(next([on('2026-12-31'), on('2027-01-01', 1)], 2, '2027-01-01')).toBe('2027-01-03')
+    // Back in step, a little early, twice the same, and after a long break.
+    expect(next([on('2026-12-29'), on('2026-12-31', 1), on('2027-01-02', 2)], 0, '2027-01-02')).toBe('2027-01-04')
+    expect(next([on('2026-12-28'), on('2026-12-29', 1)], 2, '2026-12-29')).toBe('2027-01-01')
+    expect(next([on('2026-12-28'), on('2026-12-28')], 1, '2026-12-28')).toBe('2026-12-30')
+    expect(next([on('2026-12-28'), on('2027-01-20', 1)], 2, '2027-01-20')).toBe('2027-01-22')
+    expect(next([], 0, '2026-12-29')).toBe('2026-12-29')
+
+    const week = agenda(p, [on('2026-12-29')], [on('2026-12-29')], find, 2, 'normal', '2026-12-29', '2027-01-03')
+    expect([...week.values()]).toEqual([1, 2])
+    expect([...week.keys()][0] >= '2026-12-30').toBe(true)
+    expect([...agenda(p, [], [], find, 2, 'normal', '2026-12-29', '2027-01-03').entries()][0]).toEqual(['2026-12-29', 0])
+  })
+  it('counts a workout on the day it was done', () => {
+    const s = session('2026-12-28', 8)
+    s.date = '2026-12-28T09:00:00'
+    const [now, soon] = [new Date('2026-12-29T18:00:00'), new Date('2026-12-28T10:00:00')]
+    expect(dateOf(s, now)).toBe(now.toISOString())
+    expect(dateOf(s, soon)).toBe(s.date)
+    s.exercises.forEach((e) => e.sets.forEach((x) => (x.done = false)))
+    expect(dateOf(s, now)).toBe(now.toISOString())
   })
   it('makes a workout smaller after a bad night', () => {
     expect(verdict({ sleep: 0, sore: 1, energy: 0 })).toBe('go')

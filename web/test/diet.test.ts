@@ -68,6 +68,9 @@ describe('the day', () => {
     const next = JSON.stringify({ day: '2026-12-28', name: '腿', sets: 18, week })
     expect(loadOf('2026-12-28', '2026-12-28', [], [], next)).toMatchObject({ kind: 'plan', sets: 18 })
     expect(loadOf('2026-12-28', '2026-12-28', [], [], next.replace('12-28', '12-30'))).toMatchObject({ kind: 'rest', sets: 0 })
+    // Monday's workout is still open on Tuesday.
+    expect(loadOf('2026-12-29', '2026-12-29', [], [], next)).toMatchObject({ kind: 'plan' })
+    expect(loadOf('2026-12-28', '2026-12-29', [], [], next)).toMatchObject({ kind: 'rest' })
     expect(loadOf('2026-12-28', '2026-12-28', [], [], '')).toBeNull()
     expect(loadOf('2026-12-28', '2026-12-28', [], [], '{bad')).toBeNull()
   })

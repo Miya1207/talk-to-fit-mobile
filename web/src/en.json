@@ -712,7 +712,6 @@
 "底部可以暂停、放慢，或一帧一帧地拖着看。": "At the bottom you can pause, slow down, or drag through it frame by frame.",
 "怎么用训练计划": "How to use the workout plan",
 "选目标（练身材力量，或练跳高、速度，或为羽毛球、排球、滑雪、射箭等运动健身）、天数、怎么分部位、器械（可以看图勾选手边有的）、经验和每次多久，点“生成计划”。不知道怎么分，就用“按研究推荐”。": "Choose a goal (size and strength, jumping or speed, or a sport such as badminton, volleyball, skiing or archery), the days, the split, your equipment (you can tick what you have from pictures), your experience and the time per workout. Then tap “Make my plan”. If you are not sure how to split it, use “Research-based”.",
-"看“建议的一周”，知道哪天练、哪天休息。没恢复好的话，会建议你晚一天再练。": "“Your week” shows which days to train and which to rest. If you have not recovered yet, it suggests waiting a day.",
 "练的时候点“开始训练”，先回答睡眠、酸痛和精神三个问题。状态差会自动少排几组。做完一组，填重量和次数，再点 ✓，休息计时会自动开始。": "Tap “Start workout” and first answer three questions about sleep, soreness and energy. On a bad day it drops a few sets for you. After each set, enter the weight and reps and tap ✓. The rest timer starts by itself.",
 "不会做就点“看 3D 动作”，看完点红色的“返回训练”。没有器械就点“换动作”。": "Not sure how an exercise works? Tap “See in 3D”, then the red “Back to workout”. No equipment for it? Tap “Swap”.",
 "全部练完，点最下面的“完成训练”。": "When you are done, tap “Finish workout” at the very bottom.",
@@ -2018,5 +2017,14 @@
 "热身研究的不足": "Gaps in warm-up research",
 "有氧每周做多少": "How much cardio a week",
 "世界卫生组织建议成年人每周做 150–300 分钟中等强度，或 75–150 分钟高强度的有氧。计划从每次 15–30 分钟开始，6 周里慢慢加；选 3 次或 5 次，最后能到 150 分钟。怎么加、放在哪天，是我们自己定的。": "The World Health Organization advises adults to do 150–300 minutes of moderate or 75–150 minutes of hard cardio a week. The plan starts with 15–30 minutes each time and grows over 6 weeks. With 3 or 5 times a week you reach 150 minutes in the end. How it grows and on which days it falls is our own choice.",
-"世卫组织 2020 年指南": "WHO guidelines 2020"
+"世卫组织 2020 年指南": "WHO guidelines 2020",
+"看“这一周”，知道哪天练、哪天休息。改天练了也没关系，后面几天和当天的饮食会跟着变。": "“This week” shows which days to train and which to rest. If you train on another day, the days after it and the food for that day follow.",
+"这一周": "This week",
+"顺延": "Moved",
+"✓ 是练完的。哪天没练成也没关系，后面会自动重新排。": "✓ means done. Missed a day? The rest of the week adjusts by itself.",
+"没练成的那次已经往后顺延，后面几天也按实际情况重新排了。": "The workout you missed has moved, and the days after it follow what you really did.",
+"训练日期": "Date of the workout",
+"训练日期（不对可以改）": "Date (change it if it is wrong)",
+"日期改好了，这一周和饮食也跟着更新了。": "Date changed. The week and the food page are up to date.",
+"上次的训练没点“完成训练”，已经自动记为完成。日期不对可以在“最近的训练”里改。": "The last workout was never closed, so it now counts as finished. Wrong date? Change it under “Recent workouts”."
 }
