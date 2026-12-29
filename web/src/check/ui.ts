@@ -1,9 +1,12 @@
+import { isFav } from '../favs'
+import { needText, wordsOf } from '../gear'
+import { matcher, type Known } from '../plan/own'
 import { ask, h, keepAwake } from '../plan/ui'
 import { loadFinder, LONGEST, openFilm, showAt, watch, type Film } from './pose'
 import { KINDS, kindOf, look as lookAt, second, type Kind, type MoveReport, type MoveTrouble } from './moves'
 import { ARMS, isBench, judge, slopes, SURE, toolOf, type Finding, type Frame, type Point, type Report, type Trouble } from './rules'
 
-type Entry = { id: string; name: string; mistakes: { id: string }[] }
+type Entry = Known & { mistakes: { id: string }[] }
 const ALWAYS = 'barbell-bench-press'
 
 /** Exercises that a film can be checked for. */
@@ -82,6 +85,9 @@ export function openCheck(entries: Entry[], openExercise: (id: string, mistake?:
   const byId = new Map(entries.map((e) => [e.id, e]))
   const groups: [string, Entry[]][] = [...Object.values(KINDS).map((k): [string, Entry[]] => [k.label, k.ids.flatMap((x) => byId.get(x) ?? [])]), ['卧推', entries.filter((e) => isBench(e.id))]]
   let id = canCheck(start) ? start : ALWAYS
+  const all = groups.flatMap(([label, list]) => list.map((e) => ({ e, words: `${e.name} ${e.english} ${label} ${wordsOf(e.id)} ${needText(e.id) ? '' : '徒手 自重 bodyweight'}`.toLowerCase() })))
+  /** Other names for the same exercise, and small mistakes. */
+  const match = matcher(all.map((x) => x.e))
   const kind = (): Kind | null => (isBench(id) ? null : KINDS[kindOf(id)!])
   let film: Film | null = null
   let run = 0
@@ -97,15 +103,37 @@ export function openCheck(entries: Entry[], openExercise: (id: string, mistake?:
     openExercise(id, mistake)
   }
 
+  /** All exercises that can be checked, by kind, or those that are searched for. */
+  function choose() {
+    const search = h('input', { type: 'search', placeholder: '搜动作或器械，比如：臀桥、哑铃', ariaLabel: '搜动作', autocomplete: 'off' })
+    const list = h('div', { className: 'steps' })
+    const button = (e: Entry) => h('button', { ariaPressed: String(e.id === id), data: { pick: e.id }, onclick: () => ((id = e.id), intro()) }, isFav(e.id) ? `★ ${e.name}` : e.name, h('small', {}, needText(e.id) || '徒手'))
+    const show = () => {
+      const words = search.value.trim().toLowerCase().split(/\s+/).filter(Boolean)
+      if (!words.length) {
+        const kept = all.filter((x) => isFav(x.e.id)).map((x) => x.e)
+        list.replaceChildren(...[...(kept.length ? [['★ 收藏', kept] as [string, Entry[]]] : []), ...groups].flatMap(([label, some]) => [h('h3', {}, label), ...some.map(button)]))
+        return
+      }
+      const like = match(search.value)
+      const named = (x: (typeof all)[number]) => words.every((w) => `${x.e.name} ${x.e.english}`.toLowerCase().includes(w))
+      const exact = all.filter((x) => words.every((w) => x.words.includes(w))).sort((a, b) => Number(named(b)) - Number(named(a))).map((x) => x.e.id)
+      const found = [...new Set([...(like.sure ? like.options.slice(0, 1) : []), ...exact, ...(exact.length ? [] : like.options)])].map((x) => byId.get(x)!)
+      list.replaceChildren(...(found.length ? found.map(button) : [h('p', {}, '没有找到，或这个动作还不能检查。换个说法试试。')]))
+    }
+    search.oninput = show
+    page(h('h2', {}, '选要检查的动作'), search, list, h('div', { className: 'stick' }, h('button', { className: 'plain', onclick: () => intro() }, '返回')))
+    show()
+  }
+
   function intro(trouble?: Trouble | MoveTrouble | 'broken') {
     const k = kind()
-    const pick = h('select', { ariaLabel: '哪个动作', onchange: () => ((id = pick.value), intro()) }, ...groups.map(([label, list]) => h('optgroup', { label }, ...list.map((e) => h('option', { value: e.id, selected: e.id === id }, e.name)))))
     const said = trouble && trouble !== 'broken' ? (k ? TROUBLE_MOVE[trouble as MoveTrouble] : TROUBLE[trouble as Trouble]) : null
     const picture = (name: string, good: boolean, text: string) => h('figure', { className: good ? 'good' : 'bad' }, h('img', { src: `./check/${name}.webp`, alt: text, width: 480, height: 600 }), h('figcaption', {}, `${good ? '✓' : '✗'} ${text}`))
     page(
       h('h2', {}, '拍视频检查动作', h('small', { className: 'tag' }, '试用')),
       !!trouble && h('div', { className: 'hint', role: 'alert' }, ...(trouble === 'broken' ? [h('b', {}, '这个视频打不开'), h('p', {}, '请换一个视频，或用手机自带的相机重新拍。')] : [h('b', {}, said![0]), h('p', {}, said![1])])),
-      h('label', { className: 'field' }, h('span', {}, '哪个动作'), pick),
+      h('div', { className: 'field' }, h('span', {}, '哪个动作'), h('button', { id: 'which', onclick: choose }, h('b', {}, byId.get(id)!.name), h('small', {}, '换动作 ›'))),
       h('h3', {}, '怎么拍'),
       k ? h('div', { className: 'shots' }, picture(kindOf(id)!, true, k.view === 'side' ? '从侧面拍' : '从正面拍'), second(id) && picture(`${kindOf(id)!}2`, true, k.other === 'side' ? '再从侧面拍一段' : '再从正面拍一段')) : h('div', { className: 'shots' }, picture('good', true, '脚那头斜着，举高往下拍'), picture('low', false, '太低，手臂被挡住'), picture('side', false, '太侧，杠铃片挡住手臂')),
       k ? h('ol', {}, h('li', {}, k.how), ...(second(id) ? [h('li', {}, k.otherHow!)] : []), h('li', {}, k.move ? `手机离 2–3 米，靠着东西放稳，不用别人帮忙。拍 3–10 次，只看前 ${LONGEST} 秒。` : `手机离 2–3 米，靠着东西放稳，不用别人帮忙。只看前 ${LONGEST} 秒。`), h('li', {}, '穿合身、和背景颜色不同的衣服，旁边不要站人。')) : h(

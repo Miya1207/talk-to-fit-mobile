@@ -2377,5 +2377,9 @@
 "拍视频检查（试用）": "Check by video (trial)",
 "拍一段视频，看幅度够不够、有没有塌腰、膝盖内扣、身体晃这类问题。支持 {0} 个动作，深蹲、弓步、俯卧撑、平板支撑、臀桥这些在家就能做。视频不上传。": "Film yourself to see if you go far enough, and to find things like a sagging waist, knees that cave in or a swinging body. Works for {0} exercises, many of them for home: squats, lunges, push-ups, planks, bridges. The video is not sent anywhere.",
 "拍的方向不对，或不是这个动作": "Filmed from the wrong side, or another exercise",
-"请先看看上面选的动作对不对，再照下面的说明，从指定的方向拍。": "First see whether the right exercise is chosen, then film from the side shown below."
+"请先看看上面选的动作对不对，再照下面的说明，从指定的方向拍。": "First see whether the right exercise is chosen, then film from the side shown below.",
+"没有找到，或这个动作还不能检查。换个说法试试。": "Nothing found, or this exercise cannot be checked yet. Try other words.",
+"换动作 ›": "Change ›",
+"选要检查的动作": "Choose the exercise to check",
+"徒手 自重 bodyweight": "bodyweight no equipment"
 }

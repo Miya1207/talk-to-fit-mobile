@@ -1597,9 +1597,22 @@ canvas.film {
 .filming ol {
   padding-left: 22px;
 }
-.filming select {
+#check .steps button[aria-pressed='true'] {
+  border-color: #0a7d42;
+  box-shadow: inset 0 0 0 1px #0a7d42;
+}
+#which {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   width: 100%;
-  min-height: 48px;
+  min-height: 52px;
+  text-align: left;
+}
+#which small {
+  flex: none;
+  color: var(--accent);
 }
 .finding {
   margin: 10px 0;
