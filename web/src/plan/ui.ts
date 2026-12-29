@@ -17,8 +17,7 @@ import { lang, locale, savedNames } from '../i18n'
 import { STEPS } from '../steps'
 import { importBox } from './import'
 import { CARDIO, cardioFor, cardioMinutes, freeDay, ENOUGH_MINUTES, kindsFor, soundCardio, TIMES, type CardioKind, type CardioWish } from './cardio'
-import { openCheck } from '../check/ui'
-import { isBench } from '../check/rules'
+import { canCheck, CHECKED, openCheck } from '../check/ui'
 import { warmFor } from './warm'
 import { allSets, cheer, doneSets, nextUp, speak, summary, welcome } from './company'
 import { daysOf, loadDraft, ownPlanner } from './own-ui'
@@ -162,7 +161,7 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
       ...limits().map((l) => painCard(program, l, now)),
       weekCard(program, { every, done: await db.cardio.toArray(), coming: comingDays(program, sessions, every, open, reserve, now), now }),
       await cardioCard(program, next?.week ?? program.weeks, now),
-      h('section', { className: 'card' }, h('h2', {}, '卧推动作检查', h('small', { className: 'tag' }, '试用')), h('p', {}, '拍一段卧推视频，看放得够不够深、两手同不同步、有没有越做越浅。支持 21 种卧推，视频不上传。'), h('button', { id: 'open-check', onclick: () => openCheck(entries, openExercise) }, '拍视频检查')),
+      h('section', { className: 'card' }, h('h2', {}, '拍视频检查动作', h('small', { className: 'tag' }, '试用')), h('p', {}, `拍一段视频，看幅度够不够、有没有塌腰、膝盖内扣、身体晃这类问题。支持 ${CHECKED} 个动作，深蹲、弓步、俯卧撑、平板支撑、臀桥这些在家就能做。视频不上传。`), h('button', { id: 'open-check', onclick: () => openCheck(entries, openExercise, 'bodyweight-squat') }, '拍视频检查')),
       recoveryCard(ready, learned, now, every),
       h('h3', {}, '本计划的训练日'),
       !me() && h('div', { className: 'hint' }, h('p', {}, '新功能：先说说你的身体情况，计划会更适合你。'), h('button', { id: 'tell', onclick: openMe }, '填写我的情况')),
@@ -1166,7 +1165,7 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
       h('div', { className: 'row' }, h('h2', {}, e.name, ' ', star(e.id, e.name)), !!e.move && h('small', { className: `tag ${e.move}` }, MOVES[e.move])),
       h('p', { className: 'quiet' }, `${plainSets(e).length} 组 × ${amount(e)} · 休息 ${e.rest} 秒`),
       !!other && h('p', { className: 'told' }, `超级组：和「${other.name}」轮流做，各做一组再休息。器械被占了就点“换个做法”分开做。`),
-      isBench(e.id) && h('button', { data: { check: e.id }, onclick: () => openCheck(entries, openExercise, e.id) }, '拍视频检查动作（试用）'),
+      canCheck(e.id) && h('button', { data: { check: e.id }, onclick: () => openCheck(entries, openExercise, e.id) }, '拍视频检查动作（试用）'),
       hasDrop(e) && h('p', { className: 'told' }, '最后是递减组：做完上一组，马上减重量接着做，到还剩 1 次左右就停。'),
       h('p', {}, e.note),
       e.previous.length > 0 && h('p', { className: 'quiet' }, `上次：${e.previous.map((x) => setText(x, e.unit)).join('，')}`),

@@ -7,6 +7,7 @@ import { startWalk, STEPS, type Walk } from './steps'
 import { me, startMe } from './me/ui'
 import { lang, translatePage } from './i18n'
 import zh from './zh.json'
+import { canCheck, openCheck } from './check/ui'
 import { favs, isFav, star } from './favs'
 import { FIRST, needText, THINGS, thingsOf, tiles, wordsOf, type Thing } from './gear'
 
@@ -134,6 +135,8 @@ function press() {
 async function open() {
   const [id, body] = (location.hash.slice(1) || remembered()).split('--')
   const next = exercises.find((e) => e.id === id) ?? exercises[0]
+  // The list is still loading. It opens the exercise when it is there.
+  if (!next) return
   // The steps stay open when only the model changes.
   const again = walk !== null && next === current
   walk?.end()
@@ -149,6 +152,12 @@ async function open() {
   const needed = needText(next.id)
   $('english').textContent = lang === 'en' ? '' : next.english
   $('needs').textContent = needed ? `需要：${needed}` : '不需要器械'
+  if (canCheck(next.id)) {
+    const film = chip('拍视频检查（试用）', () => openCheck(exercises, (id, wanted) => ((point = wanted), current!.id === id ? pointOut() : go(id)), next.id))
+    film.className = 'link'
+    film.id = 'film-me'
+    $('needs').append(' · ', film)
+  }
   $('muscles').replaceChildren(...next.muscles.map((m, i) => chip(m.name, () => pickMuscle(muscle === i + 1 ? 0 : i + 1))))
   $('mistakes').replaceChildren(...next.mistakes.map((m) => chip(m.label, () => (mistake?.id === m.id && wrong ? show(null, false) : show(m, true)))))
   time.max = String(next.frames - 1)

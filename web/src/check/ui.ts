@@ -1,10 +1,21 @@
 import { ask, h, keepAwake } from '../plan/ui'
 import { loadFinder, LONGEST, openFilm, showAt, watch, type Film } from './pose'
-import { ARMS, isBench, judge, slopes, SURE, toolOf, type Finding, type Point, type Report, type Trouble } from './rules'
+import { KINDS, kindOf, look as lookAt, second, type Kind, type MoveReport, type MoveTrouble } from './moves'
+import { ARMS, isBench, judge, slopes, SURE, toolOf, type Finding, type Frame, type Point, type Report, type Trouble } from './rules'
 
-type Entry = { id: string; name: string }
+type Entry = { id: string; name: string; mistakes: { id: string }[] }
 const ALWAYS = 'barbell-bench-press'
 
+/** Exercises that a film can be checked for. */
+export const canCheck = (id: string) => isBench(id) || kindOf(id) !== null
+export const CHECKED = Object.values(KINDS).reduce((n, k) => n + k.ids.length, 21)
+
+const TROUBLE_MOVE: Record<MoveTrouble, [string, string]> = {
+  nobody: ['大部分画面里没找到人', '请离远一点，让全身都在画面里，光线亮一些。旁边不要站人。'],
+  unsure: ['身体看不清', '可能被器械或家具挡住，或衣服和背景颜色太接近。请换个位置，让要看的部位都露出来。'],
+  angle: ['拍的方向不对，或不是这个动作', '请先看看上面选的动作对不对，再照下面的说明，从指定的方向拍。'],
+  still: ['没看到完整的动作', '请拍下至少 3 次完整的动作，拍的时候手机不要动。如果动作幅度很小，也会认不出来。'],
+}
 const TROUBLE: Record<Trouble, [string, string]> = {
   nobody: ['大部分画面里没找到人', '请离远一点，让头、两只手和脚都在画面里，光线亮一些。旁边不要站人。'],
   unsure: ['手臂看不清', '可能被杠铃片、架子挡住，或衣服和背景颜色太接近。请把手机举高一点，再往旁边挪一步。'],
@@ -42,36 +53,40 @@ function words(f: Finding, report: Report): [string, string, string?] {
 }
 
 const LINES = [...Object.values(ARMS).flatMap(([a, b, c]) => [[a, b], [b, c]]), [11, 12]]
+const BODY = [...LINES, [11, 23], [12, 24], [23, 24], [23, 25], [24, 26], [25, 27], [26, 28]]
 /** Draws only the points that the model is sure of. */
-function drawArms(pen: CanvasRenderingContext2D, points: Point[], scale: number) {
+function drawArms(pen: CanvasRenderingContext2D, points: Point[], scale: number, whole = false) {
+  const least = whole ? 0.6 : SURE
   const width = Math.max(3, pen.canvas.width / 110)
   pen.lineWidth = width
   pen.lineCap = 'round'
   pen.strokeStyle = '#03d173'
   pen.fillStyle = '#fff'
-  for (const [a, b] of LINES) {
-    if (Math.min(points[a][2], points[b][2]) < SURE) continue
+  for (const [a, b] of whole ? BODY : LINES) {
+    if (Math.min(points[a][2], points[b][2]) < least) continue
     pen.beginPath()
     pen.moveTo(points[a][0] * scale, points[a][1] * scale)
     pen.lineTo(points[b][0] * scale, points[b][1] * scale)
     pen.stroke()
   }
-  for (const i of [11, 12, 13, 14, 15, 16]) {
-    if (points[i][2] < SURE) continue
+  for (const i of whole ? [11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28] : [11, 12, 13, 14, 15, 16]) {
+    if (points[i][2] < least) continue
     pen.beginPath()
     pen.arc(points[i][0] * scale, points[i][1] * scale, width, 0, 7)
     pen.fill()
   }
 }
 
-/** Films of a bench press, looked at on the phone. */
+/** Films of an exercise, looked at on the phone. */
 export function openCheck(entries: Entry[], openExercise: (id: string, mistake?: string) => void, start = ALWAYS) {
-  const kinds = entries.filter((e) => isBench(e.id))
-  let id = kinds.some((e) => e.id === start) ? start : ALWAYS
+  const byId = new Map(entries.map((e) => [e.id, e]))
+  const groups: [string, Entry[]][] = [...Object.values(KINDS).map((k): [string, Entry[]] => [k.label, k.ids.flatMap((x) => byId.get(x) ?? [])]), ['卧推', entries.filter((e) => isBench(e.id))]]
+  let id = canCheck(start) ? start : ALWAYS
+  const kind = (): Kind | null => (isBench(id) ? null : KINDS[kindOf(id)!])
   let film: Film | null = null
   let run = 0
   const dialog = h('dialog', { className: 'tall filming', id: 'check' })
-  const file = h('input', { type: 'file', accept: 'video/*', hidden: true, ariaLabel: '选择卧推视频' })
+  const file = h('input', { type: 'file', accept: 'video/*', hidden: true, ariaLabel: '选择动作视频' })
   const page = (...children: (Node | string | null | false)[]) => {
     dialog.replaceChildren(...children.filter((c): c is Node | string => c !== null && c !== false), file)
     dialog.scrollTop = 0
@@ -82,16 +97,18 @@ export function openCheck(entries: Entry[], openExercise: (id: string, mistake?:
     openExercise(id, mistake)
   }
 
-  function intro(trouble?: Trouble | 'broken') {
-    const pick = h('select', { ariaLabel: '哪种卧推', onchange: () => (id = pick.value) }, ...kinds.map((e) => h('option', { value: e.id, selected: e.id === id }, e.name)))
+  function intro(trouble?: Trouble | MoveTrouble | 'broken') {
+    const k = kind()
+    const pick = h('select', { ariaLabel: '哪个动作', onchange: () => ((id = pick.value), intro()) }, ...groups.map(([label, list]) => h('optgroup', { label }, ...list.map((e) => h('option', { value: e.id, selected: e.id === id }, e.name)))))
+    const said = trouble && trouble !== 'broken' ? (k ? TROUBLE_MOVE[trouble as MoveTrouble] : TROUBLE[trouble as Trouble]) : null
     const picture = (name: string, good: boolean, text: string) => h('figure', { className: good ? 'good' : 'bad' }, h('img', { src: `./check/${name}.webp`, alt: text, width: 480, height: 600 }), h('figcaption', {}, `${good ? '✓' : '✗'} ${text}`))
     page(
-      h('h2', {}, '拍视频检查卧推', h('small', { className: 'tag' }, '试用')),
-      !!trouble && h('div', { className: 'hint', role: 'alert' }, ...(trouble === 'broken' ? [h('b', {}, '这个视频打不开'), h('p', {}, '请换一个视频，或用手机自带的相机重新拍。')] : [h('b', {}, TROUBLE[trouble][0]), h('p', {}, TROUBLE[trouble][1])])),
-      h('label', { className: 'field' }, h('span', {}, '哪种卧推'), pick),
+      h('h2', {}, '拍视频检查动作', h('small', { className: 'tag' }, '试用')),
+      !!trouble && h('div', { className: 'hint', role: 'alert' }, ...(trouble === 'broken' ? [h('b', {}, '这个视频打不开'), h('p', {}, '请换一个视频，或用手机自带的相机重新拍。')] : [h('b', {}, said![0]), h('p', {}, said![1])])),
+      h('label', { className: 'field' }, h('span', {}, '哪个动作'), pick),
       h('h3', {}, '怎么拍'),
-      h('div', { className: 'shots' }, picture('good', true, '脚那头斜着，举高往下拍'), picture('low', false, '太低，手臂被挡住'), picture('side', false, '太侧，杠铃片挡住手臂')),
-      h(
+      k ? h('div', { className: 'shots' }, picture(kindOf(id)!, true, k.view === 'side' ? '从侧面拍' : '从正面拍'), second(id) && picture(`${kindOf(id)!}2`, true, k.other === 'side' ? '再从侧面拍一段' : '再从正面拍一段')) : h('div', { className: 'shots' }, picture('good', true, '脚那头斜着，举高往下拍'), picture('low', false, '太低，手臂被挡住'), picture('side', false, '太侧，杠铃片挡住手臂')),
+      k ? h('ol', {}, h('li', {}, k.how), ...(second(id) ? [h('li', {}, k.otherHow!)] : []), h('li', {}, k.move ? `手机离 2–3 米，靠着东西放稳，不用别人帮忙。拍 3–10 次，只看前 ${LONGEST} 秒。` : `手机离 2–3 米，靠着东西放稳，不用别人帮忙。只看前 ${LONGEST} 秒。`), h('li', {}, '穿合身、和背景颜色不同的衣服，旁边不要站人。')) : h(
         'ol',
         {},
         h('li', {}, '请朋友站在你脚那头，往左或右挪一步，离你 2–3 米。'),
@@ -99,7 +116,7 @@ export function openCheck(entries: Entry[], openExercise: (id: string, mistake?:
         h('li', {}, '头、两只手、杠铃和脚都要在画面里，旁边不要站人。'),
         h('li', {}, `拍 3–10 次，从手臂伸直开始。只看前 ${LONGEST} 秒。`),
       ),
-      h('p', { className: 'hint' }, '用平时能轻松做的重量拍，不要为了拍视频冲重量。大重量要有人保护或用安全杆，拍的人别站在杠铃下面。'),
+      h('p', { className: 'hint' }, k ? '周围留出空间。用平时能轻松做的重量拍，不要为了拍视频冲重量；哪里疼就停下。' : '用平时能轻松做的重量拍，不要为了拍视频冲重量。大重量要有人保护或用安全杆，拍的人别站在杠铃下面。'),
       h('button', { className: 'main', id: 'film', onclick: () => file.click() }, '拍视频，或从相册选'),
       h('p', { className: 'quiet' }, '视频只在手机上看，不会上传，也不会保存。第一次要下载约 13 MB 的识别文件，之后不用再下。'),
       close(),
@@ -116,7 +133,7 @@ export function openCheck(entries: Entry[], openExercise: (id: string, mistake?:
       status.textContent = text
       bar.style.setProperty('--done', `${Math.round(part * 100)}%`)
     }
-    page(h('h2', {}, '正在看你的视频'), status, bar, view, h('p', { className: 'quiet' }, '请保持这个页面打开。绿线是认出的手臂，看不清的不画。'), h('button', { onclick: () => (run++, film?.close(), (film = null), intro()) }, '停止'))
+    page(h('h2', {}, '正在看你的视频'), status, bar, view, h('p', { className: 'quiet' }, '请保持这个页面打开。绿线是认出的身体，看不清的不画。'), h('button', { onclick: () => (run++, film?.close(), (film = null), intro()) }, '停止'))
     keepAwake(true)
     try {
       film?.close()
@@ -131,9 +148,15 @@ export function openCheck(entries: Entry[], openExercise: (id: string, mistake?:
         view.height = picture.height
         const pen = view.getContext('2d')!
         pen.drawImage(picture, 0, 0)
-        if (points) drawArms(pen, points, 1)
+        if (points) drawArms(pen, points, 1, kind() !== null)
       }, gone)
       if (gone()) return
+      const k = kind()
+      if (k) {
+        const seen = lookAt(frames, k, id)
+        if (seen.trouble) return intro(seen.trouble)
+        return await moveResult(seen, k, own, frames)
+      }
       const report = judge(frames, toolOf(id), slopes(id))
       if (report.trouble) return intro(report.trouble)
       await result(report, own, frames)
@@ -154,8 +177,38 @@ export function openCheck(entries: Entry[], openExercise: (id: string, mistake?:
     const pen = canvas.getContext('2d')!
     await showAt(own, seconds).catch(() => undefined)
     pen.drawImage(own.video, 0, 0, canvas.width, canvas.height)
-    if (points) drawArms(pen, points, 1)
+    if (points) drawArms(pen, points, 1, kind() !== null)
     return canvas
+  }
+
+  const endButtons = () => [
+    h('button', { className: 'main', onclick: () => file.click() }, '再拍一个'),
+    h('button', { onclick: () => show() }, '看标准的 3D 动作'),
+    h('button', { className: 'plain', onclick: () => intro() }, '看怎么拍'),
+    close(),
+  ]
+  const TRIAL = (seen: number) => `${Math.round(seen * 100)}% 的画面看得清。这是试用功能，按固定规则判断，可能看错，不能判断伤病。疼的话请停下来。`
+
+  async function moveResult(r: MoveReport, k: Kind, own: Film, frames: Frame[]) {
+    const wrong = r.findings.filter((f) => f.state === 'bad').length
+    const order = { bad: 0, maybe: 1, good: 2 }
+    const what = k.move ? `看到 ${r.reps.length} 次` : `撑了约 ${Math.round(r.held)} 秒`
+    const picture = await still(own, r.key, frames.find((f) => f.t === r.key)?.p ?? null)
+    page(
+      h('h2', {}, wrong ? `${what}，有 ${wrong} 点要注意` : `${what}，没发现明显问题`),
+      ...[...r.findings].sort((a, b) => order[a.state] - order[b.state]).map((f) => {
+        const which = f.state === 'bad' && f.reps.length && f.reps.length < r.reps.length ? `第 ${times(f.reps)} 次：` : ''
+        const title = f.state === 'maybe' ? `可能${f.title}，请自己看一眼` : f.title
+        return h('section', { className: `finding ${f.state === 'good' ? 'good' : 'bad'}`, data: { finding: f.id } }, h('h3', {}, `${f.state === 'good' ? '✓' : f.state === 'maybe' ? '？' : '!'} ${title}`), f.text ? h('p', {}, `${which}${f.text}`) : null, byId.get(id)?.mistakes.some((m) => m.id === f.mistake) ? h('button', { onclick: () => show(f.mistake) }, '看 3D 错误示范') : null)
+      }),
+      h('h3', {}, r.reps.length ? '这一刻的画面' : '中间的画面'),
+      picture,
+      second(id) ? h('p', { className: 'hint' }, r.view === k.view ? k.otherHow! : k.how) : null,
+      r.reps.length ? h('details', {}, h('summary', {}, '每次的数据'), h('ul', {}, ...r.reps.map((x, i) => h('li', {}, `第 ${i + 1} 次：${(x.to - x.from).toFixed(1)} 秒`)))) : null,
+      h('p', { className: 'hint' }, '弯腰驼背、重心、发力感这些，一个镜头看不准，所以这里不判断。请对照 3D 动作，或问教练。'),
+      h('p', { className: 'quiet' }, TRIAL(r.seen)),
+      ...endButtons(),
+    )
   }
 
   async function result(report: Report, own: Film, frames: { t: number; p: Point[] | null }[]) {
@@ -175,11 +228,8 @@ export function openCheck(entries: Entry[], openExercise: (id: string, mistake?:
       picture,
       h('details', {}, h('summary', {}, '每次的数据'), h('ul', {}, ...report.reps.map((r, i) => h('li', {}, `第 ${i + 1} 次：放下 ${r.down.toFixed(1)} 秒，推起 ${r.up.toFixed(1)} 秒`))), report.grip ? h('p', { className: 'quiet' }, `估计握距约为肩宽的 ${report.grip.toFixed(1)} 倍，误差可能有 0.3 倍。`) : null),
       h('p', { className: 'hint' }, '手肘张得大不大、臀部有没有抬起、肩胛有没有收紧，一个手机镜头看不准，所以这里不判断。请对照 3D 动作，或问教练。'),
-      h('p', { className: 'quiet' }, `${Math.round(report.seen * 100)}% 的画面看得清。这是试用功能，按固定规则判断，可能看错，不能判断伤病。疼的话请停下来。`),
-      h('button', { className: 'main', onclick: () => file.click() }, '再拍一个'),
-      h('button', { onclick: () => show() }, '看标准的 3D 动作'),
-      h('button', { className: 'plain', onclick: () => intro() }, '看怎么拍'),
-      close(),
+      h('p', { className: 'quiet' }, TRIAL(report.seen)),
+      ...endButtons(),
     )
   }
 

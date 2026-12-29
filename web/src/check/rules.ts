@@ -34,13 +34,13 @@ const WIDE = 2.6
 /** One hand this far behind the other, as a share of the way: about 0.2 seconds. */
 const LAG = 0.13
 
-const middle = (list: number[]) => {
+export const middle = (list: number[]) => {
   if (!list.length) return NaN
   const s = [...list].sort((a, b) => a - b)
   const m = s.length >> 1
   return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2
 }
-const part = (list: number[], share: number) => {
+export const part = (list: number[], share: number) => {
   const s = [...list].sort((a, b) => a - b)
   return s[Math.min(s.length - 1, Math.max(0, Math.round(share * (s.length - 1))))]
 }
@@ -89,7 +89,7 @@ export function viewOf(frames: Point[][], down = false): Trouble | null {
 }
 
 /** Takes single wrong pictures out. */
-function smooth(list: { t: number; v: number }[]) {
+export function smooth(list: { t: number; v: number }[]) {
   return list.map((x, i) => ({ t: x.t, v: middle(list.slice(Math.max(0, i - 1), i + 2).map((y) => y.v)) }))
 }
 
