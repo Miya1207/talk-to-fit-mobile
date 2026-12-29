@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import catalog from '../../docs/d/catalog.json'
 import { aim, FOCUS, generate, minutes, SLOTS, STYLES, suggestedParts, type Focus, type Style, type Gear, type Goal, type Level } from '../src/plan/generate'
+import { loadFavs } from '../src/favs'
 import { isBodyweight, spare, target } from '../src/plan/training'
 import type { Session, SetLog } from '../src/plan/db'
 import { agenda, clashes, dateOf, layout, nextDay, pace, plus, restDays, tired, verdict, worse } from '../src/plan/recovery'
@@ -147,6 +148,26 @@ describe('plans', () => {
   it('reaches about ten weekly sets for growth from three days on', () => {
     for (const days of [3, 4, 5, 6]) for (const level of ['new', 'some', 'much'] as Level[])
       for (const c of sums(days, level)) if (!c.small) expect(c.end, `${days} ${level} ${c.label}`).toBeGreaterThanOrEqual(9)
+  })
+  it('uses the exercises that a person kept first', () => {
+    const liked = { chest: ['Machine Chest Press'], glute: ['Barbell Hip Thrust'], row: ['Kettlebell Row'], side: ['Leaning Cable Lateral Raise'] }
+    for (const style of ['auto', 'half', 'ppl', 'parts'] as Style[]) for (const days of [3, 4, 5, 6]) {
+      const p = all(style, days, 'some', { liked })
+      const used = p.days.flatMap((d) => d.exercises.map((e) => e.name))
+      for (const n of Object.values(liked).flat()) expect(used, `${style} ${days}`).toContain(n)
+      for (const d of p.days) expect(new Set(d.exercises.map((e) => e.id)).size).toBe(d.exercises.length)
+      for (const d of p.days) for (const g of Object.keys(GROUPS) as Group[]) expect(weekly([d], g, 'maxSets', find)).toBeLessThanOrEqual(ENOUGH)
+      if (style !== 'parts') for (const c of coverage(p, find)) if (!c.small) expect(c.days, `${style} ${days} ${c.label}`).toBeGreaterThanOrEqual(2)
+    }
+    // Not without the things for it, and not where it hurts.
+    const names2 = (more: object) => all('auto', 3, 'some', { liked, ...more }).days.flatMap((d) => d.exercises.map((e) => e.name))
+    expect(names2({ gear: 'body' }).some((n) => Object.values(liked).flat().includes(n))).toBe(false)
+    expect(names2({ gear: 'dumbbell' })).not.toContain('Kettlebell Row')
+    expect(names2({ hurt: ['Machine Chest Press'] })).not.toContain('Machine Chest Press')
+  })
+  it('reads the kept exercises, whatever is there', () => {
+    expect(loadFavs('["a","b","a",3]')).toEqual(['a', 'b'])
+    expect([loadFavs(null), loadFavs('{x'), loadFavs('{}')]).toEqual([[], [], []])
   })
   it('brings out what a person wants to show, and still trains the rest', () => {
     for (const focus of [['shoulders'], ['waist'], ['shoulders', 'waist'], ['glute'], ['back'], ['chest'], ['arms'], ['legs'], ['glute', 'waist']] as Focus[][])

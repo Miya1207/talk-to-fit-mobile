@@ -1,7 +1,7 @@
 import { GENTLE, hardOn, SITES, type Limit } from '../body/pain'
 import { SUPPLEMENTS, type Supplement, type Taken } from '../diet/supplements'
 import type { Exercise, Program, Session, TrainingDay } from '../plan/db'
-import { choices, FOCUS, isSport, shape, SLOTS, SPORT, titleOf, type Wish } from '../plan/generate'
+import { choices, FOCUS, idOf, isSport, shape, SLOTS, SPORT, titleOf, type Wish } from '../plan/generate'
 import { layout, type Pace } from '../plan/recovery'
 import { ENOUGH, GROUPS, POWER, type Worked } from '../plan/volume'
 import { lines, objectIn } from './service'
@@ -59,6 +59,7 @@ export function prompt(f: Facts, list: ReturnType<typeof allowed>): string {
     !f.private && `恢复速度：${{ slow: '偏慢', normal: '一般', fast: '偏快' }[f.pace]}；睡眠：${w.sleep === 'poor' ? '经常不到 6 小时' : '7 小时左右'}`,
     f.body && `${f.body.sex === 'male' ? '男' : '女'}，${f.body.age} 岁，${f.body.height} 厘米，${f.body.weight} 公斤`,
     f.notes.length && `身体情况带来的要求（必须遵守）：${f.notes.join(' ')}`,
+    w.liked && `本人收藏的常练动作，合适就优先用（id）：${Object.values(w.liked).flat().map(idOf).join('、')}`,
     w.minRep && `每组至少 ${w.minRep} 次`,
     w.calm && '不要跳跃和快速提拉（已从列表去掉）',
     f.limits.length && `现在不舒服的地方：${f.limits.map((l) => `${SITES[l.site]}（疼 ${l.score}/10，从 ${l.since} 开始）`).join('、')}。会加重它的动作已经从列表里去掉`,

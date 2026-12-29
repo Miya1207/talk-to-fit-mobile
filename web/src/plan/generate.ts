@@ -33,6 +33,8 @@ export interface Wish {
   hurt?: string[]
   /** Parts to bring out for the looks, two at most. Set, even when empty, when that is the aim. */
   focus?: Focus[]
+  /** English names of exercises that the person likes, for each slot. They come first. */
+  liked?: Record<string, string[]>
   /** Times a week that the person plays the sport itself. */
   play?: 1 | 3 | 5
   /** From what the person told about themselves. */
@@ -260,7 +262,19 @@ const FREE = /dumbbell|floor press/i
 const GYM = /barbell|machine|cable|smith|press$|pulldown|leg curl \(|seated leg curl|lying leg curl|pec deck|landmine|belt squat|leg press|leg extension|ball/i
 const fits = (name: string, gear: Gear) => gear === 'gym' || (gear === 'dumbbell' && FREE.test(name)) || !(FREE.test(name) || GYM.test(name))
 
-export function choices(slot: string, wish: Pick<Wish, 'gear' | 'have' | 'level' | 'avoid' | 'hurt' | 'soft' | 'calm' | 'careful'>) {
+/** The liked exercises of a slot that suit the gear and hurt nowhere. */
+export function likedFor(slot: string, wish: Pick<Wish, 'gear' | 'have' | 'avoid' | 'hurt' | 'soft' | 'calm' | 'liked'>) {
+  if (wish.calm && POWER.has(slot)) return []
+  // What the names do not say, like kettlebells, the list of things does.
+  const things: Thing[] | null = wish.have ?? (wish.gear === 'gym' ? null : wish.gear === 'dumbbell' ? ['dumbbell', 'bench', 'chair', 'pullup'] : ['pullup', 'chair'])
+  return (wish.liked?.[slot] ?? []).filter((n) => (!things || canDo(idOf(n), things)) && !hardOn(n, [...(wish.avoid ?? []), ...(wish.soft ?? [])], wish.hurt))
+}
+
+export function choices(slot: string, wish: Pick<Wish, 'gear' | 'have' | 'level' | 'avoid' | 'hurt' | 'soft' | 'calm' | 'careful' | 'liked'>) {
+  const liked = likedFor(slot, wish)
+  return [...new Set([...liked, ...usualChoices(slot, wish)])]
+}
+function usualChoices(slot: string, wish: Pick<Wish, 'gear' | 'have' | 'level' | 'avoid' | 'hurt' | 'soft' | 'calm' | 'careful'>) {
   if (wish.calm && POWER.has(slot)) return []
   // Slow lowering of the whole body is too hard for a careful start.
   const own = slot === 'nordic' && wish.careful ? 'ham' : slot
@@ -319,7 +333,10 @@ function build(plan: string[][], wish: Wish, find: Look, picked: Map<string, Wor
     for (const slot of slots.split(' ')) {
       const some = all(slot)
       const start = used[slot] ?? 0
-      const pick = some.map((_, i) => some[(start + i) % some.length]).find((e) => !today.has(e.id))
+      // Liked ones take turns among themselves before anything else.
+      const liked = likedFor(slot, wish).flatMap((n) => find(n) ?? [])
+      const turn = (list: typeof some, i: number) => list[(start + i) % list.length]
+      const pick = [...liked.map((_, i) => turn(liked, i)), ...some.map((_, i) => turn(some, i))].find((e) => !today.has(e.id))
       if (!pick) continue
       used[slot] = start + 1
       today.add(pick.id)
@@ -337,6 +354,23 @@ function build(plan: string[][], wish: Wish, find: Look, picked: Map<string, Wor
     }
     return { name, exercises }
   })
+}
+
+/** Liked exercises whose slot the split does not have: a day that trains the same muscle takes them in, two a day at most. */
+const NEAR: Record<string, string[]> = { glute: ['hinge', 'lunge', 'squat'], quad: ['squat', 'lunge'], ham: ['hinge'], lunge: ['squat', 'hinge'], calf: ['squat', 'hinge'], fly: ['chest', 'upperchest'], upperchest: ['chest'], straight: ['pulldown', 'row'], rear: ['row', 'shoulder', 'side'], side: ['shoulder', 'chest'], shoulder: ['chest', 'side'], biceps: ['row', 'pulldown'], triceps: ['chest', 'shoulder'], twist: ['core'], groin: ['squat', 'lunge'], grip: ['row', 'biceps'] }
+function welcome(plan: string[][], wish: Wish): string[][] {
+  if (!wish.liked || isSport(wish.goal)) return plan
+  const days = plan.map(([name, slots]) => [name, slots.split(' ')] as [string, string[]])
+  const more = days.map(() => 0)
+  for (const slot of Object.keys(wish.liked)) {
+    if (!NEAR[slot] || !likedFor(slot, wish).length || days.some(([, s]) => s.includes(slot))) continue
+    const to = [...days.keys()].filter((i) => more[i] < 2 && days[i][1].some((s) => NEAR[slot].includes(s))).sort((a, b) => days[a][1].length - days[b][1].length)[0]
+    if (to === undefined) continue
+    const slots = days[to][1]
+    more[to]++
+    slots.splice(slots.findIndex((s) => NEAR[slot].includes(s)) + 1, 0, slot)
+  }
+  return days.map(([name, slots]) => [name, slots.join(' ')])
 }
 
 /** Gives every large muscle that has one day a second one, as far away as possible. */
@@ -371,7 +405,8 @@ function twice(plan: string[][], wish: Wish, find: Look, picked: Map<string, Wor
 export function generate(wish: Wish, find: Look, speed: Pace = wish.sleep === 'poor' ? 'slow' : 'normal', start = new Date().getDay()): Program {
   const picked = new Map<string, Worked>()
   const byId = (id: string) => picked.get(id)
-  let days = wish.twice && !isSport(wish.goal) ? twice(focused(split(wish), wish), wish, find, picked) : build(focused(split(wish), wish), wish, find, picked)
+  const start0 = welcome(focused(split(wish), wish), wish)
+  let days = wish.twice && !isSport(wish.goal) ? twice(start0, wish, find, picked) : build(start0, wish, find, picked)
   const most = wish.light ? LIGHT : MOST[wish.level]
   const long = (field: 'startSets' | 'maxSets') => (exercises: Exercise[]) => seconds(exercises, (e) => e[field]) / 60 >= wish.time - 2
   // With slow recovery the sets grow half as much.

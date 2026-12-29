@@ -1,5 +1,5 @@
 import { ExercisePlayer, type Mistake, type Sex } from './player'
-import { bindRest, startPlanner } from './plan/ui'
+import { bindRest, note, startPlanner } from './plan/ui'
 import { startDiet } from './diet/ui'
 import { drawGuide } from './guide'
 import { drawWhy } from './why'
@@ -7,6 +7,7 @@ import { startWalk, STEPS, type Walk } from './steps'
 import { me, startMe } from './me/ui'
 import { lang, translatePage } from './i18n'
 import zh from './zh.json'
+import { favs, isFav, star } from './favs'
 import { FIRST, needText, THINGS, thingsOf, tiles, wordsOf, type Thing } from './gear'
 
 const translate = (text: string) => (lang === 'en' ? text : ((zh as Record<string, string>)[text] ?? text))
@@ -144,6 +145,7 @@ async function open() {
   $('forms').hidden = !next.mistakes.length
   document.title = `${next.name} · TalktoFit 3D 健身动作`
   $('name').textContent = next.name
+  $('keep').replaceChildren(star(next.id, next.name))
   const needed = needText(next.id)
   $('english').textContent = lang === 'en' ? '' : next.english
   $('needs').textContent = needed ? `需要：${needed}` : '不需要器械'
@@ -262,9 +264,9 @@ function mark() {
 function list() {
   const words = search.value.trim().toLowerCase().split(/\s+/)
   shown = exercises.filter(
-    (e) => words.every((w) => e.words.includes(w)) && (!filter.value || e.muscles.some((m) => m.name === filter.value)) && (!thing || (thing === 'none' ? !thingsOf(e.id).length : thingsOf(e.id).includes(thing))),
+    (e) => (!kept || isFav(e.id)) && words.every((w) => e.words.includes(w)) && (!filter.value || e.muscles.some((m) => m.name === filter.value)) && (!thing || (thing === 'none' ? !thingsOf(e.id).length : thingsOf(e.id).includes(thing))),
   )
-  $('count').textContent = `${shown.length} 个动作`
+  $('count').textContent = kept && !favs().length ? '还没有收藏。点动作旁边的 ☆ 就能收藏。' : `${shown.length} 个动作`
   $('list').replaceChildren(
     ...shown.map((e) => {
       const item = document.createElement('li')
@@ -279,12 +281,28 @@ function list() {
         go(e.id)
         drawer(false)
       }
-      item.append(link)
+      item.append(link, star(e.id, e.name))
       return item
     }),
   )
   mark()
 }
+
+/** Only what the person kept. */
+let kept = false
+$('kept').onclick = () => {
+  kept = !kept
+  $('kept').setAttribute('aria-pressed', String(kept))
+  list()
+}
+let told = remembered('toldfavs') !== ''
+addEventListener('favs', () => {
+  if (kept) list()
+  if (told || !favs().length) return
+  told = true
+  remember('toldfavs', '1')
+  note('收藏好了。自己规划时可以直接选，生成新计划时也会优先用。')
+})
 
 /** The thing that the list is limited to. */
 let thing: Thing | 'none' | '' = ''

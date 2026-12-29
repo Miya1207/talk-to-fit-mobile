@@ -9,7 +9,7 @@ import { clashes, between, agenda, dateOf, layout, local, nextDay, plus, pace, t
 import { aim, choices, FOCUS, generate, GOALS, titleOf, hasFor, idOf, NAMES, isSport, SPORT, sportDays, SPORTS, SURE, minutes, PARTS, shape, SLOTS, STYLES, suggestedParts, type Focus, type Gear, type Goal, type Level, type Part, type Style, type Wish } from './generate'
 import type { Sport } from './sports'
 import { bestSet, estimated1RM, setsForWeek } from './progression'
-import { coverage, ENOUGH, GROUPS, weekly, type Group } from './volume'
+import { coverage, ENOUGH, GROUPS, POWER, weekly, type Group } from './volume'
 import { addDrop, adjust, breakAfter, canDrop, goalOf, hasDrop, lighter, pair, partner, plainSets, simple } from './methods'
 import { amount, findOrCreateSession, freshSession, isBodyweight, KNOWN, logFor, nextWorkout, pastOf, prescribe, spare } from './training'
 import { canDo, FIRST, isThing, needText, thingsOf, tiles, type Thing } from '../gear'
@@ -22,7 +22,8 @@ import { isBench } from '../check/rules'
 import { warmFor } from './warm'
 import { allSets, cheer, doneSets, nextUp, speak, summary, welcome } from './company'
 import { daysOf, loadDraft, ownPlanner } from './own-ui'
-import { exerciseOf, type OwnDay } from './own'
+import { exerciseOf, slotOf, type OwnDay } from './own'
+import { favs, isFav, loadFavs, setFavs, star } from '../favs'
 import { downloadAll, offlineState, removeAll } from './offline'
 
 type Entry = Move
@@ -75,6 +76,13 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
     const m = me()
     return m && rulesFor(m)
   }
+  /** Kept exercises that a plan can use by itself: no stretches, no endurance, nothing that is only held or done at full speed. */
+  const plannable = (e: Entry & { set?: string }) => !/^[qr]_/.test(e.set ?? '') && (!/^n_/.test(e.set ?? '') || POWER.has(slotOf(e))) && !/hold|hang\b|plank|isometric|stretch/i.test(e.english)
+  const likedSlots = () => {
+    const slots: Record<string, string[]> = {}
+    for (const e of favs().flatMap((id) => byId.get(id) ?? [])) if (plannable(e)) (slots[slotOf(e)] ??= []).push(e.english)
+    return Object.keys(slots).length ? slots : undefined
+  }
   /** The wish, without what hurts right now and within what suits this person. */
   const wanted = (): Wish => {
     const r = rules()
@@ -85,6 +93,7 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
       hurt: limits().flatMap((l) => l.moves ?? []),
       ...(r && { level: r.level ?? wish.level, sleep: me()!.sleep, soft: r.soft, calm: r.calm, light: r.light, careful: r.careful, minRep: r.minRep, goal: r.noFat && wish.goal === 'fat' ? 'muscle' : wish.goal }),
       focus: noCardio() ? undefined : wish.focus,
+      liked: likedSlots(),
     }
   }
   let session: Session | null = null
@@ -107,6 +116,7 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
     for (const s of left) await db.sessions.update(s.id!, { finished: true })
     if (left.length) note('上次的训练没点“完成训练”，已经自动记为完成。日期不对可以在“最近的训练”里改。')
     drawn = local()
+    await countOften()
     const every = await db.sessions.toArray()
     const learned = pace(every, me()?.sleep ?? program?.sleep ?? wish.sleep)
     speed = learned.pace
@@ -701,7 +711,11 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
     )
   }
 
+  let formAgain = () => {}
+  // Kept or let go in the library: the preview follows.
+  addEventListener('favs', () => root.querySelector('#make') && formAgain())
   function form(old?: Program) {
+    formAgain = () => form(old)
     const r = rules()
     if (!r || r.stop) return first(old)
     if (r.noFat && wish.goal === 'fat') wish.goal = 'muscle'
@@ -795,6 +809,20 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
       ppl: '推（胸、肩、三头）、拉（背、二头）、腿轮流练。每周 6 天时，每块肌肉正好练 2 次。',
       custom: '自己决定每天练哪些部位，可以多选。下面会对照研究，告诉你哪里要注意。',
     }
+    const favCard = (p: Program) => {
+      const mine = favs().flatMap((id) => byId.get(id) ?? [])
+      if (!mine.length) return h('p', { className: 'quiet' }, '有常练的动作？在动作库里点 ☆ 收藏，计划会优先用。')
+      const used = new Set(p.days.flatMap((d) => d.exercises.map((e) => e.id)))
+      const [yes, no] = [mine.filter((e) => used.has(e.id)), mine.filter((e) => !used.has(e.id))]
+      const names = (l: Entry[]) => l.map((e) => e.name).join('、')
+      return h(
+        'section',
+        { className: 'card', id: 'favs' },
+        h('h3', {}, `★ 收藏的动作用上了 ${yes.length} 个`),
+        yes.length > 0 && h('p', {}, names(yes)),
+        no.length > 0 && h('details', {}, h('summary', {}, `${no.length} 个没排进去`), h('p', {}, names(no)), h('p', { className: 'quiet' }, '可能是没有对应的器械、会加重不舒服的地方、和别的动作练同一处，或是有氧、拉伸这类不自动排的。想一定要练，可以用“自己规划”。')),
+      )
+    }
     const top = root.scrollTop
     draw(
       h('button', { className: 'plain back', onclick: openLibrary }, '先看看 3D 动作库 ›'),
@@ -851,6 +879,7 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
       empty && h('p', { className: 'hint' }, '每天至少选一个部位。'),
       preview && h('h3', {}, '这样安排'),
       preview && h('ol', { className: 'plain-list' }, ...preview.days.map((d) => h('li', {}, `${d.name}，约 ${minutes(d.exercises, (e) => e.maxSets)} 分钟以内`))),
+      preview && favCard(preview),
       preview && weekCard(preview),
       preview && checkCard(preview, preview.weekdays ?? [], true),
       h('button', { id: 'make', className: 'main', disabled: empty, onclick: () => void make() }, '生成计划'),
@@ -866,6 +895,13 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
   }
 
   /** The page for a plan of one's own. `from` is a plan to start with. */
+  /** What was trained most, for the planner. */
+  let often: string[] = []
+  async function countOften() {
+    const times = new Map<string, number>()
+    for (const s of await db.sessions.toArray()) if (s.finished) for (const e of s.exercises) if (e.sets.some((x) => x.done)) times.set(e.id, (times.get(e.id) ?? 0) + 1)
+    often = [...times].filter(([id, n]) => n >= 2 && byId.has(id)).sort((a, b) => b[1] - a[1]).map(([id]) => id).slice(0, 15)
+  }
   function own(old?: Program, from?: Program) {
     const r = rules()
     if (!r || r.stop) return first(old)
@@ -906,6 +942,7 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
         save: (days, weeks) => void save(days, weeks),
         cancel: () => void (old ? home() : form()),
         cardio: cardioFields,
+        often: () => often,
         core: () => choices('core', wanted()).flatMap((n) => byEnglish.get(n) ?? []),
         check: (days) => {
           const p = made(days, 6)
@@ -1126,7 +1163,7 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
     return h(
       'section',
       { className: `card work${other ? ' paired' : ''}` },
-      h('div', { className: 'row' }, h('h2', {}, e.name), !!e.move && h('small', { className: `tag ${e.move}` }, MOVES[e.move])),
+      h('div', { className: 'row' }, h('h2', {}, e.name, ' ', star(e.id, e.name)), !!e.move && h('small', { className: `tag ${e.move}` }, MOVES[e.move])),
       h('p', { className: 'quiet' }, `${plainSets(e).length} 组 × ${amount(e)} · 休息 ${e.rest} 秒`),
       !!other && h('p', { className: 'told' }, `超级组：和「${other.name}」轮流做，各做一组再休息。器械被占了就点“换个做法”分开做。`),
       isBench(e.id) && h('button', { data: { check: e.id }, onclick: () => openCheck(entries, openExercise, e.id) }, '拍视频检查动作（试用）'),
@@ -1203,6 +1240,8 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
     const options = [...new Set([...(near ? choices(e.slot, { gear: 'gym', have: near, level: 'some' }) : []), ...names])].map((n) => byEnglish.get(n)).filter((x): x is Entry => x !== undefined && !taken.has(x.id))
     // What can be done with the things at hand comes first.
     if (near) options.sort((a, b) => Number(canDo(b.id, near)) - Number(canDo(a.id, near)))
+    const mine = favs().flatMap((id) => byId.get(id) ?? []).filter((x) => slotOf(x) === e.slot && !taken.has(x.id) && (!near || canDo(x.id, near)))
+    options.splice(0, options.length, ...new Set([...mine, ...options]))
     const dialog = h('dialog', {})
     const change = async (to: Entry) => {
       const base: Exercise = { id: to.id, name: to.name, slot: e.slot, startSets: e.startSets, maxSets: e.maxSets, repMin: e.repMin, repMax: e.repMax, rest: e.rest }
@@ -1218,7 +1257,7 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
     dialog.append(
       h('h2', {}, `换掉「${e.name}」`),
       h('p', { className: 'quiet' }, `同样练${SLOTS[e.slot].label}的动作，之后的训练也会一起换。`),
-      ...options.map((o) => h('button', { onclick: () => void change(o) }, o.name, h('small', {}, needText(o.id) || '徒手'))),
+      ...options.map((o) => h('button', { onclick: () => void change(o) }, isFav(o.id) ? `★ ${o.name}` : o.name, h('small', {}, needText(o.id) || '徒手'))),
       h('button', { className: 'plain', onclick: () => dialog.close() }, '取消'),
     )
     ask(dialog)
@@ -1239,6 +1278,7 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
       rules: remembered('rules'),
       taken: remembered('taken'),
       limits: remembered('limits'),
+      favs: favs(),
       tests: await db.tests.toArray(),
       cardio: await db.cardio.toArray(),
     })
@@ -1453,6 +1493,7 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
           if (typeof data.me === 'string' && loadMe(data.me)) remember('me', JSON.stringify(loadMe(data.me)))
           if (typeof data.rules === 'string') remember('rules', data.rules)
           if (typeof data.taken === 'string') remember('taken', JSON.stringify(loadTaken(data.taken)))
+          if (Array.isArray(data.favs)) setFavs(loadFavs(JSON.stringify(data.favs)).filter((id) => byId.has(id)))
           if (typeof data.limits === 'string') remember('limits', JSON.stringify(loadLimits(data.limits).filter((l) => l.changed.every((c) => c.from.slot in SLOTS))))
           remember('named', data.lang === 'en' ? 'en' : 'zh')
           dispatchEvent(new Event('restored'))

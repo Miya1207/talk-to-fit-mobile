@@ -1,5 +1,7 @@
 import { hardOn, SITES, type Site } from '../body/pain'
+import { favs, isFav, star } from '../favs'
 import { needText, wordsOf } from '../gear'
+import { credit, GROUPS, type Group } from './volume'
 import type { Program } from './db'
 import { join, matcher, readPlan, type Known, type OwnDay, type OwnMove } from './own'
 import { ask, h, note, remember, remembered, WEEK } from './ui'
@@ -15,6 +17,8 @@ export interface OwnTools {
   cancel(): void
   check(days: OwnDay[]): Node | null
   cardio(change: () => void): HTMLElement[]
+  /** Ids of what was trained most, from the log. */
+  often(): string[]
   /** Exercises for the core, best first. */
   core(): Known[]
 }
@@ -40,6 +44,10 @@ export const daysOf = (program: Program): OwnDay[] =>
     moves: d.exercises.map((e) => ({ id: e.id, text: e.name, options: [], sure: true, sets: e.maxSets, min: e.repMin, max: e.repMax, rest: e.rest, ...(e.unit ? { unit: e.unit } : {}), ...(e.side ? { side: true } : {}) })),
   }))
 
+/** Draws the page that is open again. One listener, however often the page is opened. */
+let again: () => void = () => {}
+if (typeof addEventListener === 'function') addEventListener('favs', () => document.getElementById('own-save') && again())
+
 /** The page where people put their own plan together: by hand, from text, or from pictures. */
 export function ownPlanner(tools: OwnTools, start: { days: OwnDay[]; weeks: number }) {
   const { entries } = tools
@@ -61,21 +69,69 @@ export function ownPlanner(tools: OwnTools, start: { days: OwnDay[]; weeks: numb
     return h('label', {}, h('span', {}, label), input)
   }
 
+  const fresh = (e: Known): OwnMove => {
+    // Held exercises count seconds.
+    const held = /hold|hang\b|plank|isometric|stretch/i.test(e.english)
+    // The numbers from another day of this plan are the best guess.
+    const same = days.flatMap((d) => d.moves).find((m) => m.id === e.id)
+    if (same) return { ...same, options: [] }
+    return { id: e.id, text: e.name, options: [], sure: true, sets: 3, min: held ? 30 : 8, max: held ? 45 : 12, rest: 60, ...(held && { unit: 'sec' as const }) }
+  }
+
+  /** Several kept exercises at once, sorted by what they train. */
+  function pickKept(d: OwnDay) {
+    const dialog = h('dialog', { className: 'tall', id: 'kept-pick' })
+    const here = new Set(d.moves.map((m) => m.id))
+    const chosen: Known[] = []
+    const known = (ids: string[]) => ids.flatMap((id) => byId.get(id) ?? [])
+    const mine = known(favs())
+    const usual = known(tools.often()).filter((e) => !isFav(e.id))
+    const add = h('button', { className: 'main', id: 'kept-add', disabled: true }, '选好后加入')
+    add.onclick = () => (dialog.close(), d.moves.push(...chosen.map(fresh)), draw())
+    const line = (e: Known, mark: boolean) => {
+      const tap = h('button', { type: 'button', ariaPressed: String(false), disabled: here.has(e.id), data: { kept: e.id } }, e.name, h('small', {}, here.has(e.id) ? '这一天已经有了' : needText(e.id) || '徒手'))
+      tap.onclick = () => {
+        const at = chosen.indexOf(e)
+        if (at < 0) chosen.push(e)
+        else chosen.splice(at, 1)
+        tap.setAttribute('aria-pressed', String(at < 0))
+        add.disabled = !chosen.length
+        add.textContent = chosen.length ? `加入这 ${chosen.length} 个动作` : '选好后加入'
+      }
+      return mark ? h('div', { className: 'keptrow' }, tap, star(e.id, e.name)) : tap
+    }
+    const groupOf = (e: Known) => (Object.keys(GROUPS) as Group[]).find((g) => credit(e, g) === 1)
+    const parts = [...(Object.keys(GROUPS) as Group[]), undefined].flatMap((g) => {
+      const some = mine.filter((e) => groupOf(e) === g)
+      return some.length ? [h('h3', {}, g ? GROUPS[g].label : '其他'), ...some.map((e) => line(e, false))] : []
+    })
+    dialog.append(
+      h('h2', {}, '从收藏里选'),
+      ...(mine.length ? [h('p', { className: 'quiet' }, '可以一次选几个，按点的顺序加入。'), ...parts] : [h('p', {}, '还没有收藏。在“动作库”里点动作名字旁边的 ☆，就会出现在这里。')]),
+      ...(usual.length ? [h('h3', {}, '最近常练的（点 ☆ 可以收藏）'), ...usual.map((e) => line(e, true))] : []),
+      h('div', { className: 'stick' }, add, h('button', { className: 'plain', onclick: () => dialog.close() }, '取消')),
+    )
+    ask(dialog)
+  }
+
   /** Looks through the whole library. */
   function pick(title: string, options: string[], taken: Set<string>, choose: (e: Known) => void) {
     const dialog = h('dialog', { className: 'tall', id: 'pick' })
     const search = h('input', { type: 'search', placeholder: '搜动作或器械，比如：臀桥、哑铃', ariaLabel: '搜动作', autocomplete: 'off' })
     const list = h('div', { className: 'steps' })
+    const kept = favs().flatMap((id) => byId.get(id) ?? []).filter((e) => !taken.has(e.id))
+    const button = (e: Known) => h('button', { data: { pick: e.id }, onclick: () => (dialog.close(), choose(e)) }, isFav(e.id) ? `★ ${e.name}` : e.name, h('small', {}, needText(e.id) || '徒手'))
     const show = () => {
       const words = search.value.trim().toLowerCase().split(/\s+/).filter(Boolean)
       const exact = words.length ? entries.filter((e) => words.every((w) => `${e.name} ${e.english} ${wordsOf(e.id)}`.toLowerCase().includes(w))) : []
       // Other names for the same exercise, and small mistakes.
       const similar = words.length ? match(search.value).options : options
-      const found = [...new Set([...(words.length && match(search.value).sure ? similar.slice(0, 1) : []), ...exact.map((e) => e.id), ...similar])].map((id) => byId.get(id)!).filter((e) => e && !taken.has(e.id))
+      const found = [...new Set([...(words.length && match(search.value).sure ? similar.slice(0, 1) : []), ...exact.map((e) => e.id), ...similar])].map((id) => byId.get(id)!).filter((e) => e && !taken.has(e.id)).sort((a, b) => Number(isFav(b.id)) - Number(isFav(a.id)))
       list.replaceChildren(
         ...(words.length || options.length ? [] : [h('p', { className: 'quiet' }, `动作库里有 ${entries.length} 个动作，输入名字就能找到。`)]),
         ...(!words.length && options.length ? [h('p', { className: 'quiet' }, '最像的几个：')] : []),
-        ...found.slice(0, 40).map((e) => h('button', { data: { pick: e.id }, onclick: () => (dialog.close(), choose(e)) }, e.name, h('small', {}, needText(e.id) || '徒手'))),
+        ...(!words.length && !options.length && kept.length ? [h('h3', {}, '★ 收藏'), ...kept.map(button)] : []),
+        ...found.slice(0, 40).map(button),
         ...(words.length && !found.length ? [h('p', {}, '没有找到。换个说法，或少写几个字试试。')] : []),
       )
     }
@@ -130,7 +186,8 @@ export function ownPlanner(tools: OwnTools, start: { days: OwnDay[]; weeks: numb
       h('h2', {}, `第 ${index + 1} 天`),
       h('div', { className: 'tools' }, name, when),
       ...d.moves.map((_, i) => moveCard(d, i)),
-      h('button', { data: { add: String(index) }, onclick: () => pick('加动作', [], new Set(d.moves.map((m) => m.id ?? '')), (e) => (d.moves.push({ id: e.id, text: e.name, options: [], sure: true, sets: 3, min: 8, max: 12, rest: 60 }), draw())) }, '＋ 加动作'),
+      h('button', { data: { add: String(index) }, onclick: () => pick('加动作', [], new Set(d.moves.map((m) => m.id ?? '')), (e) => (d.moves.push(fresh(e)), draw())) }, '＋ 加动作'),
+      h('button', { data: { kept: String(index) }, onclick: () => pickKept(d) }, favs().length ? `★ 从收藏里选（${favs().length}）` : '★ 从收藏里选'),
       d.moves.length > 0 && h('button', { data: { core: String(index) }, onclick: () => addCore(d) }, '＋ 加 1 个核心动作'),
       days.length > 1 && h('button', { className: 'plain', onclick: () => (days.splice(index, 1), draw()) }, '删掉这一天'),
     )
@@ -207,6 +264,7 @@ export function ownPlanner(tools: OwnTools, start: { days: OwnDay[]; weeks: numb
   }
 
   const page = () => document.getElementById('plan')!
+  again = () => draw()
   function draw() {
     keep()
     const top = page().scrollTop

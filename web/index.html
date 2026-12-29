@@ -25,6 +25,7 @@
         <div class="filters">
           <select id="muscle" aria-label="肌肉"><option value="">全部肌肉</option></select>
           <button id="thing" aria-pressed="false" aria-haspopup="dialog">全部器械</button>
+          <button id="kept" aria-pressed="false">★ 只看收藏</button>
         </div>
         <p id="count" role="status"></p>
       </header>
@@ -45,7 +46,7 @@
               <p id="english" lang="en"></p>
               <p id="needs"></p>
             </div>
-            <button id="how" aria-haspopup="dialog">动作步骤</button>
+            <div id="acts"><span id="keep"></span><button id="how" aria-haspopup="dialog">动作步骤</button></div>
           </div>
           <div id="muscles" class="chips" role="group" aria-label="发力肌肉"></div>
         </div>

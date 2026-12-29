@@ -1614,3 +1614,70 @@ canvas.film {
 .finding p {
   margin: 0 0 6px;
 }
+.star {
+  flex: none;
+  min-width: 44px;
+  min-height: 40px;
+  padding: 0;
+  border-color: transparent;
+  background: none;
+  color: var(--quiet);
+  font-size: 24px;
+  line-height: 1;
+}
+.star[aria-pressed='true'] {
+  color: #b26a00;
+}
+#acts {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+#kept {
+  grid-column: 1 / -1;
+}
+#list li {
+  display: flex;
+  align-items: center;
+}
+#list li a {
+  flex: 1;
+  min-width: 0;
+}
+h2 .star {
+  vertical-align: middle;
+}
+.keptrow {
+  display: flex;
+  gap: 4px;
+}
+.keptrow > button:first-child {
+  flex: 1;
+}
+#kept-pick [data-kept] {
+  display: block;
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 8px 14px;
+  text-align: left;
+}
+#kept-pick [data-kept] small {
+  display: block;
+}
+#kept-pick [data-kept][aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--panel);
+}
+.stick {
+  position: sticky;
+  bottom: -20px;
+  display: grid;
+  gap: 4px;
+  margin: 12px -20px -20px;
+  padding: 10px 20px 14px;
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+}
+#kept-pick [data-kept][aria-pressed='true'] small {
+  color: inherit;
+}
