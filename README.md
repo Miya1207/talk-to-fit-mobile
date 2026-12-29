@@ -26,6 +26,7 @@
 - 自己规划：从动作库选动作，或粘贴文字、选计划截图导入。识别在手机上完成，不用大模型，图片不上传；拿不准的动作会请你确认
 - 计划里有热身、核心和有氧：练前给出热身步骤，有氧排在休息日，可以记录每次几分钟
 - 训练时显示进度和下一组，每做完一组有一句反馈，可以开语音；练完有小结
+- 拍视频检查卧推（试用，21 种）：看放得够不够深、两手同不同步、有没有越做越浅。用手机上的小模型找关节，再用固定规则判断，不用大模型，视频不上传；看不清就不判断
 - 看图勾选手边有的器材（可选），计划只用这些器材和徒手动作；也可以直接选健身房、只有哑铃或徒手
 - 动作库可以按肌肉、按 50 种器械筛选，搜索框能搜动作和器械的中英文名字
 - 每个动作都有中英文步骤，可以从步骤直接跳到对应的 3D 错误示范
@@ -66,6 +67,8 @@ npm run site   # 构建到 docs/，GitHub Pages 从这里发布
 
 自己规划的文字解析在 `web/src/plan/own.ts`，动作的其他叫法在 `web/src/plan/aliases.json`，图片识别在 `picture.ts`。
 
+卧推检查的规则在 `web/src/check/rules.ts`，阈值用本项目的 3D 动作从多个角度渲染后测出来。MediaPipe 固定在 0.10.21，因为更新的版本会向谷歌发送使用日志。
+
 `docs/d` 里的动作数据由 `scripts/pack.py` 从原项目的 `data` 文件夹打包而来。模型包由 `scripts/models.py` 生成；下载链接填在 `web/src/plan/import.ts` 的 `PACK_LINKS`。
 
 ## 来源
@@ -76,6 +79,7 @@ npm run site   # 构建到 docs/，GitHub Pages 从这里发布
 - 训练周期、渐进加重和训练顺序的逻辑：[workout-tracker](https://github.com/Basartemiz/workout-tracker)（MIT，© Basartemiz）
 - 食物营养数据：Food nutrition data from [TempoLife](https://tempolife.app)（CC-BY-4.0），只用了其中美国农业部 SR Legacy 的 137 种，加了中文名和常见份量
 - [three.js](https://threejs.org)（MIT）、[Dexie.js](https://dexie.org)（Apache-2.0）
+- 视频里的关节识别：[MediaPipe](https://github.com/google-ai-edge/mediapipe) Pose Landmarker 0.10.21（Apache-2.0，© The MediaPipe Authors）
 - 图片文字识别：[tesseract.js](https://github.com/naptha/tesseract.js) 和 Tesseract 中文识别数据（Apache-2.0）
 
 完整许可证见 [licenses.txt](licenses.txt)。

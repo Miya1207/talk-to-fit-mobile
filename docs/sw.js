@@ -1,7 +1,7 @@
 // Makes the site work without a network. The page itself is asked for first, so updates arrive.
-const SHELL = 'fit3d-shell-83cf22829a7a'
+const SHELL = 'fit3d-shell-b4f270e094b3'
 const DATA = 'fit3d-data-v1'
-const FILES = ["./", "manifest.webmanifest", "icon-192.png", "d/catalog.json", "d/files.json", "assets/en-DFQ4Oz8z.js", "assets/en-pYcMOPsF.js", "assets/index-CBzxN0hQ.css", "assets/index-COp_3S35.js", "assets/picture-DOmdMx1g.js", "assets/play-DxaUV5pt.js", "assets/preload-helper-R788qrqa.js", "assets/refs-DUXHhKqm.js", "assets/rolldown-runtime-DUjHZjTj.js", "assets/src-DWDuPnTx.js", "assets/zh-BOpMrmKX.js"]
+const FILES = ["./", "manifest.webmanifest", "icon-192.png", "d/catalog.json", "d/files.json", "assets/en-pYcMOPsF.js", "assets/en-ygiqttXC.js", "assets/index-Ba_MyiMV.css", "assets/index-DhbD2lBF.js", "assets/picture-DOmdMx1g.js", "assets/play-DxaUV5pt.js", "assets/preload-helper-R788qrqa.js", "assets/refs-DUXHhKqm.js", "assets/rolldown-runtime-DUjHZjTj.js", "assets/src-DWDuPnTx.js", "assets/vision_bundle-BMXKTO-m.js", "assets/zh-BOpMrmKX.js"]
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -26,7 +26,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url)
   if (request.method !== 'GET' || url.origin !== location.origin || !url.href.startsWith(self.registration.scope)) return
   if (request.mode === 'navigate') event.respondWith(page(request))
-  else if (/\/(d|gear|ocr)\/.+\.(bin|jpg|webp|js|gz)$/.test(url.pathname)) event.respondWith(stored(request, url))
+  else if (/\/(d|gear|ocr|pose|check)\/.+\.(bin|jpg|webp|js|gz|wasm|task)$/.test(url.pathname)) event.respondWith(stored(request, url))
   else event.respondWith(caches.match(url.href).then((hit) => hit ?? fetch(request)))
 })
 

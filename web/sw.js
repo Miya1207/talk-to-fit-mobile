@@ -26,7 +26,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url)
   if (request.method !== 'GET' || url.origin !== location.origin || !url.href.startsWith(self.registration.scope)) return
   if (request.mode === 'navigate') event.respondWith(page(request))
-  else if (/\/(d|gear|ocr)\/.+\.(bin|jpg|webp|js|gz)$/.test(url.pathname)) event.respondWith(stored(request, url))
+  else if (/\/(d|gear|ocr|pose|check)\/.+\.(bin|jpg|webp|js|gz|wasm|task)$/.test(url.pathname)) event.respondWith(stored(request, url))
   else event.respondWith(caches.match(url.href).then((hit) => hit ?? fetch(request)))
 })
 
