@@ -1,9 +1,10 @@
 import type { Sex } from '../player'
 import { traffic } from '../player/asset'
+import { readPacks, type Known } from './pack'
 
 /** The service worker reads the same cache. */
 const CACHE = 'fit3d-data-v1'
-type Files = Record<'male' | 'female' | 'common', [name: string, bytes: number][]>
+type Files = Record<'male' | 'female' | 'common', Known[]>
 let files: Promise<Files> | undefined
 
 const list = async (sex: Sex) => {
@@ -25,7 +26,7 @@ async function missing(sex: Sex, packs?: Set<number>) {
 /** Bytes of the exercises kept on this phone. */
 async function kept() {
   const have = new Set((await (await caches.open(CACHE)).keys()).map((r) => r.url))
-  const all = new Map([...(await list('male')), ...(await list('female'))])
+  const all = new Map([...(await list('male')), ...(await list('female'))].map(([name, bytes]) => [name, bytes]))
   return [...all].reduce((sum, [name, bytes]) => sum + (have.has(address(name)) ? bytes : 0), 0)
 }
 
@@ -36,9 +37,24 @@ export async function offlineState(sexNow: Sex, packs: Set<number>) {
   if (!('caches' in window) || !('serviceWorker' in navigator)) return null
   const state = async (sex: Sex, only?: Set<number>) => {
     const open = await missing(sex, only)
-    return { missing: open.length, size: Math.ceil(open.reduce((sum, [, bytes]) => sum + bytes, 0) / 1e6) }
+    return { all: (await list(sex)).length, missing: open.length, size: Math.ceil(open.reduce((sum, [, bytes]) => sum + bytes, 0) / 1e6) }
   }
   return { kept: Math.ceil((await kept()) / 1e6), plan: packs.size ? await state(sexNow, packs) : null, male: await state('male'), female: await state('female') }
+}
+
+/** Takes models out of packs that came from elsewhere. */
+export async function addPacks(chosen: File[], progress: (part: number) => void) {
+  const cache = await caches.open(CACHE)
+  const have = new Set((await cache.keys()).map((r) => r.url))
+  const all = new Map([...(await list('male')), ...(await list('female'))].map((k) => [k[0], k]))
+  void navigator.storage?.persist?.()
+  return readPacks(
+    chosen,
+    [...all.values()],
+    (name) => have.has(address(name)),
+    (name, data) => cache.put(address(name), new Response(data, { headers: { 'content-type': 'application/octet-stream', 'content-length': String(data.byteLength) } })),
+    progress,
+  )
 }
 
 export async function downloadAll(sex: Sex, progress: (part: number) => void, packs?: Set<number>) {

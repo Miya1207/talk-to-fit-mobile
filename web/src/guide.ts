@@ -1,6 +1,7 @@
 import { languageButton } from './i18n'
 import { APPLE, h, remembered } from './plan/ui'
 import { list, more, rule, steps } from './page'
+import { importBox } from './plan/import'
 
 
 const installed = () => matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true
@@ -126,9 +127,10 @@ export function drawGuide(root: HTMLElement, open: (view: 'plan' | 'library' | '
         h('p', {}, '在新手机上打开这个网页，到“训练”页最下面点“用备份恢复”，选最新的备份文件。'),
       ),
       more(
-        '没有网络能用吗',
+        '没有网络能用吗，下载慢怎么办',
         h('p', {}, '有网络时不用下载，点到哪个动作就加载哪个。'),
         h('p', {}, '健身房信号不好的话，提前在“训练”页的“离线下载”里，下载计划里的动作。占地方了，可以在同一个位置删除，不影响训练记录。'),
+        importBox(),
       ),
       more(
         '安全提醒',

@@ -14,6 +14,7 @@ import { findOrCreateSession, isBodyweight, logFor, nextWorkout, spare } from '.
 import { canDo, FIRST, isThing, needText, thingsOf, tiles, type Thing } from '../gear'
 import { lang, locale, savedNames } from '../i18n'
 import { STEPS } from '../steps'
+import { importBox } from './import'
 import { downloadAll, offlineState, removeAll } from './offline'
 
 type Entry = Move
@@ -892,7 +893,8 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
   function offline(program?: Program) {
     const status = h('p', { className: 'quiet' }, '正在检查…')
     const box = h('section', { className: 'card' }, h('h2', {}, '离线下载（可选）'), status)
-    const buttons = () => box.querySelectorAll('button')
+    const buttons = () => box.querySelectorAll(':scope > button')
+    let packs: HTMLElement | null = null
     const show = async () => {
       if (loading) {
         // The box is drawn again while a download goes on.
@@ -904,8 +906,8 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
         return box.append(button)
       }
       const sex = sexNow()
-      const packs = packsOf(program)
-      const state = await offlineState(sex, packs)
+      const wantedPacks = packsOf(program)
+      const state = await offlineState(sex, wantedPacks)
       if (!state) return void (status.textContent = '这个浏览器不支持离线。苹果手机请用 Safari，安卓手机请用 Chrome 打开。')
       status.textContent = failed ? '下载中断了。已经下好的会保留，再点一次可以继续。' : '不下载也能用：联网时点到哪个动作，就加载哪个，每个约 1–2 MB。健身房信号不好时，再提前下载，只下计划里的就够了。'
       buttons().forEach((b) => b.remove())
@@ -925,10 +927,11 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
           }
           loading = null
           job.end()
+          dispatchEvent(new CustomEvent('models'))
         }
         box.append(button)
       }
-      if (state.plan) add('plan', `计划里的动作 · ${who}`, state.plan, sex, packs)
+      if (state.plan) add('plan', `计划里的动作 · ${who}`, state.plan, sex, wantedPacks)
       add('male', '全部动作 · 男模型', state.male, 'male')
       add('female', '全部动作 · 女模型', state.female, 'female')
       if (state.kept) {
@@ -937,7 +940,7 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
           const remove = async () => {
             await removeAll()
             dialog.close()
-            await show()
+            dispatchEvent(new CustomEvent('models'))
           }
           dialog.append(
             h('h2', {}, '删除已下载的模型？'),
@@ -949,7 +952,12 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
         }
         box.append(h('button', { className: 'plain', data: { remove: '' }, onclick: confirmRemoval }, `删除已下载的模型（${state.kept} MB）`))
       }
+      // Kept as it is, with what it just said.
+      packs ??= importBox()
+      box.append(packs)
     }
+    const again = () => (box.isConnected ? void show() : removeEventListener('models', again))
+    addEventListener('models', again)
     void show().catch(() => (status.textContent = '暂时无法检查离线数据。'))
     return box
   }

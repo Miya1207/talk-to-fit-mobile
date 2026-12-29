@@ -15,10 +15,10 @@ files = {'male': [], 'female': [], 'common': []}
 for name in sorted(os.listdir('docs/d')):
     if name.endswith('.json'): continue
     kind = 'common' if name.startswith('e-') else 'female' if name[0] == 'f' or 'female' in name else 'male'
-    files[kind].append([name, os.path.getsize('docs/d/' + name)])
+    files[kind].append([name, os.path.getsize('docs/d/' + name), hashlib.sha256(open('docs/d/' + name, 'rb').read()).hexdigest()[:16]])
 json.dump(files, open('docs/d/files.json', 'w'), separators=(',', ':'))
 shell = ['./', 'manifest.webmanifest', 'icon-192.png', 'd/catalog.json', 'd/files.json'] + sorted('assets/' + n for n in os.listdir('docs/assets'))
 mark = hashlib.sha256(b''.join(open('docs/' + ('index.html' if n == './' else n), 'rb').read() for n in shell)).hexdigest()[:12]
 worker = open('web/sw.js').read().replace("'__SHELL__'", json.dumps(shell)).replace('__MARK__', mark)
 open('docs/sw.js', 'w').write(worker)
-print(mark, {k: sum(b for _, b in v) // 10**6 for k, v in files.items()})
+print(mark, {k: sum(f[1] for f in v) // 10**6 for k, v in files.items()})

@@ -38,6 +38,7 @@
 - 拍照估算热量：可以用自己的 AI 服务密钥（只存在手机里），也可以把照片发给常用的 AI App，再贴回结果
 - 记录每组重量和次数，自动休息计时，下次训练自动建议重量
 - 计划和记录只存在自己的手机里，可以导出和导入备份
+- 下载慢时可以导入模型包：先从别处下载 zip，再在“说明”或“训练”页选中它，网页会核对每个模型，之后直接用手机里的
 
 计划按固定规则生成，不能代替教练或医生。
 
@@ -59,7 +60,7 @@ npm run site   # 构建到 docs/，GitHub Pages 从这里发布
 
 动作步骤写在 `scripts/steps/*.txt`，由 `scripts/steps.py` 生成 `web/src/steps`。每一步对应动画的哪一段，写在 `scripts/steps/phases*.txt`，由 `scripts/play.py` 生成。
 
-`docs/d` 里的动作数据由 `scripts/pack.py` 从原项目的 `data` 文件夹打包而来。
+`docs/d` 里的动作数据由 `scripts/pack.py` 从原项目的 `data` 文件夹打包而来。模型包由 `scripts/models.py` 生成；下载链接填在 `web/src/plan/import.ts` 的 `PACK_LINKS`。
 
 ## 来源
 
