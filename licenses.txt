@@ -300,3 +300,8 @@ Food nutrition data from TempoLife (tempolife.app), CC-BY-4.0. https://creativec
 ---- free-exercise-db
 https://github.com/yuhonas/free-exercise-db (The Unlicense, public domain)
 Used as a reference for the exercise steps. The texts of this site are its own.
+
+---- tesseract.js, tesseract.js-core, chi_sim.traineddata（在手机上识别图片文字）
+tesseract.js © naptha and contributors, tesseract.js-core © naptha and contributors, Tesseract and its language data © Google Inc. and contributors.
+Licensed under the Apache License, Version 2.0. The full text is above, under Dexie.js: http://www.apache.org/licenses/LICENSE-2.0
+The worker also holds: buffer (MIT, © Feross Aboukhadijeh), ieee754 (BSD-3-Clause, © Feross Aboukhadijeh), regenerator-runtime (MIT, © Facebook, Inc.), zlib.js (MIT, © 2012 imaya).

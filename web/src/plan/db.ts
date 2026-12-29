@@ -1,5 +1,6 @@
 // Adapted from https://github.com/Basartemiz/workout-tracker (MIT, © 2026 Basartemiz).
 import Dexie, { type EntityTable } from 'dexie'
+import type { Cardio, CardioKind } from './cardio'
 import type { Goal } from './generate'
 
 /** All data lives in the browser's IndexedDB. Nothing is sent to a server. */
@@ -14,6 +15,10 @@ export type Exercise = {
   repMax: number
   /** Seconds between sets. */
   rest: number
+  /** The numbers are seconds, not repetitions. */
+  unit?: 'sec'
+  /** For each side. */
+  side?: boolean
 }
 export type TrainingDay = { name: string; exercises: Exercise[] }
 export type Program = {
@@ -26,12 +31,15 @@ export type Program = {
   goal?: Goal
   /** Written by the assistant that the person connected. */
   ai?: boolean
+  /** Put together by the person. */
+  own?: boolean
   level?: 'new' | 'some' | 'much'
   /** The day of the week of each workout, 0 is Sunday. Missing in older plans, like the next one. */
   weekdays?: number[]
   sleep?: 'good' | 'poor'
   /** For people who should stay away from their limit. */
   careful?: boolean
+  cardio?: Cardio
   createdAt: string
 }
 export type SetLog = { weight: number | null; reps: number | null; rir: number | null; done: boolean }
@@ -44,6 +52,8 @@ export type Session = {
   date: string
   finished: boolean
   /** How the person felt before the workout, 0 is fine and 2 is bad. */
+  /** The warm-up was done. */
+  warm?: boolean
   check?: { sleep: number; sore: number; energy: number }
   exercises: ExerciseLog[]
 }
@@ -76,6 +86,8 @@ class AppDB extends Dexie {
   foods!: EntityTable<OwnFood, 'id'>
   weights!: EntityTable<{ date: string; kg: number }, 'date'>
   /** Results of jumps, sprints and runs. */
+  /** Endurance that was done. */
+  cardio!: EntityTable<{ id?: number; date: string; kind: CardioKind; minutes: number }, 'id'>
   tests!: EntityTable<{ id?: number; kind: string; date: string; value: number }, 'id'>
 
   constructor() {
@@ -83,6 +95,7 @@ class AppDB extends Dexie {
     this.version(1).stores({ programs: '++id, status', sessions: '++id, programId, date' })
     this.version(2).stores({ eaten: '++id, date', foods: '++id', weights: 'date' })
     this.version(3).stores({ tests: '++id, kind' })
+    this.version(4).stores({ cardio: '++id, date' })
   }
 }
 

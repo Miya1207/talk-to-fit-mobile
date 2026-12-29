@@ -298,6 +298,13 @@ function twice(plan: string[][], wish: Wish, find: Look, picked: Map<string, Wor
   const byId = (id: string) => picked.get(id)
   const n = plan.length
   for (const [group, slot, label] of AGAIN) {
+    // Nobody has to think of the core themselves.
+    if (group === 'core' && often(days, group, byId) === 0) {
+      const shortest = [...days.keys()].sort((a, b) => days[a].exercises.length - days[b].exercises.length)[0]
+      plan = plan.map((d, i) => (i === shortest ? [d[0], `${d[1]} core`] : d))
+      extra[shortest].push(label)
+      days = build(plan, wish, find, picked)
+    }
     if (often(days, group, byId) !== 1) continue
     const has = days.findIndex((d) => weekly([d], group, 'maxSets', byId) >= 2)
     const far = (i: number) => Math.min((i - has + n) % n, (has - i + n) % n)
@@ -342,7 +349,7 @@ export function generate(wish: Wish, find: Look, speed: Pace = wish.sleep === 'p
   return { goal: wish.goal, level: wish.level, sleep: wish.sleep, careful: wish.careful, weekdays: place.weekdays, name: `${GOALS[wish.goal]} · 每周 ${days.length} 天`, weeks: WEEKS, days, status: 'active', createdAt: new Date().toISOString() }
 }
 
-const seconds = (exercises: Exercise[], sets: (e: Exercise) => number) => exercises.reduce((sum, e) => sum + sets(e) * (40 + e.rest), 0)
+const seconds = (exercises: Exercise[], sets: (e: Exercise) => number) => exercises.reduce((sum, e) => sum + sets(e) * ((e.unit ? e.repMax : 40) * (e.side ? 2 : 1) + e.rest), 0)
 
 /** Drops exercises from the end until two sets of each fit, but keeps one for every muscle that the day trains. */
 function shorten(exercises: Exercise[], time: number, find: (id: string) => Worked | undefined) {

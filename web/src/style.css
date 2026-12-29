@@ -496,8 +496,15 @@ nav button[aria-pressed='true'] {
   color: var(--panel);
   background: linear-gradient(90deg, var(--good) var(--rest, 0%), var(--ink) 0);
 }
-#left {
+#left-box {
   flex: 1;
+  min-width: 0;
+}
+#next {
+  display: block;
+  font-size: 14px;
+}
+#left {
   font-size: 20px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -1349,4 +1356,136 @@ dialog button small {
     padding: 0 2px;
     font-size: 14px;
   }
+}
+.own {
+  display: grid;
+  gap: 8px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.own.ask {
+  margin: 0 -8px;
+  padding: 12px 8px;
+  border-radius: 12px;
+  background: #fff8e6;
+}
+.own .row .link {
+  min-height: 40px;
+  font-weight: 600;
+}
+.page .small {
+  flex: none;
+  min-height: 40px;
+}
+.numbers {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.numbers span {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--quiet);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.numbers input,
+.ownday .tools input,
+#own-import textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--page);
+  color: inherit;
+  /* Safari zooms in on fields with smaller text. */
+  font: inherit;
+  font-size: 16px;
+}
+#own-import textarea {
+  padding: 10px 12px;
+  line-height: 1.5;
+}
+.ownday .tools input {
+  flex: 1;
+}
+.ownday .tools select {
+  flex: none;
+  max-width: 50%;
+}
+.company {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: grid;
+  gap: 6px;
+  margin: 0 -4px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--panel);
+}
+.company p {
+  margin: 0;
+}
+.progress {
+  height: 8px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--good) var(--done, 0%), var(--line) 0);
+}
+.page a.button {
+  display: grid;
+  flex: 1;
+  place-content: center;
+  min-height: 52px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--panel);
+  color: inherit;
+  text-align: center;
+  text-decoration: none;
+}
+.page a.button small {
+  display: block;
+  color: var(--quiet);
+}
+.import h4 {
+  margin: 8px 0 0;
+}
+.import ol {
+  display: grid;
+  gap: 6px;
+  margin: 6px 0;
+  padding-left: 22px;
+  list-style: decimal;
+}
+.tag {
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: #e2f3ea;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.row span.named {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.warm {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0;
+  padding-left: 22px;
+  list-style: decimal;
+}
+.week .move {
+  background: #eaf1fb;
+  color: #1d4a80;
+}
+.row span.quiet {
+  flex: 0 1 auto;
+  text-align: right;
 }

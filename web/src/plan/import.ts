@@ -1,8 +1,40 @@
 import { addPacks, offlineState } from './offline'
-import { h } from './ui'
+import { APPLE, h } from './ui'
 
-/** Where the packs can be fetched inside China. Fill these in and the links appear on the site. */
-export const PACK_LINKS: { label: string; url: string; code?: string }[] = []
+/** Where the packs can be fetched inside China. */
+export const PACK_LINKS = [
+  { id: 'quark', label: '夸克网盘', url: 'https://pan.quark.cn/s/4cb369eda281?pwd=kiNQ', code: 'kiNQ' },
+  { id: 'baidu', label: '百度网盘', url: 'https://pan.baidu.com/s/1pPpV366vcjJSbjbScGh1zQ?pwd=arr7', code: 'arr7' },
+]
+
+const IPHONE = () =>
+  h(
+    'details',
+    {},
+    h('summary', {}, '苹果手机怎么下'),
+    h(
+      'ol',
+      {},
+      h('li', {}, '点上面的网盘，在网盘 App 里下载 zip 文件。'),
+      h('li', {}, '下载好后，在 App 里点“用其他应用打开”或“分享”，选“存储到‘文件’”。'),
+      h('li', {}, '回到这个网页，点“导入模型包”→“选取文件”，找到那个 zip。'),
+    ),
+    h('p', { className: 'quiet' }, '已经把网页添加到主屏幕的，请从主屏幕图标打开再导入。Safari 和图标里的数据是分开的。'),
+  )
+const ANDROID = () =>
+  h(
+    'details',
+    {},
+    h('summary', {}, '安卓手机怎么下'),
+    h(
+      'ol',
+      {},
+      h('li', {}, '点上面的网盘，在网盘 App 里下载 zip 文件。'),
+      h('li', {}, '回到这个网页（用 Chrome 或手机自带的浏览器打开，不要在微信里打开）。'),
+      h('li', {}, '点“导入模型包”，在文件列表里找那个 zip。看不到时，点左上角菜单选手机存储，再找网盘的下载文件夹。'),
+    ),
+    h('p', { className: 'quiet' }, '找不到文件时，先在网盘 App 里点“用其他应用打开”或“保存到手机”，存到“下载”文件夹。'),
+  )
 
 /** What is on this phone, and a button to take in packs that were fetched elsewhere. */
 export function importBox() {
@@ -12,9 +44,13 @@ export function importBox() {
   const box = h(
     'div',
     { className: 'steps import' },
-    h('h3', {}, '下载慢？用模型包'),
-    h('p', { className: 'quiet' }, '先把模型包存到手机，再点“导入模型包”选中它，不用解压。只要导入一次，网页就会自动用手机里的模型。'),
-    ...PACK_LINKS.map((l) => h('p', {}, h('a', { href: l.url, target: '_blank', rel: 'noopener' }, l.label), l.code ? ` ${l.code}` : '')),
+    h('h3', {}, '下载太慢？从网盘下（可选）'),
+    h('p', { className: 'quiet' }, '网页本身就能看 3D 动作，不慢的话跳过这里。如果加载很慢，可以从国内网盘下载模型包，再导入网页。男、女模型各一个文件（80 多 MB），用哪个下哪个。'),
+    h('h4', {}, '第 1 步：下载模型包'),
+    h('div', { className: 'tools' }, ...PACK_LINKS.map((l) => h('a', { className: 'button', href: l.url, target: '_blank', rel: 'noopener', data: { pan: l.id } }, l.label, h('small', {}, `提取码 ${l.code}`)))),
+    ...(APPLE ? [IPHONE(), ANDROID()] : [ANDROID(), IPHONE()]).map((box, i) => ((box.open = i === 0), box)),
+    h('h4', {}, '第 2 步：导入网页'),
+    h('p', { className: 'quiet' }, '点下面的按钮，选中刚下载的 zip 文件，不用解压。只要导入一次：以后网页会自动识别并使用手机里的模型，不再下载，断网也能看。导入后可以删掉 zip。'),
     button,
     file,
     status,

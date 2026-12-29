@@ -1,7 +1,7 @@
 // Makes the site work without a network. The page itself is asked for first, so updates arrive.
-const SHELL = 'fit3d-shell-4c362fb15149'
+const SHELL = 'fit3d-shell-17c6467936e8'
 const DATA = 'fit3d-data-v1'
-const FILES = ["./", "manifest.webmanifest", "icon-192.png", "d/catalog.json", "d/files.json", "assets/en-Ba6axjcK.js", "assets/en-pYcMOPsF.js", "assets/index-COu8aMOQ.js", "assets/index-tQAlvCY_.css", "assets/play-DxaUV5pt.js", "assets/refs-DUXHhKqm.js", "assets/zh-BOpMrmKX.js"]
+const FILES = ["./", "manifest.webmanifest", "icon-192.png", "d/catalog.json", "d/files.json", "assets/en-BzknXtUy.js", "assets/en-pYcMOPsF.js", "assets/index-CLVSOYiJ.css", "assets/index-DEnwZJMk.js", "assets/picture-DOmdMx1g.js", "assets/play-DxaUV5pt.js", "assets/preload-helper-R788qrqa.js", "assets/refs-DUXHhKqm.js", "assets/rolldown-runtime-DUjHZjTj.js", "assets/src-DWDuPnTx.js", "assets/zh-BOpMrmKX.js"]
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -26,7 +26,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url)
   if (request.method !== 'GET' || url.origin !== location.origin || !url.href.startsWith(self.registration.scope)) return
   if (request.mode === 'navigate') event.respondWith(page(request))
-  else if (/\/(d|gear)\/.+\.(bin|jpg|webp)$/.test(url.pathname)) event.respondWith(stored(request, url))
+  else if (/\/(d|gear|ocr)\/.+\.(bin|jpg|webp|js|gz)$/.test(url.pathname)) event.respondWith(stored(request, url))
   else event.respondWith(caches.match(url.href).then((hit) => hit ?? fetch(request)))
 })
 

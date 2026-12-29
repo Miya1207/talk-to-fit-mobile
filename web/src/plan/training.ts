@@ -3,6 +3,14 @@ import { db, type Exercise, type ExerciseLog, type Program, type Session, type S
 import { POWER } from './volume'
 import { setsForWeek, suggestNext, targetRir } from './progression'
 
+/** "8–12 次", "每侧 30 秒". */
+export function amount(e: Pick<Exercise, 'repMin' | 'repMax' | 'unit' | 'side'>) {
+  if (e.unit && e.repMin >= 120 && e.repMin % 60 === 0 && e.repMax % 60 === 0) return e.repMin === e.repMax ? `${e.repMin / 60} 分钟` : `${e.repMin / 60}–${e.repMax / 60} 分钟`
+  const n = e.repMin === e.repMax ? String(e.repMin) : `${e.repMin}–${e.repMax}`
+  if (e.unit) return e.side ? `每侧 ${n} 秒` : `${n} 秒`
+  return e.side ? `每侧 ${n} 次` : `${n} 次`
+}
+
 /** Exercises without a weight to write down. */
 export const isBodyweight = (name: string) =>
   !/barbell|dumbbell|kettlebell|machine|cable|smith|lat pulldown|pulldown|ez bar|leg curl \(|seated leg curl|lying leg curl|pec deck|landmine|weighted|plate|bar pushdown|calf press|front squat|trap bar|floor press|arnold press|clean|snatch|jerk|belt squat|leg press|hip thrust machine/i.test(name)
@@ -46,10 +54,18 @@ export function target(previous: SetLog[], repMin: number, repMax: number, bodyw
   return { weight: next.weight, reps: next.reps, note }
 }
 
+/** For exercises that are held. */
+function hold(previous: SetLog[], e: Exercise) {
+  const done = previous.filter((s) => s.done && s.reps != null).map((s) => s.reps!)
+  if (!done.length) return { weight: null, reps: e.repMin, note: `第一次做：先坚持 ${e.repMin} 秒，姿势标准最重要` }
+  const last = Math.min(...done)
+  return { weight: previous.find((s) => s.done && (s.weight ?? 0) > 0)?.weight ?? null, reps: Math.min(e.repMax, Math.max(e.repMin, last + 5)), note: `上次最少 ${last} 秒，姿势不变形再加时间` }
+}
+
 export async function logFor(exercise: Exercise, english: string, count: number, except?: number): Promise<ExerciseLog> {
   const previous = await lastSets(exercise.id, except)
   const jump = POWER.has(exercise.slot) && isBodyweight(english)
-  const next = jump ? { weight: null, reps: exercise.repMax, note: '每次都用全力，落地轻、站稳。跳得没刚才高了，就结束这个动作。' } : target(previous, exercise.repMin, exercise.repMax, isBodyweight(english))
+  const next = exercise.unit ? hold(previous, exercise) : jump ? { weight: null, reps: exercise.repMax, note: '每次都用全力，落地轻、站稳。跳得没刚才高了，就结束这个动作。' } : target(previous, exercise.repMin, exercise.repMax, isBodyweight(english))
   return {
     ...exercise,
     targetWeight: next.weight,
