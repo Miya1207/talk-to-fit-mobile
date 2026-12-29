@@ -396,7 +396,8 @@
 "dip": "Parallel Bar Dips",
 "front plank": "Front Plank on Elbows",
 "side plank": "Elbow Side Plank",
-"crunch": "Crunches"
+"crunch": "Crunches",
+"伏地挺身": "Push Up"
 },
 "alike": [
 "臀臂",
@@ -473,6 +474,5 @@
 "哑铃",
 "自重",
 "器械"
-],
-"伏地挺身": "Push Up"
+]
 }
