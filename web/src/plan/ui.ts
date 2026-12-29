@@ -1,4 +1,4 @@
-import { db, type Exercise, type Program, type Session, type SetLog } from './db'
+import { db, type Exercise, type ExerciseLog, type Program, type Session, type SetLog } from './db'
 import { GENTLE, hardOn, loadLimits, SITES, type Limit, type Site } from '../body/pain'
 import { askBody, type Move } from '../body/ui'
 import { aiPlan, aiSettings } from '../coach/ui'
@@ -10,7 +10,8 @@ import { aim, choices, generate, GOALS, hasFor, idOf, NAMES, isSport, SPORT, spo
 import type { Sport } from './sports'
 import { bestSet, estimated1RM, setsForWeek } from './progression'
 import { coverage, ENOUGH, GROUPS, weekly, type Group } from './volume'
-import { amount, findOrCreateSession, isBodyweight, logFor, nextWorkout, spare } from './training'
+import { addDrop, adjust, breakAfter, canDrop, goalOf, hasDrop, lighter, pair, partner, plainSets, simple } from './methods'
+import { amount, findOrCreateSession, freshSession, isBodyweight, KNOWN, logFor, nextWorkout, pastOf, prescribe, spare } from './training'
 import { canDo, FIRST, isThing, needText, thingsOf, tiles, type Thing } from '../gear'
 import { lang, locale, savedNames } from '../i18n'
 import { STEPS } from '../steps'
@@ -154,7 +155,7 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
       rules()?.stop ? h('p', { className: 'hint alarm' }, `${rules()!.stop!.text}在那之前，先不要照这份计划练。`) : null,
       me() && !rules()?.stop && program.goal && !program.own && remembered('rules') !== mark() ? h('p', { className: 'hint', id: 'changed' }, '这份计划还没有按你现在的身体情况调整。点下面的“重新制定计划”就能更新，训练记录会保留。') : null,
       !program.goal && h('p', { className: 'hint' }, '训练规则已经按研究更新。你现在的计划是旧规则生成的，点下面的“重新制定计划”就能用新规则，训练记录会保留。'),
-      ...program.days.map((_, i) => dayCard(program, i, next?.week ?? program.weeks)),
+      ...program.days.map((_, i) => dayCard(program, i, next?.week ?? program.weeks, every)),
       checkCard(program, program.weekdays ?? []),
       volumeCard(program),
       isSport(program.goal ?? 'muscle') && (await testsCard()),
@@ -167,6 +168,50 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
       h('button', { className: 'plain', onclick: () => aiSettings() }, 'AI 设置'),
       backup(),
     )
+  }
+
+  /** A tap on a day: say what was trained, or put a workout on the day it belongs to. */
+  async function tick(program: Program, date: string) {
+    const every = (await db.sessions.toArray()).filter((s) => s.finished)
+    const programs = await db.programs.toArray()
+    const nameOf = (s: Session) => programs.find((p) => p.id === s.programId)?.days[s.dayIndex]?.name ?? '训练'
+    const here = every.filter((s) => local(s.date) === date)
+    const near = every.filter((s) => local(s.date) !== date && Math.abs(between(local(s.date), date)) < 7).sort((a, b) => b.date.localeCompare(a.date))
+    const title = (d: string) => (d === local() ? '今天' : `${WEEK[new Date(`${d}T12:00`).getDay()]}（${day(`${d}T12:00`)}）`)
+    const dialog = h('dialog', { id: 'tick' })
+    const end = async (text: string) => {
+      dialog.close()
+      const top = root.scrollTop
+      await home()
+      root.scrollTop = top
+      note(text)
+    }
+    const at = date === local() ? new Date().toISOString() : new Date(`${date}T12:00:00`).toISOString()
+    const move = async (s: Session) => {
+      await db.sessions.update(s.id!, { date: at })
+      await end('改好了，这一周和饮食也跟着更新了。')
+    }
+    const mark = async (index: number) => {
+      const next = nextWorkout(program, await db.sessions.where({ programId: program.id }).toArray())
+      const s = await freshSession(program, next?.week ?? program.weeks, index, english, false)
+      for (const e of s.exercises) for (const x of e.sets) Object.assign(x, { done: true, reps: e.targetReps })
+      await db.sessions.put({ ...s, date: at, finished: true, ticked: true })
+      await end('打好勾了，后面几天和饮食也跟着更新了。')
+    }
+    const undo = async (s: Session) => {
+      await db.sessions.delete(s.id!)
+      await end('已经取消打勾。')
+    }
+    dialog.append(
+      h('h2', {}, here.length ? `${title(date)}练了` : `${title(date)}练了什么？`),
+      ...here.map((s) => h('div', { className: 'row' }, h('span', {}, `✓ ${nameOf(s)}`), !!s.ticked && h('button', { className: 'small', data: { undo: '' }, onclick: () => void undo(s) }, '取消打勾'))),
+      ...(near.length ? [h('h3', {}, '日期记错了？移到这一天'), ...near.map((s) => h('button', { data: { move: String(s.id) }, onclick: () => void move(s) }, `${title(local(s.date))}的「${nameOf(s)}」`))] : []),
+      h('h3', {}, here.length ? '还练了别的' : '直接打勾'),
+      ...program.days.map((d, i) => h('button', { data: { mark: String(i) }, onclick: () => void mark(i) }, `第 ${i + 1} 天　${d.name}`)),
+      h('p', { className: 'quiet' }, '直接打勾会当成按计划的组数和次数做完。想记下每组的重量，请点“练这一天”。'),
+      h('button', { className: 'plain', onclick: () => dialog.close() }, '取消'),
+    )
+    ask(dialog)
   }
 
   const sunday = (now: string) => plus(now, (7 - new Date(`${now}T12:00`).getDay()) % 7)
@@ -208,14 +253,14 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
       if (walked) lines.push(lines.length ? '＋有氧' : '有氧', '✓')
       else if (d >= now && program.cardio?.days.includes(weekday)) lines.push(lines.length ? '＋有氧' : '有氧')
       look ||= walked ? 'did' : lines.length ? 'move' : ''
-      return h('div', { className: `${look}${d === now ? ' now' : ''}`, data: { date: d } }, h('b', {}, SHORT[weekday]), ...(lines.length ? lines : ['休息']).map((l) => h('span', {}, l)))
+      return h('button', { className: `${look}${d === now ? ' now' : ''}`, disabled: d > now, data: { date: d }, onclick: () => void tick(program, d) }, h('b', {}, SHORT[weekday]), ...(lines.length ? lines : ['休息']).map((l) => h('span', {}, l)))
     })
     return h(
       'section',
       { className: 'card' },
       h('h2', {}, '这一周'),
       h('div', { className: 'week' }, ...cells),
-      h('p', { className: 'quiet' }, moved ? '没练成的那次已经往后顺延，后面几天也按实际情况重新排了。' : '✓ 是练完的。哪天没练成也没关系，后面会自动重新排。'),
+      h('p', { className: 'quiet' }, moved ? '没练成的那次已经往后顺延，后面几天也重新排了。点今天或之前的某一天，可以自己打勾或改正。' : '✓ 是练完的，会自动打。也可以点今天或之前的某一天，自己打勾或改正。'),
     )
   }
 
@@ -560,7 +605,14 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
     )
   }
 
-  function dayCard(program: Program, index: number, week: number) {
+  /** The weight for the next time. */
+  const nextWeight = (e: Exercise, every: Session[]) => {
+    if (isBodyweight(english(e.id)) || e.unit) return ''
+    const { weight } = prescribe(e, english(e.id), pastOf(e.id, every))
+    return weight ? ` · ${weight} 公斤` : ''
+  }
+
+  function dayCard(program: Program, index: number, week: number, every: Session[]) {
     const d = program.days[index]
 
     return h(
@@ -573,9 +625,10 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
           'div',
           { className: 'row' },
           h('span', { className: 'named' }, h('button', { className: 'link', onclick: () => openExercise(e.id) }, e.name), isCore(e) && h('small', { className: 'tag' }, '核心')),
-          h('span', { className: 'quiet' }, `${setsForWeek(e, week, program.weeks)} 组 × ${amount(e)}`),
+          h('span', { className: 'quiet' }, `${setsForWeek(e, week, program.weeks)} 组 × ${amount(e)}${nextWeight(e, every)}`),
         ),
       ),
+      h('p', { className: 'quiet' }, '重量按上次的记录自动安排。没做过的动作，第一次自己填。'),
       h('button', { className: 'plain', onclick: () => void train(program, week, index) }, '练这一天'),
     )
   }
@@ -872,21 +925,17 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
   async function train(program: Program, week: number, dayIndex: number) {
     unlockSound()
     keepAwake(true)
-    let current = await findOrCreateSession(program, week, dayIndex, english)
-    if (current.finished) {
-      // The same day again: a fresh workout beside the finished one.
-      const fresh: Session = { ...structuredClone(current), date: new Date().toISOString(), finished: false }
-      delete fresh.id
-      fresh.exercises = await Promise.all(program.days[dayIndex].exercises.map((e) => logFor(e, english(e.id), setsForWeek(e, week, program.weeks))))
-      fresh.id = await db.sessions.add(fresh)
-      current = fresh
-    }
+    const current = await findOrCreateSession(program, week, dayIndex, english, methods(program))
     if (!current.check && !skipped.has(current.id!) && !current.exercises.some((e) => e.sets.some((x) => x.done))) return checkIn(program, current)
     current.date = dateOf(current, new Date())
     session = current
     await greet()
     drawSession(program)
   }
+
+  /** Pairs and drops: only for building muscle, and not beside pain or illness. In a plan of their own, people ask for them. */
+  const mayMethods = (program: Program) => !program.careful && !limits().length && ['muscle', 'fat'].includes(program.goal ?? 'muscle')
+  const methods = (program: Program) => mayMethods(program) && (remembered('methods') || (program.own ? 'off' : 'on')) === 'on'
 
   const greet = async () => {
     said = doneSets(session!) ? '接着练，前面的都记着呢。' : welcome(session!, await db.sessions.toArray(), new Date())
@@ -897,7 +946,16 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
     const check: Check = { sleep: 0, sore: 0, energy: 0 }
     const dialog = h('dialog', { className: 'tall', id: 'checkin' })
     const start = async (cut: (n: number) => number) => {
-      for (const e of current.exercises) e.sets.length = Math.max(1, cut(e.sets.length))
+      if (verdict(check) !== 'go') simple(current)
+      for (const e of current.exercises) {
+        const plain = plainSets(e)
+        e.sets = [...plain.slice(0, Math.max(1, cut(plain.length))), ...e.sets.filter((x) => x.drop)]
+        if (verdict(check) !== 'rest' || !e.targetWeight) continue
+        e.targetWeight = lighter(e.targetWeight)
+        e.move = 'down'
+        e.note = `今天状态不好，减到 ${e.targetWeight} 公斤`
+        for (const x of e.sets) x.weight = e.targetWeight
+      }
       current.check = check
       await db.sessions.put(current)
       dialog.close()
@@ -993,9 +1051,41 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
       companyBar(s),
       warmCard(program, s),
       ...s.exercises.map((_, i) => exerciseCard(program, i)),
+      methodsCard(program),
       h('button', { id: 'finish', className: 'main', onclick: () => void finish() }, '完成训练'),
     )
     root.scrollTop = top
+  }
+
+  function methodsCard(program: Program) {
+    if (!mayMethods(program)) return null
+    const pick = (on: boolean) => h('button', { ariaPressed: String(methods(program) === on), data: { methods: on ? 'on' : 'off' }, onclick: () => (remember('methods', on ? 'on' : 'off'), drawSession(program), note('下次训练开始生效。这次可以在每个动作下面单独改。')) }, on ? '自动安排' : '不用')
+    return h(
+      'details',
+      { className: 'card', id: 'methods' },
+      h('summary', {}, h('b', {}, '超级组和递减组')),
+      h('p', {}, '超级组：两个动作轮流做，各做一组再休息，省时间。只配互不影响的小动作，比如二头和三头。'),
+      h('p', {}, '递减组：最后一组做完马上减两成重量接着做。只在同一个重量连续 3 次没进步时，给小动作加一组。'),
+      h('p', { className: 'quiet' }, `练完 ${KNOWN} 次、熟悉动作以后才会出现。每次最多各一个，睡不好或很累的那天不排。`),
+      h('fieldset', {}, h('legend', {}, '以后的训练'), pick(true), pick(false)),
+    )
+  }
+
+  const MOVES = { first: '第一次', up: '↑ 加重', same: '＝ 重量不变', down: '↓ 减重' }
+
+  /** Other ways to do an exercise, for this workout. */
+  function ways(e: ExerciseLog, index: number, again: () => void) {
+    const s = session!
+    const other = partner(s.exercises, e)
+    const next = s.exercises[index + 1]
+    const begun = (x: ExerciseLog) => x.sets.some((y) => y.done)
+    const change = (act: () => void) => () => (act(), void save(), again())
+    const buttons = [
+      other && h('button', { data: { apart: e.id }, onclick: change(() => (delete e.pair, delete other.pair)) }, '分开做'),
+      !other && next && !next.pair && !begun(e) && !begun(next) && h('button', { data: { pair: e.id }, onclick: change(() => pair(s.exercises, index, index + 1)) }, `和「${next.name}」轮流做`),
+      hasDrop(e) ? h('button', { data: { undrop: e.id }, onclick: change(() => (e.sets = plainSets(e))) }, '去掉递减组') : canDrop(e) && !e.sets.every((x) => x.done) && h('button', { data: { drop: e.id }, onclick: change(() => addDrop(e)) }, '最后加递减组'),
+    ].filter((x): x is HTMLButtonElement => Boolean(x))
+    return buttons.length ? h('details', { className: 'ways' }, h('summary', {}, '换个做法'), h('div', { className: 'tools' }, ...buttons)) : null
   }
 
   function exerciseCard(program: Program, index: number) {
@@ -1003,11 +1093,14 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
     const e = s.exercises[index]
     const body = isBodyweight(english(e.id))
     const again = () => drawSession(program)
+    const other = partner(s.exercises, e)
     return h(
       'section',
-      { className: 'card work' },
-      h('h2', {}, e.name),
-      h('p', { className: 'quiet' }, `${e.sets.length} 组 × ${amount(e)} · 休息 ${e.rest} 秒`),
+      { className: `card work${other ? ' paired' : ''}` },
+      h('div', { className: 'row' }, h('h2', {}, e.name), !!e.move && h('small', { className: `tag ${e.move}` }, MOVES[e.move])),
+      h('p', { className: 'quiet' }, `${plainSets(e).length} 组 × ${amount(e)} · 休息 ${e.rest} 秒`),
+      !!other && h('p', { className: 'told' }, `超级组：和「${other.name}」轮流做，各做一组再休息。器械被占了就点“换个做法”分开做。`),
+      hasDrop(e) && h('p', { className: 'told' }, '最后是递减组：做完上一组，马上减重量接着做，到还剩 1 次左右就停。'),
       h('p', {}, e.note),
       e.previous.length > 0 && h('p', { className: 'quiet' }, `上次：${e.previous.map((x) => setText(x, e.unit)).join('，')}`),
       h('div', { className: 'tools four' }, h('button', { onclick: () => openExercise(e.id) }, '看 3D 动作'), h('button', { data: { how: e.id }, onclick: () => openExercise(e.id, STEPS) }, '动作步骤'), h('button', { onclick: () => swap(program, index) }, '换动作'), h('button', { data: { wrong: e.id }, onclick: () => trouble(e.id, program) }, '不对劲')),
@@ -1015,13 +1108,13 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
       h('div', { className: 'set head' }, h('span', {}, '组'), h('span', {}, body ? '负重 kg' : '重量 kg'), h('span', {}, e.unit ? '秒数' : '次数'), h('span', {}, '完成')),
       ...e.sets.map((set, n) => {
         const weight = number(set.weight, body ? '自重' : '—', 'decimal', (v) => ((set.weight = v), void save()))
-        const reps = number(set.reps, String(e.targetReps), 'numeric', (v) => ((set.reps = v), void save()))
+        const reps = number(set.reps ?? goalOf(e, set), String(goalOf(e, set)), 'numeric', (v) => ((set.reps = v), void save()))
         weight.ariaLabel = `${e.name} 第 ${n + 1} 组重量`
         reps.ariaLabel = `${e.name} 第 ${n + 1} 组次数`
         return h(
           'div',
-          { className: `set${set.done ? ' done' : ''}` },
-          h('span', {}, String(n + 1)),
+          { className: `set${set.done ? ' done' : ''}${set.drop ? ' drop' : ''}` },
+          h('span', {}, set.drop ? '减' : String(n + 1)),
           weight,
           reps,
           h('button', {
@@ -1037,13 +1130,22 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
               if (!set.done) s.date = dateOf(s, new Date())
               set.done = !set.done
               if (set.done) {
-                set.reps ??= e.targetReps
-                // The next set starts with the same weight.
-                const following = e.sets[n + 1]
-                if (following && !following.done && following.weight === null) following.weight = set.weight
+                set.reps ??= goalOf(e, set)
+                // The other sets follow what was really lifted, unless the person wrote something else there.
+                const weight = set.drop ? null : adjust(set, e)
+                if (weight !== null) {
+                  const planned = e.targetWeight
+                  for (const x of e.sets.slice(n + 1)) {
+                    if (x.done) continue
+                    if (x.drop) x.weight = lighter(weight, 0.8)
+                    else if (x.weight === null || x.weight === planned) x.weight = weight
+                  }
+                  e.targetWeight = weight
+                }
                 said = cheer(s, index, n)
+                if (weight !== null && set.weight && weight !== set.weight && e.sets.some((x) => !x.done && !x.drop)) said = `${weight > set.weight ? '比计划轻松' : '有点重'}，后面几组改成 ${weight} 公斤。${said}`
                 const after = nextUp(s)
-                rest(after ? e.rest : 0, after)
+                rest(breakAfter(s, e), after)
                 if (voice()) speak(said)
               }
               void save()
@@ -1055,9 +1157,10 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
       h(
         'div',
         { className: 'tools' },
-        h('button', { onclick: () => (e.sets.push({ weight: e.sets.at(-1)?.weight ?? e.targetWeight, reps: null, rir: null, done: false }), void save(), again()) }, '加一组'),
-        e.sets.length > 1 && h('button', { onclick: () => (e.sets.pop(), void save(), again()) }, '减一组'),
+        h('button', { onclick: () => (e.sets.splice(plainSets(e).length, 0, { weight: plainSets(e).at(-1)?.weight ?? e.targetWeight, reps: null, rir: null, done: false }), void save(), again()) }, '加一组'),
+        plainSets(e).length > 1 && h('button', { onclick: () => (e.sets.splice(plainSets(e).length - 1, 1), void save(), again()) }, '减一组'),
       ),
+      ways(e, index, again),
     )
   }
 
@@ -1074,7 +1177,7 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
     const change = async (to: Entry) => {
       const base: Exercise = { id: to.id, name: to.name, slot: e.slot, startSets: e.startSets, maxSets: e.maxSets, repMin: e.repMin, repMax: e.repMax, rest: e.rest }
       if (isBodyweight(to.english) !== isBodyweight(english(e.id))) Object.assign(base, shape(e.slot, { ...wanted(), gear: isBodyweight(to.english) ? 'body' : 'gym' }))
-      s.exercises[index] = await logFor(base, to.english, e.sets.length, s.id)
+      s.exercises[index] = { ...(await logFor(base, to.english, plainSets(e).length, s.id)), ...(e.pair && { pair: e.pair }) }
       const place = program.days[s.dayIndex].exercises.findIndex((x) => x.id === e.id)
       if (place >= 0) program.days[s.dayIndex].exercises[place] = base
       await db.programs.put(program)
@@ -1091,8 +1194,8 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
     ask(dialog)
   }
 
-  async function backupFile() {
-    const text = JSON.stringify({
+  async function everything() {
+    return JSON.stringify({
       app: 'fit3d',
       lang,
       programs: await db.programs.toArray(),
@@ -1109,8 +1212,8 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
       tests: await db.tests.toArray(),
       cardio: await db.cardio.toArray(),
     })
-    return new File([text], `健身备份-${new Date().toLocaleDateString('sv')}.json`, { type: 'application/json' })
   }
+  const backupFile = async () => new File([await everything()], `健身备份-${new Date().toLocaleDateString('sv')}.json`, { type: 'application/json' })
 
   /** After a workout, when the last backup is too old. */
   async function backupIfDue() {
@@ -1184,7 +1287,8 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
 
   function offline(program?: Program) {
     const status = h('p', { className: 'quiet' }, '正在检查…')
-    const box = h('section', { className: 'card' }, h('h2', {}, '离线下载（可选）'), status)
+    const apart = !APPLE ? null : installed() ? '苹果手机里，Safari 下过的模型在图标里用不了，这里要另外下载或导入一次。Safari 里那份可以删掉，腾出空间。' : '准备用主屏幕图标的话，请在图标里下载，不要在这里下。苹果手机把两边的模型分开存，在两边都下会占两份空间。'
+    const box = h('section', { className: 'card' }, h('h2', {}, '离线下载（可选）'), apart && h('p', { className: 'told' }, apart), status)
     const buttons = () => box.querySelectorAll(':scope > button')
     let packs: HTMLElement | null = null
     const show = async () => {
@@ -1254,12 +1358,43 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
     return box
   }
 
+  /** On an iPhone, Safari and the icon keep separate data. The clipboard takes it across. */
+  function carry(takeIn: (text: string) => boolean) {
+    const status = h('p', { className: 'quiet', role: 'status' })
+    const box = (...children: Child[]) => h('div', { className: 'steps', id: 'carry' }, ...children, status)
+    if (!installed()) {
+      const copy = () => {
+        // The text is not ready yet when the button is pressed, and Safari only waits for a promise.
+        const text = everything()
+        const done = 'ClipboardItem' in window ? navigator.clipboard.write([new ClipboardItem({ 'text/plain': text.then((t) => new Blob([t], { type: 'text/plain' })) })]) : text.then((t) => navigator.clipboard.writeText(t))
+        done.then(() => (status.textContent = '复制好了。现在从主屏幕图标打开，在“训练”页最下面点“粘贴数据”。')).catch(() => (status.textContent = '没有复制成功。请改用下面的“现在备份”，再到图标里点“用备份恢复”。'))
+      }
+      return box(h('h3', {}, '搬到主屏幕图标'), h('p', {}, '苹果手机里，Safari 和主屏幕图标的数据是分开存的，不会自动同步。请选定一个入口一直用，推荐用图标。'), h('button', { data: { copy: '' }, onclick: copy }, '复制数据'))
+    }
+    const area = h('textarea', { rows: 3, hidden: true, placeholder: '在这里长按，选“粘贴”', ariaLabel: '粘贴数据' })
+    const take = (text: string) => {
+      const good = takeIn(text)
+      status.textContent = good ? '' : '剪贴板里没有找到数据。请先在 Safari 里打开网页，点“复制数据”。'
+      return good
+    }
+    area.oninput = () => area.value.length > 20 && take(area.value) && (area.value = '')
+    const paste = async () => {
+      try {
+        take(await navigator.clipboard.readText())
+      } catch {
+        area.hidden = false
+        status.textContent = '请在上面的框里长按，选“粘贴”。'
+      }
+    }
+    return box(h('h3', {}, 'Safari 里有数据？搬过来'), h('p', {}, '先在 Safari 里打开网页，在“训练”页最下面点“复制数据”，再回到这里点“粘贴数据”。这里现有的记录会被替换。'), h('button', { data: { paste: '' }, onclick: () => void paste() }, '粘贴数据'), area)
+  }
+
   function backup() {
     const file = h('input', { type: 'file', accept: '.json,application/json', hidden: true, ariaLabel: '选择备份文件' })
     const status = h('p', { className: 'quiet' }, '计划、训练和饮食记录只存在这台手机的这个浏览器里。有了备份文件，换手机或数据丢了都能恢复。')
-    file.onchange = async () => {
+    const takeIn = (text: string) => {
       try {
-        const data = JSON.parse(await file.files![0].text())
+        const data = JSON.parse(text)
         if (data.app !== 'fit3d' || !Array.isArray(data.programs) || !Array.isArray(data.sessions)) throw new Error('format')
         for (const p of data.programs as Program[]) if (!Array.isArray(p.days) || !p.days.every((d) => Array.isArray(d.exercises)) || !soundCardio(p.cardio)) throw new Error('format')
         for (const s of data.sessions as Session[]) if (!Array.isArray(s.exercises) || !s.exercises.every((e) => Array.isArray(e.sets) && e.slot in SLOTS)) throw new Error('format')
@@ -1297,9 +1432,14 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
         }
         dialog.append(h('h2', {}, '用备份替换现有数据？'), h('p', {}, `备份里有 ${data.sessions.length} 次训练。这台手机上现有的计划和记录会被覆盖。`), h('button', { className: 'main', onclick: () => void replace() }, '替换'), h('button', { className: 'plain', onclick: () => dialog.close() }, '取消'))
         ask(dialog)
+        return true
       } catch {
-        status.textContent = '这不是有效的备份文件，没有改动任何数据。'
+        return false
       }
+    }
+    file.onchange = async () => {
+      const text = (await file.files?.[0]?.text().catch(() => '')) ?? ''
+      if (!takeIn(text)) status.textContent = '这不是有效的备份文件，没有改动任何数据。'
       file.value = ''
     }
     const last = remembered('backup')
@@ -1324,6 +1464,7 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
       { className: 'card' },
       h('h2', {}, '备份'),
       status,
+      APPLE && carry(takeIn),
       when,
       h('fieldset', {}, h('legend', {}, APPLE ? '练完后提醒我备份' : '练完后自动备份'), ...options),
       h('p', { className: 'quiet' }, APPLE ? '苹果手机不让网页自己存文件，所以练完会弹出提示，选“存储到文件”就行。' : '备份会下载到手机的“下载”文件夹。'),
@@ -1388,6 +1529,8 @@ const isCore = (e: Exercise) => e.slot === 'core' || e.slot === 'twist'
 const setText = (s: SetLog, unit?: 'sec') => (s.weight ? `${s.weight} kg × ${s.reps ?? 0}${unit ? 's' : ''}` : unit ? `${s.reps ?? 0} 秒` : `${s.reps ?? 0} 次`)
 
 const EVERY = { each: '每次', week: '每周一次', never: '关闭' }
+/** Opened from the icon on the home screen. */
+export const installed = () => matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true
 export const APPLE = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)
 
 /** Gives the file to the phone. False when the person closed the sheet without saving. */

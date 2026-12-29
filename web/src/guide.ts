@@ -1,10 +1,9 @@
 import { languageButton } from './i18n'
-import { APPLE, h, remembered } from './plan/ui'
+import { APPLE, h, installed, remembered } from './plan/ui'
 import { list, more, rule, steps } from './page'
 import { importBox } from './plan/import'
 
 
-const installed = () => matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true
 const phone = () => APPLE || /Android/i.test(navigator.userAgent)
 /** Browsers inside chat apps can neither install the page nor keep its data safe. */
 const inChat = () => /MicroMessenger|QQ\/|Weibo|DingTalk|aweme/i.test(navigator.userAgent)
@@ -41,7 +40,7 @@ export function drawGuide(root: HTMLElement, open: (view: 'plan' | 'library' | '
         h('h2', {}, '先添加到主屏幕'),
         h('p', {}, '这样像 App 一样打开，训练记录也更不容易丢。'),
         ...(phone() ? [steps(...(APPLE ? IPHONE : ANDROID))] : [h('h3', {}, '苹果手机'), steps(...IPHONE), h('h3', {}, '安卓手机'), steps(...ANDROID)]),
-        h('p', { className: 'quiet' }, '请先添加到主屏幕，再做计划。浏览器和图标里的数据可能是分开的。'),
+        h('p', { className: 'quiet' }, '请先添加到主屏幕，再做计划和下载模型。苹果手机里，浏览器和图标的数据、模型是分开存的。已经在浏览器里练过的，可以在“训练”页最下面点“复制数据”搬过去。'),
       )
   const begin = h('button', { id: 'begin', className: 'main', onclick: () => open('plan') })
   const label = () => (begin.textContent = remembered('me') ? '去训练' : '开始：先说说我的情况')
@@ -75,6 +74,8 @@ export function drawGuide(root: HTMLElement, open: (view: 'plan' | 'library' | '
         '怎么用训练计划',
         steps(
           '选目标（练身材力量，或练跳高、速度，或为羽毛球、排球、滑雪、射箭等运动健身）、天数、怎么分部位、器械（可以看图勾选手边有的）、经验和每次多久，点“生成计划”。不知道怎么分，就用“按研究推荐”。', '看“这一周”，知道哪天练、哪天休息。改天练了也没关系，后面几天和当天的饮食会跟着变。',
+          '每组做完点 ✓ 就行，重量和次数已经按上次的记录填好。和计划不一样时，再改数字。第一次做的动作，重量要自己填。',
+          '忘了记录，或日期记错了，点“这一周”里的那一天，可以直接打勾或移过去。',
           '练的时候点“开始训练”，先回答睡眠、酸痛和精神三个问题。状态差会自动少排几组。做完一组，填重量和次数，再点 ✓，休息计时会自动开始。',
           '不会做就点“看 3D 动作”，看完点红色的“返回训练”。没有器械就点“换动作”。',
           '全部练完，点最下面的“完成训练”。',

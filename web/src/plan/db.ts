@@ -42,8 +42,25 @@ export type Program = {
   cardio?: Cardio
   createdAt: string
 }
-export type SetLog = { weight: number | null; reps: number | null; rir: number | null; done: boolean }
-export type ExerciseLog = Exercise & { targetWeight: number | null; targetReps: number; note: string; previous: SetLog[]; sets: SetLog[] }
+export type SetLog = {
+  weight: number | null
+  reps: number | null
+  rir: number | null
+  done: boolean
+  /** Right after the last set, with less weight. */
+  drop?: boolean
+}
+export type ExerciseLog = Exercise & {
+  targetWeight: number | null
+  targetReps: number
+  note: string
+  previous: SetLog[]
+  sets: SetLog[]
+  /** What the rules did with the weight. Missing without a weight, and in older logs. */
+  move?: 'first' | 'up' | 'same' | 'down'
+  /** Two exercises with the same number take turns. */
+  pair?: number
+}
 export type Session = {
   id?: number
   programId: number
@@ -51,9 +68,11 @@ export type Session = {
   dayIndex: number
   date: string
   finished: boolean
-  /** How the person felt before the workout, 0 is fine and 2 is bad. */
+  /** Ticked off in the week, without a log of every set. */
+  ticked?: boolean
   /** The warm-up was done. */
   warm?: boolean
+  /** How the person felt before the workout, 0 is fine and 2 is bad. */
   check?: { sleep: number; sore: number; energy: number }
   exercises: ExerciseLog[]
 }

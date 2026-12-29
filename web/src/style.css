@@ -1511,3 +1511,58 @@ dialog button small {
     font-size: 12px;
   }
 }
+.tag.up {
+  background: #e2f4ea;
+  color: #075c34;
+}
+.tag.down {
+  background: #fdeedd;
+  color: #7a4200;
+}
+.paired {
+  border-left: 4px solid #1d4a80;
+}
+.set.drop:not(.done) input {
+  background: #fff6e5;
+}
+.ways {
+  margin-top: 8px;
+}
+.week button {
+  display: grid;
+  gap: 2px;
+  align-content: center;
+  min-height: 0;
+  padding: 8px 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: none;
+  color: var(--quiet);
+  font-size: 12px;
+  text-align: center;
+}
+.week button:disabled {
+  opacity: 1;
+}
+.week button.on {
+  border-color: transparent;
+  background: #e2f4ea;
+  color: #075c34;
+}
+.week button.move {
+  background: #eaf1fb;
+  color: #1d4a80;
+}
+.week button.did {
+  border-color: transparent;
+  background: #0b7a45;
+  color: #fff;
+}
+.week button.late {
+  border-style: dashed;
+}
+@media (max-width: 360px) {
+  .week button {
+    font-size: 10px;
+  }
+}

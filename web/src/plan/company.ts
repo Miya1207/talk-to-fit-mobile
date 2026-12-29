@@ -1,4 +1,5 @@
 import type { ExerciseLog, Session, SetLog } from './db'
+import { breakAfter, goalOf, partner, upNext } from './methods'
 import { bestSet, estimated1RM } from './progression'
 import { between, local } from './recovery'
 import { lang, locale } from '../i18n'
@@ -34,10 +35,15 @@ export function cheer(s: Session, index: number, n: number) {
   const e = s.exercises[index]
   const [done, all] = [doneSets(s), allSets(s)]
   if (done === all) return '全部做完了，今天很棒！点下面的“完成训练”。'
-  const more = better(e.sets[n], e.previous[n], e.unit)
+  const more = e.sets[n].drop ? '' : better(e.sets[n], e.previous[n], e.unit)
+  const following = upNext(s)!
+  if (breakAfter(s, e) === 0) {
+    const drop = following === e && e.sets.find((x) => !x.done)
+    if (drop) return `先别休息，马上减到${drop.weight ? ` ${drop.weight} 公斤` : '更轻的重量'}，接着做到还剩 1 次左右。`
+    if (following === partner(s.exercises, e)) return `${more ? `${more}！` : ''}先别休息，接着做「${following.name}」。`
+  }
   if (count(e) === e.sets.length) {
-    const next = s.exercises.find((x) => count(x) < x.sets.length)!
-    return `${more ? `${more}！` : ''}「${e.name}」完成，下一个是「${next.name}」。`
+    return `${more ? `${more}！` : ''}「${e.name}」完成，下一个是「${following.name}」。`
   }
   if (more) return `${more}，做得好！`
   if (done === Math.ceil(all / 2)) return '已经过半了，保持这个节奏。'
@@ -48,11 +54,12 @@ export function cheer(s: Session, index: number, n: number) {
 
 /** The next set, for the break. */
 export function nextUp(s: Session) {
-  const e = s.exercises.find((x) => count(x) < x.sets.length)
+  const e = upNext(s)
   if (!e) return ''
   const n = e.sets.findIndex((x) => !x.done)
   const { weight } = e.sets[n]
-  const goal = e.unit ? `${e.targetReps} 秒` : `${e.targetReps} 次`
+  const goal = e.unit ? `${e.targetReps} 秒` : `${goalOf(e, e.sets[n])} 次`
+  if (e.sets[n].drop) return `${e.name} 递减组，${weight ? `${weight} 公斤，` : ''}约 ${goal}`
   return `${e.name} 第 ${n + 1} 组，${weight ? `${weight} 公斤，` : ''}${goal}`
 }
 

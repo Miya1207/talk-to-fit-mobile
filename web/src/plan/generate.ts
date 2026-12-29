@@ -3,7 +3,7 @@ import { GENTLE, hardOn, type Site } from '../body/pain'
 import { isSport, SPORT, type Sport } from './sports'
 import { layout, type Pace } from './recovery'
 import { canDo, type Thing } from '../gear'
-import { isBodyweight } from './training'
+import { isBodyweight } from './volume'
 import { credit, ENOUGH, fill, GROUPS, often, POWER, weekly, type Group, type Worked } from './volume'
 
 export type Goal = 'muscle' | 'strength' | 'fat' | Sport

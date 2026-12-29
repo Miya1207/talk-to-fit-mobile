@@ -86,3 +86,7 @@ export function coverage(program: Pick<Program, 'days'>, find: Find) {
     days: often(program.days, group, find),
   }))
 }
+
+/** Exercises without a weight to write down. */
+export const isBodyweight = (name: string) =>
+  !/barbell|dumbbell|kettlebell|machine|cable|smith|lat pulldown|pulldown|ez bar|leg curl \(|seated leg curl|lying leg curl|pec deck|landmine|weighted|plate|bar pushdown|calf press|front squat|trap bar|floor press|arnold press|clean|snatch|jerk|belt squat|leg press|hip thrust machine/i.test(name)
