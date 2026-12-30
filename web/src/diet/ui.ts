@@ -9,7 +9,7 @@ import { aiSettings } from '../coach/ui'
 import { addsUp, PROMPT, readAnswer, recognise, shrink, type Guess } from './photo'
 import { loadTaken, steady, SUPPLEMENTS, type Supplement } from './supplements'
 import { daily, forDay, loadOf, menu, plain, portionOf, type Load } from './day'
-import { advise, measure, targets, trend, type DietGoal, type Profile } from './targets'
+import { bodyFat, soundFat, advise, measure, targets, trend, type DietGoal, type Profile } from './targets'
 
 type Per100 = [number, number, number, number]
 /** `both` is the name in both languages, for the search. */
@@ -90,7 +90,7 @@ export function startDiet(root: HTMLElement) {
       ...foods.map((f) => ({ name: f.zh, both: f.both, per100: f.per100 as Per100, portions: f.portions as [string, number][], group: f.group })),
     ]
     const eaten = await db.eaten.where({ date: day }).toArray()
-    const profile = saved === 'track' ? null : saved
+    const profile = saved === 'track' ? null : { ...saved, fat: bodyFat(await db.weights.toArray(), local()) }
     const own28 = profile && measure(await db.eaten.where('date').aboveOrEqual(plus(local(), -28)).toArray(), steady(await db.weights.toArray(), loadTaken(remembered('taken')), local()), profile, local())
     const base = profile && targets(profile, own28?.use ?? undefined)
     const training = loadOf(day, local(), await db.sessions.toArray(), await db.programs.toArray(), remembered('next'))
@@ -106,7 +106,7 @@ export function startDiet(root: HTMLElement) {
       h('div', { className: 'tools' }, h('button', { id: 'find', onclick: () => search() }, '搜食物'), h('button', { id: 'label', onclick: () => packaged() }, '按包装输入')),
       goal && advice(eaten, goal, training),
       ...(Object.keys(MEALS) as Eaten['meal'][]).map((meal) => list(meal, eaten.filter((e) => e.meal === meal))),
-      base && own28 && metabolism(base, own28),
+      base && own28 && metabolism(base, own28, profile?.fat),
       await scale(profile, own28?.use ?? null),
       supplements(profile),
       profile && base && how(profile, base, own28?.use != null),
@@ -153,7 +153,7 @@ export function startDiet(root: HTMLElement) {
         if (!(p.weight! >= 30 && p.weight! <= 250)) return say('请检查体重，单位是公斤。')
         if (old && (old.goal !== p.goal || old.activity !== p.activity)) p.adjust = 0
         remember('diet', JSON.stringify(p))
-        await db.weights.put({ date: local(), kg: p.weight! })
+        await db.weights.put({ ...(await db.weights.get(local())), date: local(), kg: p.weight! })
         const now = me()
         if (now) remember('me', JSON.stringify({ ...now, sex: p.sex, age: p.age, height: p.height, weight: p.weight }))
       }
@@ -284,13 +284,14 @@ export function startDiet(root: HTMLElement) {
     )
   }
 
-  function metabolism(t: ReturnType<typeof targets>, m: ReturnType<typeof measure>) {
+  function metabolism(t: ReturnType<typeof targets>, m: ReturnType<typeof measure>, fat?: number) {
     const need = [m.days < 10 && `完整记录饮食 ${10 - m.days} 天`, m.weights < 6 && `称体重 ${6 - m.weights} 次`, m.span < 14 && `前后至少隔 ${14 - m.span} 天`].filter(Boolean)
     return h(
       'details',
       { className: 'card', id: 'metabolism' },
       h('summary', {}, h('b', {}, `你的代谢：每天约消耗 ${t.use} 千卡`)),
       h('p', {}, `躺着不动约 ${t.rest} 千卡；按公式加上活动，约 ${m.formula} 千卡。`),
+      h('p', {}, fat !== undefined ? `已参考你的体脂率 ${fat}%（最近几次的中间值）。` : '有体脂秤的话，在下面“体重和体脂”里填上体脂率，头几周能估得更贴近你一些。'),
       m.use !== null
         ? h('p', {}, `按你最近 ${m.span} 天吃的和体重变化倒推，实际约 ${m.raw} 千卡。记录越久越可信，现在按 ${Math.round(m.trust * 100)}% 采用你的数据，其余用公式。`)
         : m.odd
@@ -545,10 +546,50 @@ export function startDiet(root: HTMLElement) {
   async function scale(profile: Profile | null, measured: number | null) {
     const weights = await db.weights.orderBy('date').toArray()
     let kg = NaN
+    let fat: number | undefined
+    const kgField = field('今天的体重', '', (n) => (kg = n), '公斤')
+    const fatField = field('体脂率（可选）', '', (n) => (fat = Number.isNaN(n) ? undefined : n), '%')
+    const file = h('input', { type: 'file', accept: 'image/*', hidden: true, ariaLabel: '选择体脂秤截图' })
+    const status = h('p', { className: 'quiet', role: 'status' }, '体脂秤的 App 里截一张图，能自动读出体重和体脂率。图片在手机上识别，不会上传。第一次要下载识别文件（约 4 MB）。')
+    const shot = h('button', { id: 'from-scale', onclick: () => file.click() }, '用体脂秤截图填')
+    file.onchange = async () => {
+      const picture = file.files?.[0]
+      file.value = ''
+      if (!picture) return
+      shot.disabled = true
+      status.className = 'quiet'
+      status.textContent = '正在识别，通常要几秒…'
+      try {
+        const { readScreenshot } = await import('../plan/picture')
+        const known = weights.at(-1)?.kg ?? profile?.weight
+        const found = await readScreenshot(picture, known)
+        const fill = (label: HTMLElement, value: number | null) => {
+          const input = label.querySelector('input')!
+          input.value = value === null ? '' : String(value)
+          input.dispatchEvent(new Event('input'))
+        }
+        if (found.kg === null && found.fat === null) status.textContent = '没有读到体重和体脂率。请换一张能看到这两个数字的截图，或直接填写。'
+        else {
+          fill(kgField, found.kg)
+          fill(fatField, found.fat)
+          const far = found.kg !== null && known !== undefined && Math.abs(found.kg - known) > 0.08 * known
+          const got = found.kg === null ? '只读到了体脂率，体重请自己填。' : found.fat === null ? '只读到了体重。' : '读到了体重和体脂率。'
+          status.textContent = `${got}${found.unsure || far ? '有的数字拿不准，请仔细核对，' : '请核对上面的数字，'}没问题再点“记录”。会记在今天。`
+        }
+        status.className = 'hint'
+      } catch (error) {
+        console.error(error)
+        status.className = 'hint'
+        status.textContent = '图片没有读成。请检查网络再试一次，或直接填写。'
+      }
+      shot.disabled = false
+    }
     const add = async () => {
       if (!(kg >= 30 && kg <= 250)) return note('请检查体重，单位是公斤。')
-      await db.weights.put({ date: local(), kg })
-      if (profile) remember('diet', JSON.stringify({ ...profile, weight: kg }))
+      if (fat !== undefined && !soundFat(fat)) return note('请检查体脂率，一般在 3% 到 60% 之间。不知道可以不填。')
+      const old = await db.weights.get(local())
+      await db.weights.put({ ...old, date: local(), kg, ...(fat !== undefined && { fat }) })
+      if (profile) remember('diet', JSON.stringify({ ...profile, fat: undefined, weight: kg }))
       const now = me()
       if (now) remember('me', JSON.stringify({ ...now, weight: kg }))
       await draw()
@@ -557,16 +598,19 @@ export function startDiet(root: HTMLElement) {
     const advice = change !== null && profile && measured === null ? advise(targets(profile).goal, change, weights.at(-1)!.kg) : null
     const apply = async () => {
       const adjust = Math.max(-300, Math.min(400, profile!.adjust + advice!.step))
-      remember('diet', JSON.stringify({ ...profile, adjust }))
+      remember('diet', JSON.stringify({ ...profile, fat: undefined, adjust }))
       note('已调整每日建议。过一两周再看。')
       await draw()
     }
     return h(
       'details',
       { className: 'card' },
-      h('summary', {}, h('b', {}, '体重和微调')),
-      h('p', {}, weights.length ? `最近：${weights.slice(-5).map((w) => `${Number(w.date.slice(5, 7))}/${Number(w.date.slice(8))} ${w.kg} 公斤`).join('，')}` : '还没有记录。'),
-      h('div', { className: 'tools' }, field('今天的体重', '', (n) => (kg = n), '公斤'), h('button', { onclick: () => void add() }, '记录')),
+      h('summary', {}, h('b', {}, '体重和体脂')),
+      h('p', {}, weights.length ? `最近：${weights.slice(-5).map((w) => `${Number(w.date.slice(5, 7))}/${Number(w.date.slice(8))} ${w.kg} 公斤${w.fat ? `（体脂 ${w.fat}%）` : ''}`).join('，')}` : '还没有记录。'),
+      h('div', { className: 'fields two' }, kgField, profile && fatField),
+      h('div', { className: 'steps' }, profile && shot, h('button', { id: 'weigh', onclick: () => void add() }, '记录')),
+      profile && file,
+      profile && status,
       change === null
         ? h('p', { className: 'quiet' }, '公式只是起点，体重变化才最准。早上空腹称，每周称 3 次以上，连续两周后会告诉你要不要调整。')
         : h('p', {}, `这 7 天比前 7 天${change >= 0 ? '重' : '轻'}了 ${Math.abs(change).toFixed(1)} 公斤。${measured !== null ? '每日建议已经按你的实际消耗自动调整。' : (advice?.text ?? '')}`),
@@ -581,6 +625,7 @@ export function startDiet(root: HTMLElement) {
       h('summary', {}, h('b', {}, '这些数字怎么来的')),
       h('ul', {},
         h('li', {}, `躺着不动约消耗 ${t.rest} 千卡，一天总共约 ${t.use} 千卡。`),
+        profile.fat !== undefined && h('li', {}, '躺着不动的消耗用两个公式各算一半：一个看身高体重，一个看去掉脂肪后的体重。家用体脂秤误差不小，所以不全按体脂率算。'),
         h('li', {}, t.goal === 'cut' ? '减脂：每天最多少吃 500 千卡，也不超过总消耗的五分之一；每周大约减体重的 0.7% 以内。' : t.goal === 'gain' ? '增肌：只多吃约 5%。多吃太多，多出来的主要变成脂肪。' : '保持：吃的和消耗的差不多。'),
         h('li', {}, `蛋白质每天 ${t.proteinRange[0]}–${t.proteinRange[1]} 克都可以，分到三四餐里吃。`),
         h('li', {}, '脂肪约占热量的 25%，剩下的给碳水。碳水和脂肪可以按口味互换，总热量差不多就行。'),

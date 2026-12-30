@@ -112,7 +112,7 @@ export function startMe(root: HTMLElement, open: (view: 'plan' | 'library' | 'di
       if (!m.active || !m.sleep) return say('请选最近的运动量和睡眠。')
       const next = { ...m, age: Math.floor(age!), height, weight } as Me
       remember('me', JSON.stringify(next))
-      if (weight && !next.conditions.includes('eating')) await db.weights.put({ date: local(), kg: weight }).catch(() => undefined)
+      if (weight && !next.conditions.includes('eating')) await db.weights.put({ ...(await db.weights.get(local())), date: local(), kg: weight }).catch(() => undefined)
       tellDiet(next)
       dispatchEvent(new Event('me'))
       done(next)

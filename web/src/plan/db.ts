@@ -105,7 +105,8 @@ class AppDB extends Dexie {
   sessions!: EntityTable<Session, 'id'>
   eaten!: EntityTable<Eaten, 'id'>
   foods!: EntityTable<OwnFood, 'id'>
-  weights!: EntityTable<{ date: string; kg: number }, 'date'>
+  /** `fat` is the share of fat in percent, from a scale that measures it. */
+  weights!: EntityTable<{ date: string; kg: number; fat?: number }, 'date'>
   /** Results of jumps, sprints and runs. */
   /** Endurance that was done. */
   cardio!: EntityTable<{ id?: number; date: string; kind: CardioKind; minutes: number }, 'id'>

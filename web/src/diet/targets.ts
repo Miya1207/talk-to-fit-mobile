@@ -8,6 +8,8 @@ export interface Profile {
   goal: DietGoal
   /** Calories added or taken away after looking at the trend of the weight. */
   adjust: number
+  /** Percent, from a scale. See `bodyFat`. */
+  fat?: number
 }
 export interface Targets {
   kcal: number
@@ -30,9 +32,24 @@ export interface Targets {
 
 const to = (n: number, step: number) => Math.round(n / step) * step
 
-/** Mifflin-St Jeor 1990, resting energy in kcal a day. */
-export const resting = (p: Pick<Profile, 'sex' | 'age' | 'height' | 'weight'>) =>
-  10 * p.weight + 6.25 * p.height - 5 * p.age + (p.sex === 'male' ? 5 : -161)
+/** What a scale can show for a living body, in percent. */
+export const soundFat = (fat: unknown): fat is number => typeof fat === 'number' && fat >= 3 && fat <= 60
+
+/** The share of fat to work with: the middle of the last five readings, since they jump with water and food. Older than two months does not count. */
+export function bodyFat(weights: { date: string; fat?: number }[], today: string) {
+  const some = weights.filter((w) => soundFat(w.fat) && Date.parse(today) - Date.parse(w.date) <= 60 * 86_400_000).sort((a, b) => a.date.localeCompare(b.date)).slice(-5).map((w) => w.fat!).sort((a, b) => a - b)
+  if (!some.length) return undefined
+  return Math.round(((some[(some.length - 1) >> 1] + some[some.length >> 1]) / 2) * 10) / 10
+}
+
+/**
+ * Resting energy in kcal a day: Mifflin-St Jeor 1990 from height and weight. With the share of fat, half of it comes
+ * from the lean mass (Cunningham 1980). Only half, because scales at home can be several points off.
+ */
+export function resting(p: Pick<Profile, 'sex' | 'age' | 'height' | 'weight' | 'fat'>) {
+  const size = 10 * p.weight + 6.25 * p.height - 5 * p.age + (p.sex === 'male' ? 5 : -161)
+  return p.fat === undefined ? size : (size + 500 + 22 * p.weight * (1 - p.fat / 100)) / 2
+}
 
 /** Energy of a kilogram of body weight, the usual rule of thumb. */
 const KG = 7700
@@ -47,6 +64,11 @@ export function targets(p: Profile, measured?: number): Targets {
   if (goal === 'cut' && bmi < 18.5) {
     goal = 'keep'
     notes.push('你的体重已经偏轻，再减对健康不好，所以这里按“保持”计算。如果体重是不知不觉降下来的，建议去看医生。')
+  }
+  // Fat that the body cannot do without, plus room for the error of the scale.
+  if (goal === 'cut' && p.fat !== undefined && p.fat < (p.sex === 'male' ? 8 : 16)) {
+    goal = 'keep'
+    notes.push('按你填的体脂率，已经很低了，再减对健康不好，所以这里按“保持”计算。如果是秤测得不准，可以改掉体脂率。')
   }
   let kcal = use
   if (goal === 'cut') {
@@ -79,7 +101,7 @@ const DAY = 86_400_000
  * Works out how much energy a person uses from what they ate and how their weight went, over up to four weeks:
  * use = eaten - change of the body. With few days the formula counts more, since the scale jumps from day to day.
  */
-export function measure(eaten: { date: string; kcal: number }[], weights: Weighed[], p: Pick<Profile, 'sex' | 'age' | 'height' | 'weight' | 'activity'>, today: string) {
+export function measure(eaten: { date: string; kcal: number }[], weights: Weighed[], p: Pick<Profile, 'sex' | 'age' | 'height' | 'weight' | 'activity' | 'fat'>, today: string) {
   const rest = resting(p)
   const formula = rest * p.activity
   const age = (date: string) => Math.round((Date.parse(today) - Date.parse(date)) / DAY)

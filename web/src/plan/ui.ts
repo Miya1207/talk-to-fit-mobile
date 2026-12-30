@@ -1,3 +1,4 @@
+import { soundFat } from '../diet/targets'
 import { db, type Exercise, type ExerciseLog, type Program, type Session, type SetLog } from './db'
 import { GENTLE, hardOn, loadLimits, SITES, type Limit, type Site } from '../body/pain'
 import { askBody, type Move } from '../body/ui'
@@ -1485,7 +1486,7 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
             for (const key of ['eaten', 'foods', 'weights', 'tests', 'cardio'] as const) {
               if (!data[key]) continue
               await db.table(key).clear()
-              await db.table(key).bulkAdd(data[key])
+              await db.table(key).bulkAdd(key === 'weights' ? data[key].map(({ date, kg, fat }: { date: string; kg: number; fat?: unknown }) => ({ date, kg, ...(soundFat(fat) && { fat }) })) : data[key])
             }
           })
           if (typeof data.diet === 'string' && data.diet) remember('diet', data.diet)

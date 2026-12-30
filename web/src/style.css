@@ -978,6 +978,14 @@ dialog .item {
 .item > :last-child small {
   display: block;
 }
+.fields.two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  margin: 10px 0;
+}
+.fields.two + .steps {
+  margin-bottom: 10px;
+}
 .fields {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
