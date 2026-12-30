@@ -415,12 +415,13 @@ export function startDiet(root: HTMLElement) {
     dialog.append(h('h2', {}, '拍照估算'), pick, body, h('button', { className: 'plain', onclick: () => dialog.close() }, '取消'))
     dialog.addEventListener('close', () => stop.abort())
     const start = () => {
-      const s = service()
+      // Without a service of one's own a photo is of no use here. It goes from the album to the AI app.
+      if (!service()) return byHand()
       body.replaceChildren(
         h('p', {}, '从斜上方拍，把整份食物拍全。旁边放筷子或手，分量会估得准一些。'),
         h('button', { className: 'main', onclick: () => pick.click() }, '拍照或选照片'),
-        h('p', { className: 'quiet' }, s ? '照片会发给你设置的 AI 服务商，不会存在别处。' : '还没有设置自动识别。也能用：把照片发给你常用的 AI App，再把回复贴回来。'),
-        !s ? h('button', { onclick: () => { dialog.close(); aiSettings() } }, '设置自动识别') : '',
+        h('p', { className: 'quiet' }, '照片会发给你设置的 AI 服务商，不会存在别处。'),
+        h('button', { id: 'by-hand', onclick: byHand }, '不用自动识别，自己发给 AI App'),
       )
     }
     pick.onchange = async () => {
@@ -437,9 +438,7 @@ export function startDiet(root: HTMLElement) {
       const url = URL.createObjectURL(small)
       dialog.addEventListener('close', () => URL.revokeObjectURL(url))
       const view = h('img', { src: url, alt: '你选的食物照片' })
-      const s = service()
-      if (s) automatic(small, view, s)
-      else byHand(small, view)
+      automatic(small, view, service()!)
     }
     const automatic = (small: Blob, view: HTMLImageElement, s: Service) => {
       const hint = h('input', { type: 'text', placeholder: '补充说明（可选），比如：少油，米饭吃了一半', ariaLabel: '补充说明', maxLength: 200 })
@@ -460,8 +459,7 @@ export function startDiet(root: HTMLElement) {
       }
       body.replaceChildren(view, hint, go, status)
     }
-    const byHand = (small: Blob, view: HTMLImageElement) => {
-      const file = new File([small], '食物.jpg', { type: 'image/jpeg' })
+    const byHand = () => {
       const paste = h('textarea', { rows: 4, placeholder: '把 AI 的回复粘贴到这里', ariaLabel: 'AI 的回复' })
       const status = h('p', { role: 'alert' })
       const copy = h('button', {}, '复制提问的话')
@@ -477,25 +475,25 @@ export function startDiet(root: HTMLElement) {
       }
       const read = () => {
         try {
-          review(readAnswer(paste.value), view)
+          review(readAnswer(paste.value))
         } catch {
           status.className = 'hint'
           status.textContent = '没有读懂。请把 AI 回复里从 { 到 } 的整段都复制过来。'
         }
       }
-      const share = navigator.canShare?.({ files: [file] }) ? h('button', { onclick: () => void navigator.share({ files: [file] }).catch(() => undefined) }, '把照片分享给 AI App') : null
       body.replaceChildren(
-        view,
-        h('ol', {}, h('li', {}, '点“复制提问的话”。'), h('li', {}, '打开你常用的 AI App，比如豆包、通义千问或 Kimi，发送这张照片，再粘贴刚才的话。'), h('li', {}, '复制它的回复，贴到下面。')),
+        h('p', { className: 'quiet' }, '照片不用传到这里，直接发给你常用的 AI App，再把回复贴回来。'),
+        h('ol', {}, h('li', {}, '用手机相机拍下食物。从斜上方拍全，旁边放筷子或手，分量会估得准一些。'), h('li', {}, '点“复制提问的话”。'), h('li', {}, '打开你常用的 AI App，比如豆包、通义千问或 Kimi，把照片和这段话一起发给它。'), h('li', {}, '复制它的回复，贴到下面。')),
         copy,
-        ...(share ? [share] : []),
         paste,
         status,
         h('button', { className: 'main', id: 'read', onclick: read }, '读取结果'),
+        !service() ? h('button', { className: 'plain', onclick: () => { dialog.close(); aiSettings() } }, '有 AI 密钥？设置自动识别') : '',
       )
     }
-    const review = (guesses: Guess[], view: HTMLImageElement) => {
-      if (!guesses.length) return void body.replaceChildren(view, h('p', { className: 'hint' }, '没有认出食物。换个角度重拍，或者用“搜食物”记录。'), h('button', { onclick: () => pick.click() }, '重新拍'))
+    const review = (guesses: Guess[], view?: HTMLImageElement) => {
+      const top = view ? [view] : []
+      if (!guesses.length) return void body.replaceChildren(...top, h('p', { className: 'hint' }, '没有认出食物。换个角度重拍，或者用“搜食物”记录。'), h('button', { onclick: () => (view ? pick.click() : byHand()) }, '重新拍'))
       let meal = mealNow()
       let items = guesses.map((g) => ({ ...g, per: [g.kcal, g.protein, g.carbs, g.fat].map((n) => (n / g.grams) * 100) as Per100 }))
       const sum = h('p', { className: 'big' })
@@ -532,7 +530,7 @@ export function startDiet(root: HTMLElement) {
       }
       drawRows()
       body.replaceChildren(
-        view,
+        ...top,
         h('p', { className: 'hint' }, '请先改克数，再保存。AI 认食物比较准，估分量不太准：研究里平均差三成左右，大份更容易估少，油也容易漏。'),
         rows,
         sum,
