@@ -6,6 +6,9 @@ import needs from '../src/gear.json'
 import english from '../src/en.json'
 import stepsEn from '../src/steps/en.json'
 import stepsZh from '../src/steps/zh.json'
+import tipsEn from '../src/steps/tips-en.json'
+import tipsOf from '../src/steps/tips-of.json'
+import tipsZh from '../src/steps/tips-zh.json'
 import play from '../src/steps/play.json'
 import { canDo, isThing, THINGS, thingsOf, wordsOf, type Thing } from '../src/gear'
 import { choices, generate, idOf, NAMES, SLOTS, suggestedParts, type Goal, type Level, type Style } from '../src/plan/generate'
@@ -99,4 +102,16 @@ describe('English', () => {
     }
     for (const f of foods) for (const k of [f.zh, f.group, ...f.portions.map((p) => p[0] as string)]) expect(table[k], k).toBeDefined()
   })
+})
+
+it('has tips of four parts in both languages for every exercise', () => {
+  const [zh, en, of] = [tipsZh, tipsEn, tipsOf] as unknown as [Record<string, string[]>, Record<string, string[]>, Record<string, string>]
+  expect(Object.keys(of).sort()).toEqual(Object.keys(stepsZh).sort())
+  for (const kind of new Set(Object.values(of))) {
+    expect([kind, zh[kind].length, en[kind].length]).toEqual([kind, 4, 4])
+    for (const s of zh[kind]) expect(s.length, s).toBeLessThan(125)
+    for (const s of en[kind]) expect(/[\u4e00-\u9fff]/.test(s), s).toBe(false)
+  }
+  expect(zh[of['captains-chair-knee-raise']][0]).toContain('腹横肌')
+  expect(zh[of['dead-bug']][0]).toContain('把气吐完')
 })

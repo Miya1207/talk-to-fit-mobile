@@ -1,7 +1,7 @@
 // Makes the site work without a network. The page itself is asked for first, so updates arrive.
-const SHELL = 'fit3d-shell-1e91f9b4183a'
+const SHELL = 'fit3d-shell-d6e62070f726'
 const DATA = 'fit3d-data-v1'
-const FILES = ["./", "manifest.webmanifest", "icon-192.png", "d/catalog.json", "d/files.json", "assets/en-B5mCnjU3.js", "assets/en-pYcMOPsF.js", "assets/index-6aIvIX1K.js", "assets/index-BQcEI2T6.css", "assets/picture-DOtcHHP8.js", "assets/play-DxaUV5pt.js", "assets/preload-helper-R788qrqa.js", "assets/refs-DUXHhKqm.js", "assets/rolldown-runtime-DUjHZjTj.js", "assets/src-DWDuPnTx.js", "assets/vision_bundle-BMXKTO-m.js", "assets/zh-BOpMrmKX.js"]
+const FILES = ["./", "manifest.webmanifest", "icon-192.png", "d/catalog.json", "d/files.json", "assets/en-CFj0q99A.js", "assets/en-CLn_E8Ku.js", "assets/index-BTiCdU-M.css", "assets/index-DL0boiyO.js", "assets/picture-DOtcHHP8.js", "assets/play-DxaUV5pt.js", "assets/preload-helper-R788qrqa.js", "assets/refs-DUXHhKqm.js", "assets/rolldown-runtime-DUjHZjTj.js", "assets/src-DWDuPnTx.js", "assets/tips-en-5EuuxbKO.js", "assets/tips-of-DfEM5rTM.js", "assets/tips-zh-bEv1eSo8.js", "assets/vision_bundle-BMXKTO-m.js", "assets/zh-hHdvF1pY.js"]
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

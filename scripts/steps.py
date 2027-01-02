@@ -46,3 +46,39 @@ os.makedirs('web/src/steps', exist_ok=True)
 json.dump(zh, open('web/src/steps/zh.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 json.dump(en, open('web/src/steps/en.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 json.dump(refs, open('web/src/steps/refs.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+
+# What makes the exercise work: how to get ready, the detail that matters, what to feel, and the usual mistake.
+# One text for each kind of movement, and tips-map.txt says which kind every block of a.txt to g.txt is.
+tips, key = {}, None
+for name in ('tips-1', 'tips-2', 'tips-3'):
+  for line in open(f'scripts/steps/{name}.txt'):
+    line = line.rstrip('\n')
+    if line.startswith('= '):
+      key = line[2:]
+      assert key not in tips, key
+      tips[key] = []
+    elif line:
+      kind, (z, e) = line[0], line[2:].split(' | ')
+      assert kind == 'pkfx'[len(tips[key])], (key, line)
+      tips[key].append((z, e))
+assert all(len(t) == 4 for t in tips.values()), [k for k, t in tips.items() if len(t) != 4]
+kinds, single = {}, {}
+for line in open('scripts/steps/tips-map.txt'):
+  first, *rest = line.split()
+  if first == '+': single[line.rstrip('\n').split(' ', 2)[2]] = rest[0]
+  else: kinds[first] = rest
+of = {}
+for file in sorted(glob.glob('scripts/steps/[a-g].txt')):
+  heads = [l[2:].rstrip('\n') for l in open(file) if l.startswith('# ')]
+  mine = kinds[os.path.basename(file)[0]]
+  assert len(heads) == len(mine), (file, len(heads), len(mine))
+  for head, kind in zip(heads, mine):
+    for item in head.split('; '):
+      name = re.sub(r'\[.*', '', item)
+      of[catalog[name]] = single.pop(name, kind)
+assert set(of) == set(zh) and not single, single
+assert set(of.values()) == set(tips), set(tips) ^ set(of.values())
+for k, lang in enumerate(('zh', 'en')):
+  json.dump({key: [t[k] for t in list] for key, list in tips.items()}, open(f'web/src/steps/tips-{lang}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+json.dump(of, open('web/src/steps/tips-of.json', 'w'), separators=(',', ':'))
+print(len(tips), 'kinds of tips')

@@ -91,7 +91,7 @@ rtw|双手拿一只轻哑铃，跟着胸口一起转|Hold a light dumbbell and l
 dcd|双手把一只很轻的哑铃托在头后面，不要用它拽头|Hold a very light dumbbell behind the head without pulling the head with it
 handp|用手掌撑地，手在肩膀正下方|Support on the hands, right under the shoulders
 spd|可以用手掌撑地，上面的手拿一只轻哑铃举直，眼睛看着它|You can support on the hand. Hold a light dumbbell straight up in the top hand and look at it
-cap|背靠稳靠垫，小臂放在扶手上做|Do it with the back on the pad and the forearms on the rests
+cap|背靠稳靠垫，小臂放在扶手上。吐完气后腰全程贴紧靠垫，中间塞不进手|Lean on the back pad with the forearms on the rests. Once you have breathed out, keep the lower back on the pad with no gap for a hand
 ch1|固定点调高，从高处拉到对侧膝盖外面|Anchor high and pull down to the outside of the opposite knee
 ch2|固定点调低，从低处拉到对侧肩膀上方|Anchor low and pull up above the opposite shoulder
 ch3|弹力带固定在高处或低处都可以，先从轻的开始|The band can be anchored high or low. Start with a light one

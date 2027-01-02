@@ -20,20 +20,20 @@ z 躺下，腰紧紧贴住地面 / 肩膀和双腿抬离地面一点，手臂往
 e Lie down and press the lower back firmly into the floor / Lift the shoulders and legs slightly and reach the arms overhead / Hold the shape of a shallow boat and breathe normally until the time is up / If the lower back lifts, raise the legs or bend the knees
 # Lying Straight Leg Raise
 @ Flat Bench Lying Leg Raise
-z 躺下，双腿伸直并拢，手放在身体两边 / 腰贴住地面，呼气，把腿抬到接近垂直 / 用 3 秒慢慢放下 / 腰快离开地面就停，再抬起来。做不到就弯一点膝盖
-e Lie down with the legs straight and together, hands at your sides / Press the lower back down, breathe out and raise the legs until almost vertical / Take 3 seconds to lower / Stop just before the lower back lifts and go again. Bend the knees a little if you need to
+z 躺下，双腿伸直并拢，手放在身体两边 / 先慢慢把气吐完，肋骨往下收，腰压紧地面。再呼着气把腿抬到接近垂直 / 用 3 秒慢慢放下，腰一直贴着地面 / 腰快离开地面就停，再抬起来。做不到就弯一点膝盖
+e Lie down with straight legs together, hands at your sides / Breathe out slowly until the air is gone, ribs down, lower back pressed to the floor. Keep breathing out and lift the legs until nearly vertical / Take 3 seconds to lower them with the lower back on the floor / Stop just before the lower back lifts, then raise again. Bend the knees a little if it is too hard
 # Reverse Crunch
 @ Reverse Crunch
-z 躺下，膝盖弯曲抬起来，大腿垂直地面，手放在身体两边 / 呼气，用肚子把屁股卷离地面，膝盖靠近胸口 / 停 1 秒，不要甩腿 / 慢慢放回，腰一节一节贴回地面
-e Lie down with the knees bent and raised, thighs vertical, hands at your sides / Breathe out and use the belly to curl the hips off the floor, knees toward the chest / Hold for 1 second without swinging the legs / Lower slowly, one part of the back at a time
+z 躺下，膝盖弯曲抬起来，大腿垂直地面，手放在身体两边 / 呼气，先卷骨盆，让尾巴骨离开地面，再把屁股卷起来，膝盖靠近胸口 / 停 1 秒，不要甩腿 / 慢慢放回，腰一节一节贴回地面
+e Lie down with the knees bent and the thighs vertical, hands at your sides / Breathe out and curl the pelvis first, tailbone off the floor, then the hips, with the knees coming to the chest / Hold for 1 second without swinging the legs / Lower slowly, one part of the back at a time
 # Bicycle Crunches
 @ Air Bike
 z 躺下，手轻轻放在耳边，肩膀和双腿抬离地面 / 一边膝盖靠近胸口，另一条腿伸直，同时把另一边的肩膀转向这个膝盖 / 换边，像慢慢蹬自行车 / 腰贴住地面，不要用手拽头，慢一点更有效
 e Lie down with the hands lightly by the ears, shoulders and legs off the floor / Bring one knee in and straighten the other leg while turning the opposite shoulder toward the knee / Switch sides, like pedalling slowly / Keep the lower back down, do not pull on the head, and go slowly
 # Dead Bug; Dead Bug Weighted[-,dbw]
 @ Dead Bug
-z 躺下，手臂指向天花板，膝盖弯成 90 度抬起来 / 腰紧紧贴住地面，全程不离开 / 呼气，把一只手往头上放，同时把对侧的腿慢慢伸直 / 快碰到地面时收回来，换另一边 / 腰要离地了，就把幅度做小
-e Lie down with the arms pointing up and the knees raised and bent to 90° / Press the lower back into the floor and keep it there / Breathe out as you lower one arm overhead and straighten the opposite leg slowly / Come back just before they touch the floor and switch sides / If the back wants to lift, make the movement smaller
+z 躺下，手臂指向天花板，膝盖弯成 90 度抬起来 / 鼻子吸气鼓起肚子，再慢慢把气吐完，肋骨往下掉，腰自然贴向地面，全程保持 / 慢慢呼气，把一只手往头上放，同时把对侧的腿慢慢伸直 / 快碰到地面时吸气收回来，重新收紧，换另一边 / 腰要离地了，就把幅度做小
+e Lie down with the arms pointing to the ceiling and the knees up at 90° / Breathe in through the nose to fill the belly, then breathe all the way out. The ribs drop and the lower back settles on the floor. Keep it there / Breathe out slowly as you reach one arm overhead and straighten the opposite leg / Just before they touch the floor, breathe in and come back, tighten again and change sides / Make it smaller if the lower back is about to lift
 # Bodyweight Russian Twist; Dumbbell Russian Twist[-,rtw]
 @ Russian Twist
 z 坐在地上，膝盖弯曲，上身后仰一点，背挺直 / 双手合在胸前，收紧肚子 / 用肚子带着胸口转向一边，不是只动手，同时呼气 / 慢慢转到另一边 / 脚踩地更轻松。腰不舒服就换成帕洛夫推
@@ -64,8 +64,8 @@ z 坐好或跪好，胸口靠稳垫子，把起始角度调到不勉强的位置
 e Sit or kneel with the chest on the pads and set a starting angle that feels easy / Brace the belly and keep the hips fixed / Turn slowly to the other side, breathing out, and hold for 1 second / Turn back slowly. Finish one side, then switch. Stay light and do not swing
 # Front Plank on Elbows; RKC Plank[-,rkc]; Hand Plank[-,handp]
 @ Plank
-z 趴下，手肘撑在肩膀正下方，脚尖着地 / 收紧肚子和屁股，从头到脚成一条直线 / 眼睛看地面，正常呼吸，不要憋气 / 坚持到规定时间。屁股塌下去或翘起来就休息 / 太难就膝盖着地
-e Lie face down, elbows under the shoulders, toes on the floor / Tighten the belly and glutes into a straight line from head to feet / Look at the floor and breathe normally / Hold until the time is up. Rest when the hips sag or rise / If it is too hard, put the knees down
+z 趴下，手肘撑在肩膀正下方，脚尖着地 / 慢慢把气吐完，肋骨往下收，骨盆往后卷一点，夹紧屁股，从头到脚成一条直线 / 眼睛看地面，小口呼吸，不要憋气 / 坚持到规定时间。屁股塌下去或翘起来就休息 / 太难就膝盖着地
+e Lie face down, elbows right below the shoulders, toes on the floor / Breathe out slowly until the air is gone, ribs down, tuck the pelvis a little and squeeze the glutes, one line from head to feet / Look at the floor and keep taking small breaths / Hold for the time you set. Rest when the hips sag or rise / Put the knees down if it is too hard
 # Body Saw
 @ Plank
 z 摆好肘撑平板的姿势，脚尖踩在滑盘或毛巾上 / 收紧肚子和屁股 / 用手肘把身体往后推，脚往后滑一点 / 腰快要塌之前停，再拉回来 / 全程身体成一条直线，正常呼吸
@@ -96,24 +96,24 @@ z 侧躺，手肘或手掌撑在肩膀正下方，上面的腿放在凳子上 / 
 e Lie on your side with the elbow or hand under the shoulder and the top leg on a bench / Press the inner thigh of the top leg into the bench and lift the hips / Keep a straight line with the lower leg free or resting lightly against the bench / Breathe normally for 10–20 seconds, then switch sides / Beginners put the knee on the bench, which is much easier
 # Hanging Knee Raises
 @ Hanging Leg Raise
-z 双手握住单杠，手臂伸直，肩膀稍微用力往下沉 / 收紧肚子，身体不要晃 / 呼气，把膝盖抬到胯以上，最后让骨盆往上卷一点 / 停 1 秒，慢慢放下，不要甩
-e Hang from a bar with straight arms and the shoulders lightly set down / Brace the belly and stop any swing / Breathe out, raise the knees above the hips and curl the pelvis up a little at the end / Hold for 1 second and lower slowly without swinging
+z 双手握住单杠，手臂伸直，肩膀稍微用力往下沉，双腿停在身体稍微前面 / 慢慢把气吐完，肋骨往下收，肚子深处收紧，身体不晃 / 呼气，先把骨盆往上卷，再带着膝盖往胸口走，超过胯的高度 / 停 1 秒，吸气慢慢放下，腰最后才松开，不要甩
+e Hang from the bar with straight arms, pull the shoulders down a little and keep the legs slightly in front / Breathe out slowly until the air is gone, ribs down, tighten deep in the belly, no swinging / Breathe out, curl the pelvis up first and let the knees follow to the chest, higher than the hips / Hold for 1 second, breathe in and lower slowly. The lower back lets go last
 # Hanging Leg Raise
 @ Hanging Leg Raise
-z 双手握住单杠，手臂伸直，肩膀稍微用力往下沉 / 双腿并拢，尽量伸直 / 呼气，把腿抬到和地面平行或更高 / 停 1 秒，用 2–3 秒慢慢放下 / 晃起来就停一下再做，做不到就弯膝盖
-e Hang from a bar with straight arms and the shoulders lightly set down / Keep the legs together and as straight as you can / Breathe out and raise the legs level or higher / Hold for 1 second, then take 2–3 seconds to lower / If you swing, stop and settle. Bend the knees if you need to
+z 双手握住单杠，手臂伸直，肩膀稍微用力往下沉 / 双腿并拢夹紧，慢慢把气吐完，肋骨往下收，肚子深处收紧 / 呼气，先把骨盆往上卷，再把腿带到和地面平行或更高 / 停 1 秒，吸气用 2–3 秒慢慢放下，双腿停在身体稍微前面 / 晃起来就停一下再做，做不到就弯膝盖
+e Hang from the bar with straight arms and pull the shoulders down a little / Squeeze the legs together, breathe out slowly until the air is gone, ribs down, tighten deep in the belly / Breathe out, curl the pelvis up first, then bring the legs level with the floor or higher / Hold for 1 second, breathe in and take 2–3 seconds to lower, stopping slightly in front of the body / Pause if you swing, and bend the knees if it is too hard
 # Toes-to-Bar
 @ Hanging Pike
-z 双手握住单杠，手臂伸直，收紧身体 / 肩膀往下沉，稍微往后拉一点杠 / 呼气，把双腿抬起来，脚尖碰到杠 / 慢慢放下，控制住不要晃 / 先练好悬垂举腿再做
-e Hang from a bar with straight arms and a tight body / Set the shoulders down and press the bar back slightly / Breathe out and raise the legs until the toes touch the bar / Lower slowly and control the swing / Get good at hanging leg raises first
+z 双手握住单杠，手臂伸直，把气吐完，肋骨往下收，收紧身体 / 肩膀往下沉，稍微往后拉一点杠 / 呼气，先卷骨盆，再把双腿抬起来，脚尖碰到杠 / 吸气慢慢放下，控制住不要晃 / 先练好悬垂举腿再做
+e Hang with straight arms, breathe all the way out, ribs down, whole body tight / Pull the shoulders down and the bar slightly back / Breathe out, curl the pelvis first and bring the toes to the bar / Breathe in and lower slowly without swinging / Get good at hanging leg raises first
 # Dip Bar Knee Raise; Captain's Chair Knee Raise[-,cap]
 @ Knee/Hip Raise On Parallel Bars
-z 双手撑在双杠上，手臂伸直，肩膀往下沉 / 收紧肚子，双腿自然垂下 / 呼气，把膝盖抬到胯以上，骨盆往上卷一点 / 停 1 秒，慢慢放下，不要甩
-e Support yourself on the bars with straight arms and the shoulders down / Brace the belly and let the legs hang / Breathe out, raise the knees above the hips and curl the pelvis up a little / Hold for 1 second and lower slowly without swinging
+z 双手撑在双杠上，手臂伸直，肩膀往下沉 / 鼻子吸气鼓起肚子，再慢慢把气吐完，肋骨往下掉，肚子深处收紧，双腿自然垂下 / 呼气，先把骨盆往上卷，再带着膝盖往胸口走，超过胯的高度 / 停 1 秒，吸气慢慢放下，不要甩，腰不要拱起来
+e Support yourself on the bars with straight arms, shoulders down / Breathe in through the nose to fill the belly, then slowly out until the air is gone. The ribs drop, the deep belly tightens, the legs hang / Breathe out, curl the pelvis up first and let the knees follow to the chest, higher than the hips / Hold for 1 second, breathe in and lower slowly without swinging or arching
 # Weighted Parallel Bar Straight Leg Raise
 @ Knee/Hip Raise On Parallel Bars
-z 双脚夹稳一只很轻的哑铃，双手撑在双杠上，肩膀往下沉 / 双腿并拢伸直 / 呼气，把腿抬到和地面平行 / 停 1 秒，慢慢放下 / 先不加重量练熟。哑铃夹不稳就不要做
-e Hold a very light dumbbell firmly between the feet and support yourself on the bars, shoulders down / Legs together and straight / Breathe out and raise the legs level / Hold for 1 second and lower slowly / Learn it without weight first. Do not do it if the dumbbell slips
+z 双脚夹稳一只很轻的哑铃，双手撑在双杠上，肩膀往下沉 / 双腿并拢伸直，慢慢把气吐完，肋骨往下收，肚子深处收紧 / 呼气，先把骨盆往上卷，再把腿抬到和地面平行 / 停 1 秒，吸气慢慢放下，腰不要拱起来 / 先不加重量练熟。哑铃夹不稳就不要做
+e Hold a very light dumbbell firmly between the feet and support yourself on the bars, shoulders down / Straight legs together, breathe out slowly until the air is gone, ribs down, tighten deep in the belly / Breathe out, curl the pelvis up first, then lift the legs level with the floor / Hold for 1 second, breathe in and lower slowly without arching / Learn it without weight first, and do not do it if the dumbbell slips
 # L-Sit Hold Parallel Bars
 @ Knee/Hip Raise On Parallel Bars
 z 双手撑在双杠上，手臂伸直，肩膀往下沉 / 收紧肚子，把双腿伸直抬到和地面平行 / 正常呼吸，坚持到规定时间 / 腿掉下来就先弯膝盖，或一次只伸一条腿

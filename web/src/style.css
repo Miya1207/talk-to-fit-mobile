@@ -301,6 +301,30 @@ main {
   font-size: 18px;
   line-height: 1.45;
 }
+#walk .words p.key {
+  font-size: 16px;
+}
+/* On a small screen the text scrolls, so that the model keeps its place. */
+@media (max-height: 640px) {
+  #walk .words p.key {
+    max-height: 124px;
+    overflow-y: auto;
+  }
+}
+#walk .words p.key b {
+  display: block;
+  color: var(--accent);
+}
+.keys {
+  margin: 0;
+}
+.keys dt {
+  font-weight: 700;
+  margin-top: 10px;
+}
+.keys dd {
+  margin: 2px 0 0;
+}
 #walk .words p.now {
   visibility: visible;
 }
