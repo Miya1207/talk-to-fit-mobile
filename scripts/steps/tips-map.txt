@@ -6,3 +6,95 @@ e crunch situp situp vup hollow legraise revcrunch bicycle deadbug twist crunch 
 f invrow curl facepull ytraise invrow squat squat hinge sidelunge lunge singlesquat chop pushup fly ohtri rollout stretch plank pushup susptuck susptuck climber plank pike slidecurl bridge stretch bulgarian lunge hipflexor sideplank burpee
 g hipmob stretch jointrom shouldermob abstretch abstretch abstretch abstretch hipflexor thoracic thoracic catcamel thoracic hipmob pressup hipflexor ankle ankle stretch legswing balance legswing shouldermob stretch stretch ankle chintuck neck pelvictilt scaproll thoracic wriststretch wriststretch hipmob neck neck heeltoe run run run run hop hike lunge bike bike elliptical stairs rower ski ropes sled sled boxing swim swim swimkick backstroke breast butterfly
 + chairraise Captain's Chair Knee Raise
++ bbsquat Barbell Squat
++ bbsquat Pause Squat
++ bbsquat Barbell Banded Back Squat
++ bbsquat Barbell Box Squats
++ frontsquat Front Squat
++ frontload Dumbbell Front Squat
++ frontload Dumbbell Front Squat (Tempo)
++ frontload Heel Elevated Dumbbell Front Squat
++ frontload Dumbbell Goblet Squat
++ frontload Kettlebell Goblet Squat
++ frontload Dumbbell Sumo Squat
++ ohsquat Dumbbell Overhead Squat
++ sumo Sumo Deadlift
++ dbdeadlift Dumbbell Deadlift
++ dbdeadlift Kettlebell Sumo Deadlift
++ dbdeadlift Bodyweight Deadlift
++ dbdeadlift Trap Bar Deadlift
++ incline Barbell Incline Bench Press
++ incline Barbell High Incline Bench Press
++ decline Decline Barbell Bench Press
++ revbench Reverse-Grip Barbell Bench Press
++ smithbench Smith Machine Bench Press
++ smithbench Smith Machine Close Grip Bench Press
++ smithbench Smith Machine Incline Bench Press
++ smithbench Smith Machine Decline Bench Press
++ floorpress Barbell Floor Press
++ floorpress Floor Press
++ floorpress Kettlebell Floor Press
++ machdip Machine Dips
++ btn Behind-the-Neck Press
++ btn Bradford Press
++ dbohp Standing Dumbbell Overhead Press
++ dbohp Dumbbell Seated Overhead Press
++ dbohp Standing Neutral Grip Dumbbell Overhead Press
++ dbohp Single-Arm Dumbbell Overhead Press
++ dbohp Dumbbell Single Arm Neutral Overhead Press
++ dbohp Standing Alternating Dumbbell Overhead Press
++ dbohp Two Arm Kettlebell Military Press
++ dbohp Kettlebell Seated Overhead Press
++ dbohp Single Arm Kettlebell Military Press to Side
++ dbohp Cable Overhead Press
++ dbohp Band Overhead Press
++ dbohp Arnold Press
++ torso Selectorized Torso Rotation Machine
++ snatch Barbell Snatch
++ snatch Barbell Power Snatch
++ snatch Hang Snatch
++ snatch Barbell Muscle Snatch
++ boxjump Box Jump
++ treadmill Treadmill Run
++ treadmill Incline Treadmill Walk
+! head Dumbbell Decline Bench Press
+! head Dumbbell Decline Chest Fly
+! head Dumbbell Decline Skullcrusher
+! head Decline Crunch
+! head Dumbbell Decline Crunch Behind Head
+! head Decline Sit-Up
+! head Decline Push Up
+! head Stability Ball Feet Elevated Push-Up
+! head Suspension Feet Elevated Push-Up
+! head Suspension Pike
++ smithsquat Smith Machine Squat
++ smithsquat Smith Machine Front Squat
++ zercher Zercher Squat
++ hacksquat Barbell Hack Squat
++ jmpress JM Press
++ tate Tate Press
++ cuban Cuban Press
++ dipraise Dip Bar Knee Raise
++ dipraise Weighted Parallel Bar Straight Leg Raise
++ pogo Pogo Hops
++ pogo Jumping Jack
+! breath Alternating Barbell Forward Lunges
+! load Alternating Barbell Forward Lunges
+! breath Barbell Reverse Lunge
+! load Barbell Reverse Lunge
+! breath Barbell Walking Lunge
+! load Barbell Walking Lunge
+! breath Barbell Split Squat
+! load Barbell Split Squat
+! breath Barbell Bulgarian Split Squat
+! load Barbell Bulgarian Split Squat
+! breath Barbell Step Up Knee Drive
+! load Barbell Step Up Knee Drive
+! breath Barbell Front Rack Step Up Knee Drive
+! load Barbell Front Rack Step Up Knee Drive
+! breath Single-Leg Barbell Squat (Low Box)
+! load Single-Leg Barbell Squat (Low Box)
+! breath Good Mornings
+! load Good Mornings
+! breath Weighted Pull Ups
++ closebench Barbell Close Grip Bench Press

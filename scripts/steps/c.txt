@@ -128,20 +128,20 @@ z {h} / 身体直立，膝盖快速弯一点点，脚跟不离地 / 马上用力
 e {h} / Stay upright and dip the knees quickly, heels down / Drive the legs straight right away and use that to press the weight overhead, breathing out / Finish with straight arms, weight above the head, steady / Lower to the shoulders and bend the knees a little to absorb it
 # Selectorized Overhead Press Machine; Machine Plate Loaded Front Military Press
 @ Machine Shoulder (Military) Press; Leverage Shoulder Press
-z 调好座椅，让把手和肩膀差不多高，背靠紧 / 双手握把手，手肘在手腕下面，肩膀往下沉 / 往上推到手臂快伸直，同时呼气 / 用 2–3 秒慢慢放回肩膀高度，不要让配重砸下去
-e Set the seat so the handles are about shoulder height, back on the pad / Hold the handles with the elbows under the wrists and the shoulders down / Press up until the arms are almost straight, breathing out / Take 2–3 seconds back to shoulder height without dropping the weight
+z 调好座椅，让把手和肩膀差不多高，背靠紧 / 双手握把手，手肘在手腕下面，收紧肚子 / 往上推到手臂快伸直，同时呼气 / 用 2–3 秒慢慢放回肩膀高度，不要让配重砸下去
+e Set the seat so the handles are about shoulder height, back on the pad / Hold the handles with the elbows under the wrists and the belly tight / Press up until the arms are almost straight, breathing out / Take 2–3 seconds back to shoulder height without dropping the weight
 # Smith Machine Single Arm Shoulder Press Seated Side On
 @ Smith Machine Overhead Shoulder Press
 z 凳子侧着放在杠下面，侧身坐好，一只手握住杠的中间 / 解开挂钩，手在肩膀上方，收紧肚子 / 往上推到手臂快伸直，同时呼气 / 慢慢放回肩膀高度，身体不要歪 / 做完挂好杠，换另一边
 e Put the bench sideways under the bar, sit side-on and hold the middle of the bar with one hand / Unhook it above the shoulder and brace the belly / Press up until the arm is almost straight, breathing out / Lower slowly to shoulder height without leaning / Hook the bar, then switch sides
 # Dumbbell Lateral Raise[lrd]; Dumbbell Seated Lateral Raises[lrd,seat]; Dumbbell Seated Full Lateral Raise[lrd,seat,fullr]; Band Lateral Raise[lrb]; Band Single Arm Lateral Raise[lrb,one]; Cable Low Single Arm Lateral Raise[lrc,one]; Leaning Single Arm Dumbbell Lateral Raise[db1,lean,one]; Leaning Cable Lateral Raise[lrc,lean,one]
 @ Side Lateral Raise; Seated Side Lateral Raise; Lateral Raise - With Bands; Standing Low-Pulley Deltoid Raise
-z {h} / 肩膀往下沉，手肘稍微弯，手臂在身体稍微靠前一点 / 手臂往两边抬起来，像要把手伸到远处，同时呼气 / 抬到和肩膀一样高就停，不要耸肩，也不要晃身体 / 用 2–3 秒慢慢放下
-e {h} / Shoulders down, elbows slightly bent, arms a little in front of the body / Raise out to the side as if reaching far away, breathing out / Stop at shoulder height without shrugging or swinging / Take 2–3 seconds to lower
+z {h} / 脖子放松，手肘稍微弯，手臂在身体稍微靠前一点 / 手臂往两边抬起来，像要把手伸到远处，同时呼气 / 抬到和肩膀一样高就停，不要耸肩，也不要晃身体 / 用 2–3 秒慢慢放下
+e {h} / Neck relaxed, elbows slightly bent, arms a little in front of the body / Raise out to the side as if reaching far away, breathing out / Stop at shoulder height without shrugging or swinging / Take 2–3 seconds to lower
 # Machine Lateral Raise
 @ Side Lateral Raise
-z 坐好，手臂外侧贴住垫子，手肘弯曲 / 肩膀往下沉，对准机器的转轴 / 用手肘把垫子往两边推起来，同时呼气 / 抬到和肩膀一样高停 1 秒 / 慢慢放下，不要让配重砸下去
-e Sit with the outside of the arms on the pads and the elbows bent / Keep the shoulders down and in line with the pivots / Push the pads out and up with the elbows, breathing out / Hold for 1 second at shoulder height / Lower slowly without dropping the stack
+z 坐好，手臂外侧贴住垫子，手肘弯曲 / 脖子放松，肩膀对准机器的转轴 / 用手肘把垫子往两边推起来，同时呼气 / 抬到和肩膀一样高停 1 秒 / 慢慢放下，不要让配重砸下去
+e Sit with the outside of the arms on the pads and the elbows bent / Keep the neck relaxed and the shoulders in line with the pivots / Push the pads out and up with the elbows, breathing out / Hold for 1 second at shoulder height / Lower slowly without dropping the stack
 # Lying Single Arm Lateral Raise
 @ Lying One-Arm Lateral Raise
 z 侧躺在平凳上，上面的手拿一只轻哑铃，放在身体前面 / 手肘稍微弯，角度不变 / 手臂慢慢往上抬，到快垂直就停，同时呼气 / 慢慢放下。做完一边再换边

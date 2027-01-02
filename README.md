@@ -31,7 +31,7 @@
 - 收藏常练的动作：自己规划时直接从收藏里多选，自动生成的计划也优先用
 - 看图勾选手边有的器材（可选），计划只用这些器材和徒手动作；也可以直接选健身房、只有哑铃或徒手
 - 动作库可以按肌肉、按 50 种器械筛选，搜索框能搜动作和器械的中英文名字
-- 每个动作都有中英文步骤，另有“做对的关键”：发力前怎么呼吸和收紧、最关键的细节、哪里该有感觉、常见错误怎么改。可以从步骤直接跳到对应的 3D 错误示范
+- 每个动作都有中英文步骤，另有“做对的关键”：发力前怎么准备、最关键的细节、哪里该有感觉、常见错误怎么改，都写成短句，生词有解释。危险的地方单独标出来；填过高血压、骨质疏松、旧伤等情况，会先看到和自己有关的提醒。可以从步骤直接跳到对应的 3D 错误示范
 - 默认中文，可以在“说明”和“我的”页切换成英文
 - 五种分法都按同样的标准检查：每周次数、组数、单次上限、休息间隔和核心
 - 建议哪天练、哪天休息；练前问睡眠、酸痛和精神，状态差就少排几组；根据训练记录估计恢复速度
@@ -78,7 +78,7 @@ npm run site   # 构建到 docs/，GitHub Pages 从这里发布
 
 - 3D 动作、人体模型和播放器：[talktofit-3d-exercises](https://github.com/cihataykas/talktofit-3d-exercises)（MIT，© Mustafa Cihat Aykaş）。本项目是非官方的修改版。
 - 健身器械模型：[gym3d](https://github.com/devteamdrew/gym3d)（MIT）
-- “做对的关键”参考了 ATHLEAN-X、Squat University、Bret Contreras、Jeremy Ethier 等教练和物理治疗师的公开教学，文字是本项目自己写的，在 `scripts/steps/tips-*.txt`。
+- “做对的关键”参考了 Jeff Nippard、ATHLEAN-X、Squat University、Bret Contreras、Jeremy Ethier 等教练和物理治疗师的公开教学，文字是本项目自己写的，在 `scripts/steps/tips-*.txt`；安全提醒在 `hazards.txt`，医学依据列在网页的“依据”页。没有教练或医生审核过。
 - 动作步骤的参考：[free-exercise-db](https://github.com/yuhonas/free-exercise-db)（Unlicense，公共领域）。文字是本项目自己写的，没有请教练审核。
 - 训练周期、渐进加重和训练顺序的逻辑：[workout-tracker](https://github.com/Basartemiz/workout-tracker)（MIT，© Basartemiz）
 - 食物营养数据：Food nutrition data from [TempoLife](https://tempolife.app)（CC-BY-4.0），只用了其中美国农业部 SR Legacy 的 137 种，加了中文名和常见份量

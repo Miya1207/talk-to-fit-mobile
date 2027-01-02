@@ -1,0 +1,10 @@
+breath|pressure,highpressure,heart,eyes|有高血压、心脏病、青光眼或眼底病变：不要憋气，用力时慢慢呼气，用能做 10 次以上的重量。没控制好，先看医生|High blood pressure, heart disease, glaucoma or retina problems: never hold your breath, breathe out slowly with the effort, and use a weight you can lift 10 times or more. If it is not under control, see a doctor first
+head|eyes,pressure,highpressure|头会比心脏低，眼压和血压会上升。有青光眼、眼底病变或没控制好的高血压：不要做|The head goes below the heart, which raises eye and blood pressure. Glaucoma, retina problems or uncontrolled high blood pressure: do not do it
+flex|bones|会弯腰或扭腰。有骨质疏松：不要做，脊椎骨可能被压伤。有椎间盘突出，或弯腰时腿发麻：先问医生|It bends or twists the spine. Osteoporosis: do not do it, a vertebra can break. A slipped disc, or legs that tingle when you bend: ask a doctor first
+load|bones|重量会压到脊柱。有骨质疏松或脊椎骨折过：先问医生，不要自己从地上拉重的|The weight loads the spine. Osteoporosis or an old spine fracture: ask a doctor first, and do not pull heavy weights from the floor on your own
+jump|bones,pregnant|落地冲击大。有骨质疏松、怀孕或刚生完，或膝盖、脚踝正在疼：先不要跳|Landing hits hard. Osteoporosis, pregnancy or a recent birth, or knees and ankles that hurt now: no jumping yet
+belly|pregnant|肚子里的压力大。刚生完，或用力时肚子中间鼓起一条：先不要做。有疝气：先问医生|The pressure in the belly is high. After a recent birth, or if a ridge bulges along the middle of the belly: not yet. With a hernia: ask a doctor first
+supine|pregnant|要躺着或趴着做。怀孕中后期：不要长时间平躺，也不要趴着|You lie on your back or belly. In the later months of pregnancy, do not lie flat for long or on the belly
+fall|bones,pregnant|容易失去平衡。骨质疏松、怀孕或走路不稳：一定扶着东西做|It is easy to lose balance. Osteoporosis, pregnancy or an unsteady walk: always hold on to something
+cardio|heart,pressure,highpressure|有心脏病或高血压：用能说话的强度，不冲刺。练完慢慢走 5 分钟再停|Heart disease or high blood pressure: stay at a pace where you can talk, and do not sprint. Walk slowly for 5 minutes before you stop
+water||下水前不要连续大口喘气，也不要比谁憋得久，可能会在水里直接昏过去。要有救生员或同伴看着|Never take a series of deep breaths before you go under, and never compete in holding your breath: you can pass out in the water without warning. Swim only where a lifeguard or a partner is watching

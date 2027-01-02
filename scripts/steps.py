@@ -49,23 +49,38 @@ json.dump(refs, open('web/src/steps/refs.json', 'w'), ensure_ascii=False, separa
 
 # What makes the exercise work: how to get ready, the detail that matters, what to feel, and the usual mistake.
 # One text for each kind of movement, and tips-map.txt says which kind every block of a.txt to g.txt is.
-tips, key = {}, None
+# A heading `= kind !tag,tag` names the shared warnings of hazards.txt and the joints that it loads.
+# The lines are p(repare), k(ey), f(eel), x (mistake > cure) and sometimes d(anger). ` / ` parts the short points.
+JOINTS = {'neck', 'shoulder', 'elbow', 'wrist', 'lowback', 'hip', 'knee', 'ankle'}
+hazards = [l.rstrip('\n').split('|') for l in open('scripts/steps/hazards.txt')]
+assert all(len(h) == 4 for h in hazards)
+words = [l.rstrip('\n').split('|') for l in open('scripts/steps/words.txt')]
+assert all(len(w) == 4 for w in words)
+tips, tags, key = {}, {}, None
 for name in ('tips-1', 'tips-2', 'tips-3'):
   for line in open(f'scripts/steps/{name}.txt'):
     line = line.rstrip('\n')
     if line.startswith('= '):
-      key = line[2:]
+      key, _, t = line[2:].partition(' !')
       assert key not in tips, key
-      tips[key] = []
+      tips[key], tags[key] = ({}, {}), t.split(',') if t else []
+      assert set(tags[key]) <= JOINTS | {h[0] for h in hazards}, (key, t)
     elif line:
-      kind, (z, e) = line[0], line[2:].split(' | ')
-      assert kind == 'pkfx'[len(tips[key])], (key, line)
-      tips[key].append((z, e))
-assert all(len(t) == 4 for t in tips.values()), [k for k, t in tips.items() if len(t) != 4]
-kinds, single = {}, {}
+      kind, both = line[0], line[2:].split(' | ')
+      assert len(both) == 2 and kind == 'pkfxd'[len(tips[key][0])], (key, line)
+      parts_of = [[p.strip() for p in t.split(' / ')] for t in both]
+      assert len(parts_of[0]) == len(parts_of[1]), (key, line)
+      for out, list in zip(tips[key], parts_of):
+        if kind == 'x':
+          list = [p.split(' > ') for p in list]
+          assert all(len(p) == 2 for p in list), (key, line)
+        out[kind] = [q for q in re.split(r'。|(?<=[a-z])\. (?=[A-Z])', list[0].rstrip('.')) if q] if kind == 'd' else list
+assert all(set('pkfx') <= set(t[0]) for t in tips.values())
+kinds, single, added = {}, {}, {}
 for line in open('scripts/steps/tips-map.txt'):
   first, *rest = line.split()
-  if first == '+': single[line.rstrip('\n').split(' ', 2)[2]] = rest[0]
+  if first == '!': added.setdefault(catalog[line.rstrip('\n').split(' ', 2)[2]], []).append(rest[0])
+  elif first == '+': single[line.rstrip('\n').split(' ', 2)[2]] = rest[0]
   else: kinds[first] = rest
 of = {}
 for file in sorted(glob.glob('scripts/steps/[a-g].txt')):
@@ -79,6 +94,7 @@ for file in sorted(glob.glob('scripts/steps/[a-g].txt')):
 assert set(of) == set(zh) and not single, single
 assert set(of.values()) == set(tips), set(tips) ^ set(of.values())
 for k, lang in enumerate(('zh', 'en')):
-  json.dump({key: [t[k] for t in list] for key, list in tips.items()}, open(f'web/src/steps/tips-{lang}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
-json.dump(of, open('web/src/steps/tips-of.json', 'w'), separators=(',', ':'))
+  out = {'kinds': {key: t[k] for key, t in tips.items()}, 'hazards': {h[0]: h[2 + k] for h in hazards}, 'words': [[w[2 * k], w[2 * k + 1]] for w in words]}
+  json.dump(out, open(f'web/src/steps/tips-{lang}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+json.dump({'of': of, 'tags': tags, 'added': added, 'who': {h[0]: h[1].split(',') if h[1] else [] for h in hazards}}, open('web/src/steps/tips-of.json', 'w'), separators=(',', ':'))
 print(len(tips), 'kinds of tips')

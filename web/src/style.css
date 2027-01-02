@@ -295,38 +295,108 @@ main {
 #walk .words {
   display: grid;
 }
-#walk .words p {
+#walk .step {
   grid-area: 1 / 1;
   visibility: hidden;
   font-size: 18px;
   line-height: 1.45;
 }
-#walk .words p.key {
-  font-size: 16px;
+/* Long lists scroll, so that the model keeps its place. */
+#walk .step.key {
+  font-size: 15px;
+  max-height: clamp(112px, 23dvh, 190px);
+  overflow-y: auto;
 }
-/* On a small screen the text scrolls, so that the model keeps its place. */
-@media (max-height: 640px) {
-  #walk .words p.key {
-    max-height: 124px;
-    overflow-y: auto;
-  }
+#walk .step.more {
+  mask-image: linear-gradient(#000 calc(100% - 36px), transparent);
 }
-#walk .words p.key b {
+#walk .step .label {
   display: block;
   color: var(--accent);
+}
+#walk .step.now {
+  visibility: visible;
+}
+#walk .step ul,
+.keys ul,
+.danger ul {
+  margin: 0;
+  padding-left: 18px;
+}
+#walk .step li,
+.keys li,
+.danger li {
+  margin-top: 3px;
+}
+.fix {
+  list-style: none;
+}
+#walk .step ul.fix,
+.keys ul.fix {
+  padding: 0;
+}
+.fix span,
+.fix b {
+  display: block;
+  padding-left: 20px;
+  text-indent: -20px;
+  font-weight: 400;
+}
+.fix span::before,
+.fix b::before {
+  display: inline-block;
+  width: 20px;
+  text-indent: 0;
+  font-weight: 700;
+}
+.fix span {
+  color: var(--quiet);
+}
+.fix span::before {
+  content: '✕' / '';
+  color: var(--accent);
+}
+.fix b::before {
+  content: '✓' / '';
+  color: var(--good);
 }
 .keys {
   margin: 0;
 }
 .keys dt {
   font-weight: 700;
-  margin-top: 10px;
+  margin-top: 12px;
 }
 .keys dd {
   margin: 2px 0 0;
 }
-#walk .words p.now {
-  visibility: visible;
+section.danger {
+  border: 2px solid var(--accent);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+section.danger > b {
+  color: var(--accent);
+}
+details.words {
+  margin: 12px 0 0;
+}
+details.words summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  color: var(--accent);
+  cursor: pointer;
+}
+details.words dl {
+  margin: 0;
+}
+details.words dt {
+  font-weight: 700;
+  margin-top: 8px;
+}
+details.words dd {
+  margin: 2px 0 0;
 }
 #walk .turns {
   display: grid;
@@ -1736,4 +1806,8 @@ h2 .star {
   color: var(--accent);
   font-size: inherit;
   text-decoration: underline;
+}
+#steps > ul {
+  margin: 0;
+  padding-left: 18px;
 }

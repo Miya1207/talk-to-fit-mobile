@@ -12,7 +12,8 @@ import tipsZh from '../src/steps/tips-zh.json'
 import play from '../src/steps/play.json'
 import { canDo, isThing, THINGS, thingsOf, wordsOf, type Thing } from '../src/gear'
 import { choices, generate, idOf, NAMES, SLOTS, suggestedParts, type Goal, type Level, type Style } from '../src/plan/generate'
-import { hardOn } from '../src/body/pain'
+import { hardOn, SITES } from '../src/body/pain'
+import { CONDITIONS } from '../src/me/rules'
 import { keyOf, texts } from '../i18n-plugin.ts'
 
 const entries = new Map(catalog.map((e) => [e.name, { id: e.id, name: e.name, muscles: e.muscles.map((m) => ({ english: m.name, share: m.share })) }]))
@@ -104,14 +105,31 @@ describe('English', () => {
   })
 })
 
-it('has tips of four parts in both languages for every exercise', () => {
-  const [zh, en, of] = [tipsZh, tipsEn, tipsOf] as unknown as [Record<string, string[]>, Record<string, string[]>, Record<string, string>]
+it('has short tips in both languages for every exercise, and warnings that fit the conditions', () => {
+  type Tips = { p: string[]; k: string[]; f: string[]; x: string[][]; d?: string[] }
+  type All = { kinds: Record<string, Tips>; hazards: Record<string, string>; words: string[][] }
+  const [zh, en] = [tipsZh, tipsEn] as unknown as All[]
+  const { of, tags, who } = tipsOf as unknown as { of: Record<string, string>; tags: Record<string, string[]>; who: Record<string, string[]> }
   expect(Object.keys(of).sort()).toEqual(Object.keys(stepsZh).sort())
   for (const kind of new Set(Object.values(of))) {
-    expect([kind, zh[kind].length, en[kind].length]).toEqual([kind, 4, 4])
-    for (const s of zh[kind]) expect(s.length, s).toBeLessThan(125)
-    for (const s of en[kind]) expect(/[\u4e00-\u9fff]/.test(s), s).toBe(false)
+    const [z, e] = [zh.kinds[kind], en.kinds[kind]]
+    for (const part of ['p', 'k', 'f', 'x'] as const) {
+      expect([kind, part, z[part].length]).toEqual([kind, part, e[part].length])
+      expect(z[part].length, kind).toBeGreaterThan(0)
+      expect(z[part].length, kind).toBeLessThan(5)
+      for (const s of z[part].flat()) expect(s.length, s).toBeLessThan(43)
+    }
+    expect(JSON.stringify(e)).not.toMatch(/[\u4e00-\u9fff]/)
+    expect(!z.d).toBe(!e.d)
+    for (const s of z.d ?? []) expect(s.length, s).toBeLessThan(50)
+    for (const t of tags[kind]) expect(t in SITES || t in zh.hazards, t).toBe(true)
   }
-  expect(zh[of['captains-chair-knee-raise']][0]).toContain('腹横肌')
-  expect(zh[of['dead-bug']][0]).toContain('把气吐完')
+  for (const list of Object.values(who)) for (const c of list) expect(c in CONDITIONS, c).toBe(true)
+  const at = (id: string) => zh.kinds[of[id]]
+  expect(at('captains-chair-knee-raise').p.join()).toContain('腹横肌')
+  expect(at('dead-bug').p.join()).toContain('把气吐完')
+  // Nobody may lie under a barbell without having read this.
+  for (const id of ['barbell-bench-press', 'barbell-incline-bench-press', 'decline-barbell-bench-press', 'smith-machine-bench-press']) expect(at(id).d!.join(), id).toMatch(/保险杠|保护|挡块/)
+  for (const id of ['barbell-squat', 'barbell-deadlift', 'barbell-bench-press']) expect(tags[of[id]], id).toContain('breath')
+  for (const id of ['russian-twist', 'dumbbell-russian-twist', 'crunches', 'barbell-spinal-jefferson-curl']) if (id in of) expect(tags[of[id]], id).toContain('flex')
 })
