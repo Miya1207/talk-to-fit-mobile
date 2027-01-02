@@ -117,13 +117,19 @@ export async function findOrCreateSession(program: Program, week: number, dayInd
   return freshSession(program, week, dayIndex, english, methods)
 }
 
+/** The day that the plan begins with. Not the first one when that was just trained with the plan before. */
+export const startOf = (program: Pick<Program, 'from' | 'days'>) => {
+  const day = program.from?.day ?? 0
+  return Number.isInteger(day) && day > 0 && day < program.days.length ? day : 0
+}
+
 /** The workout after the furthest finished one, or null at the end. Skipped days stay skipped. */
 export function nextWorkout(program: Program, sessions: Session[]) {
   const workouts = Array.from({ length: program.weeks * program.days.length }, (_, i) => ({
     week: Math.floor(i / program.days.length) + 1,
     dayIndex: i % program.days.length,
   }))
-  let last = -1
+  let last = startOf(program) - 1
   workouts.forEach((w, i) => {
     if (sessions.some((s) => s.week === w.week && s.dayIndex === w.dayIndex && s.finished)) last = i
   })

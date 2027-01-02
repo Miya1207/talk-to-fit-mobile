@@ -6,13 +6,13 @@ import { aiPlan, aiSettings } from '../coach/ui'
 import { me } from '../me/ui'
 import { loadMe, rulesFor } from '../me/rules'
 import { loadTaken, SUPPLEMENTS, type Supplement } from '../diet/supplements'
-import { clashes, between, agenda, dateOf, layout, local, nextDay, plus, pace, tired, verdict, type Check, type Pace } from './recovery'
+import { carryOn, clashes, between, agenda, dateOf, layout, local, nextDay, plus, pace, tired, verdict, type Check, type Pace } from './recovery'
 import { aim, choices, FOCUS, generate, GOALS, titleOf, hasFor, idOf, NAMES, isSport, SPORT, sportDays, SPORTS, SURE, minutes, PARTS, shape, SLOTS, STYLES, suggestedParts, type Focus, type Gear, type Goal, type Level, type Part, type Style, type Wish } from './generate'
 import type { Sport } from './sports'
 import { bestSet, estimated1RM, setsForWeek } from './progression'
 import { coverage, ENOUGH, GROUPS, POWER, weekly, type Group } from './volume'
 import { addDrop, adjust, breakAfter, canDrop, goalOf, hasDrop, lighter, pair, partner, plainSets, simple } from './methods'
-import { amount, findOrCreateSession, freshSession, isBodyweight, KNOWN, logFor, nextWorkout, pastOf, prescribe, spare } from './training'
+import { startOf, amount, findOrCreateSession, freshSession, isBodyweight, KNOWN, logFor, nextWorkout, pastOf, prescribe, spare } from './training'
 import { canDo, FIRST, isThing, needText, thingsOf, tiles, type Thing } from '../gear'
 import { lang, locale, savedNames } from '../i18n'
 import { STEPS } from '../steps'
@@ -126,6 +126,15 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
       return form()
     }
     const sessions = await db.sessions.where({ programId: program.id }).toArray()
+    if (!program.from && !sessions.some((s) => s.finished || doneSets(s))) {
+      const chosen = wish.weekdays.length === program.days.length && wish.weekdays.every((d) => program.weekdays?.includes(d))
+      const on = carryOn(program, every, find, program.own && !loose(program) ? 'fixed' : chosen && !program.own ? 'chosen' : 'free')
+      if (on) {
+        Object.assign(program, on)
+        if (program.cardio) Object.assign(program, { cardio: withCardio(program).cardio })
+        await db.programs.put(program)
+      }
+    }
     const open = sessions.filter((s) => !s.finished && s.exercises.some((e) => e.sets.some((x) => x.done))).at(-1)
     const next = open ?? nextWorkout(program, sessions)
     const finished = sessions.filter((s) => s.finished)
@@ -153,10 +162,12 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
             'section',
             { className: 'next' },
             h('p', {}, open ? '训练进行中' : wait ? `${trained ? '今天练完了，' : '今天休息，'}下次 ${dayName(when.day, now)}` : '今天练'),
-            h('h2', {}, today.name),
+            h('h2', {}, `第 ${next.dayIndex + 1} 天　${today.name}`),
             h('p', {}, `${today.exercises.length} 个动作，约 ${minutes(today.exercises, (e) => setsForWeek(e, next.week, program.weeks))} 分钟`),
             wait && h('p', { className: 'told' }, when.waiting.length ? `${when.waiting.map((g) => GROUPS[g].label).join('、')}还在恢复，等到那天再练更好。` : trained ? '接下来好好吃饭，睡够觉。' : '休息日可以散散步、拉伸，睡够觉，蛋白质照常吃。'),
+            startOf(program) > 0 && !finished.length && !open && h('p', { className: 'told' }, `换计划之前刚练过差不多的，所以接着从第 ${next.dayIndex + 1} 天开始。`),
             h('button', { id: 'start', className: wait ? '' : 'main', onclick: () => void train(program, next.week, next.dayIndex) }, open ? '继续训练' : wait ? '今天就想练' : '开始训练'),
+            startOf(program) > 0 && !finished.length && !open && h('button', { id: 'from-first', onclick: () => void fromFirst(program) }, '还是从第 1 天开始'),
           )
         : h('button', { className: 'main', onclick: () => form() }, '制定下一个计划'),
       ...limits().map((l) => painCard(program, l, now)),
@@ -182,6 +193,21 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
       h('button', { className: 'plain', onclick: () => aiSettings() }, 'AI 设置'),
       backup(),
     )
+  }
+
+  /** Older plans do not say it, but those began on the day they were made. */
+  const loose = (p: Program) => p.loose ?? p.weekdays?.[0] === new Date(p.createdAt).getDay()
+
+  /** The plan begins with its first day after all, today. */
+  async function fromFirst(program: Program) {
+    program.from = { day: 0, date: '' }
+    if (program.weekdays && (!program.own || loose(program))) {
+      const turn = new Date().getDay() - program.weekdays[0] + 7
+      program.weekdays = program.weekdays.map((w) => (w + turn) % 7)
+      if (program.cardio) program.cardio = withCardio(program).cardio
+    }
+    await db.programs.put(program)
+    await home()
   }
 
   /** A tap on a day: say what was trained, or put a workout on the day it belongs to. */
@@ -246,7 +272,7 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
     const cells = week.map((d) => {
       const weekday = new Date(`${d}T12:00`).getDay()
       const there = trained(d)
-      const slot = d >= made && program.weekdays?.includes(weekday)
+      const slot = (d >= made || (startOf(program) > 0 && d >= program.from!.date)) && program.weekdays?.includes(weekday)
       if (slot) owed++
       owed -= there.length
       const lines: string[] = []
@@ -918,7 +944,7 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
       // A new plan begins with the next day that comes. One that goes on keeps its beginning.
       const start = (from?.own && from.days.length === days.length ? from.weekdays?.[0] : undefined) ?? new Date().getDay()
       const order = fixed ? [...weekdays.keys()].sort((a, b) => ((weekdays[a] - start + 7) % 7) - ((weekdays[b] - start + 7) % 7)) : [...weekdays.keys()]
-      return withCardio({ name: `我的计划 · 每周 ${days.length} 天`, weeks, days: order.map((i) => list[i]), weekdays: order.map((i) => weekdays[i]), goal, level: r.level ?? wish.level, sleep: me()?.sleep ?? wish.sleep, careful: r.careful, own: true, status: 'active', createdAt: new Date().toISOString() })
+      return withCardio({ name: `我的计划 · 每周 ${days.length} 天`, weeks, days: order.map((i) => list[i]), weekdays: order.map((i) => weekdays[i]), goal, level: r.level ?? wish.level, sleep: me()?.sleep ?? wish.sleep, careful: r.careful, own: true, loose: !fixed, status: 'active', createdAt: new Date().toISOString() })
     }
     const save = async (days: OwnDay[], weeks: number) => {
       const next = made(days, weeks)
@@ -1588,7 +1614,15 @@ export function startPlanner(entries: Entry[], openExercise: (id: string, mistak
   }
   // The app stayed open over night.
   addEventListener('awake', () => {
-    if (drawn !== local() && !session && root.querySelector('.week .now') && !document.querySelector('dialog[open]')) void home()
+    if (drawn === local()) return
+    const dialog = document.querySelector<HTMLDialogElement>('dialog[open]')
+    if (session) {
+      // A workout of an earlier day is over, also when nobody pressed the button at the end.
+      if (session.finished || local(session.date) === local() || dateOf(session, new Date()) === session.date) return
+      dialog?.close()
+      rest(0)
+      void home()
+    } else if (root.querySelector('.week .now') && !dialog) void home()
   })
   rename().then(home).catch(() => draw(h('h1', {}, '训练计划'), h('p', {}, '这个浏览器不能保存数据，计划功能用不了。请关闭无痕模式，或换用 Safari（苹果）、Chrome（安卓）打开。')))
 }

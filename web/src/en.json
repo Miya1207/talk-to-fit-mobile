@@ -2404,5 +2404,7 @@
 "体脂率只占一半": "Body fat only counts for half",
 "有研究测了 90 名经常运动的年轻人，按去脂体重算的公式，约八成的人误差在一成以内，比常用的几个公式都准。但家用体脂秤本身不准：对比过的 15 种设备里，总误差大多不超过 8 个百分点，最差的有 12.6 个。所以体脂率可以不填；填了也只让它决定一半，另一半仍按身高体重算。各占一半是我们定的，不是论文里的做法。": "In a study of 90 young people who train regularly, a formula based on lean mass was within a tenth for about eight in ten, better than several common formulas. But scales at home are not accurate themselves: among 15 devices that were compared, the total error was mostly no more than 8 points, and 12.6 at worst. So body fat is optional, and it only decides half. The other half still comes from height and weight. This split is our choice and not from a paper.",
 "ten Haaf 和 Weijs 2014": "ten Haaf and Weijs 2014",
-"15 种体脂设备的对比 2022": "Comparison of 15 body fat devices 2022"
+"15 种体脂设备的对比 2022": "Comparison of 15 body fat devices 2022",
+"换计划之前刚练过差不多的，所以接着从第 {0} 天开始。": "You did much the same just before you changed the plan, so it goes on with day {0}.",
+"还是从第 1 天开始": "Start with day 1 anyway"
 }

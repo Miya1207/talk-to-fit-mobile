@@ -33,6 +33,8 @@ export type Program = {
   ai?: boolean
   /** Put together by the person. */
   own?: boolean
+  /** The person did not name the days of the week of their own plan. */
+  loose?: boolean
   /** Parts to bring out. */
   focus?: Focus[]
   level?: 'new' | 'some' | 'much'
@@ -42,6 +44,8 @@ export type Program = {
   /** For people who should stay away from their limit. */
   careful?: boolean
   cardio?: Cardio
+  /** A plan that replaced another one: the days before this one were trained already, the last of them on `date`. */
+  from?: { day: number; date: string }
   createdAt: string
 }
 export type SetLog = {

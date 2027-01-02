@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest'
 import catalog from '../../docs/d/catalog.json'
 import { aim, FOCUS, generate, minutes, SLOTS, STYLES, suggestedParts, type Focus, type Style, type Gear, type Goal, type Level } from '../src/plan/generate'
 import { loadFavs } from '../src/favs'
-import { isBodyweight, spare, target } from '../src/plan/training'
+import { isBodyweight, nextWorkout, spare, target } from '../src/plan/training'
 import type { Session, SetLog } from '../src/plan/db'
-import { agenda, clashes, dateOf, layout, nextDay, pace, plus, restDays, tired, verdict, worse } from '../src/plan/recovery'
+import { agenda, carryOn, clashes, dateOf, layout, nextDay, pace, plus, restDays, tired, verdict, worse } from '../src/plan/recovery'
 import { coverage, ENOUGH, GROUPS, POWER, weekly, type Group } from '../src/plan/volume'
 
 const usual = { time: 90, sleep: 'good', twice: true, weekdays: [] as number[] } as const
@@ -129,6 +129,29 @@ describe('plans', () => {
     expect([...week.values()]).toEqual([1, 2])
     expect([...week.keys()][0] >= '2026-12-30').toBe(true)
     expect([...agenda(p, [], [], find, 2, 'normal', '2026-12-29', '2027-01-03').entries()][0]).toEqual(['2026-12-29', 0])
+  })
+  it('goes on where the last plan stopped when a new one is made', () => {
+    const split = all('ppl', 3)
+    const did = (date: string, dayIndex: number): Session => ({ ...session(date, 8), dayIndex, exercises: split.days[dayIndex].exercises.map((e) => ({ ...e, targetWeight: 40, targetReps: 8, note: '', previous: [], sets: [set(40, 8)] })) })
+    // Tuesday's workout was done, a new plan was made on Wednesday, and Thursday was missed.
+    const p = { ...split, id: 2, weekdays: [3, 5, 0], createdAt: '2026-12-30T18:00:00' }
+    const on = carryOn(p, [did('2026-12-29', 0)], find, 'free')!
+    expect(on).toEqual({ from: { day: 1, date: '2026-12-29' }, weekdays: [2, 4, 6] })
+    const next = { ...p, ...on }
+    expect(nextWorkout(next, [])).toEqual({ week: 1, dayIndex: 1 })
+    expect(nextDay(next, [], 1, find, new Map(), '2026-12-30').day).toBe('2026-12-31')
+    expect(nextDay(next, [], 1, find, new Map(), '2027-01-02').day).toBe('2027-01-02')
+    expect([...agenda(next, [], [did('2026-12-29', 0)], find, 2, 'normal', '2027-01-02', '2027-01-03').values()][0]).toBe(1)
+    // Named days stay, and only the workouts on chosen days trade places.
+    expect(carryOn(p, [did('2026-12-29', 0)], find, 'fixed')!.weekdays).toEqual([3, 5, 0])
+    expect(carryOn(p, [did('2026-12-29', 0)], find, 'chosen')!.weekdays).toEqual([0, 3, 5])
+    // Two days done, other muscles, too long ago, a whole round, and nothing at all.
+    expect(carryOn(p, [did('2026-12-28', 0), did('2026-12-29', 1)], find, 'free')!.from!.day).toBe(2)
+    expect(carryOn(p, [did('2026-12-29', 1)], find, 'free')).toBeNull()
+    expect(carryOn(p, [did('2026-12-20', 0)], find, 'free')).toBeNull()
+    expect(carryOn(p, [did('2026-12-26', 0), did('2026-12-28', 1), did('2026-12-30', 2)], find, 'free')).toBeNull()
+    expect(carryOn(p, [], find, 'free')).toBeNull()
+    expect(nextWorkout({ ...p, from: { day: 99, date: '' } }, [])).toEqual({ week: 1, dayIndex: 0 })
   })
   it('counts a workout on the day it was done', () => {
     const s = session('2026-12-28', 8)

@@ -1,6 +1,6 @@
 import type { Program, Session, SetLog } from './db'
 import { setsForWeek } from './progression'
-import { nextWorkout } from './training'
+import { nextWorkout, startOf } from './training'
 import { credit, GROUPS, weekly, type Group, type Worked } from './volume'
 
 type Find = (id: string) => Worked | undefined
@@ -161,6 +161,43 @@ const onOrAfter = (day: string, weekday: number) => {
   return day
 }
 
+/** Whether a workout trained about the same muscles as a day of a plan. */
+function alike(a: Days[number], b: Days[number], find: Find) {
+  const [x, y] = [a, b].map((d) => ALL.map((group) => weekly([d], group, 'maxSets', find)))
+  const times = (p: number[], q: number[]) => p.reduce((sum, v, i) => sum + v * q[i], 0)
+  return times(x, y) >= 0.75 * Math.sqrt(times(x, x) * times(y, y)) && times(x, y) > 0
+}
+
+/**
+ * A new plan in the middle of a week goes on where the old one stopped: days that were trained in the six days before
+ * it was made are not asked for again. `slots` says what may happen to the days of the week: "free" moves all of them, "chosen"
+ * only changes which workout falls on which, "fixed" leaves them alone.
+ */
+export function carryOn(program: Program, every: Session[], find: Find, slots: 'free' | 'chosen' | 'fixed'): Pick<Program, 'from' | 'weekdays'> | null {
+  const made = local(program.createdAt)
+  const before = every.filter((s) => s.finished && s.programId !== program.id && between(local(s.date), made) >= 0 && between(local(s.date), made) <= 6).sort((a, b) => a.date.localeCompare(b.date))
+  let day = 0
+  let date = ''
+  for (const s of before) {
+    if (day === program.days.length || !alike({ name: '', exercises: s.exercises }, program.days[day], find)) continue
+    day++
+    date = local(s.date)
+  }
+  const n = program.days.length
+  // A whole round is done: the next one begins with the first day anyway.
+  if (!day || day === n) return null
+  const weekday = new Date(`${date}T12:00:00`).getDay()
+  let weekdays = program.weekdays
+  if (weekdays && slots === 'free') {
+    const turn = weekday - weekdays[day - 1] + 7
+    weekdays = weekdays.map((w) => (w + turn) % 7)
+  } else if (weekdays && slots === 'chosen') {
+    const coming = [...weekdays].sort((a, b) => ((a - weekday + 6) % 7) - ((b - weekday + 6) % 7))
+    weekdays = weekdays.map((_, i) => coming[(i - day + n) % n])
+  }
+  return { from: { day, date }, weekdays }
+}
+
 /**
  * The day for the next workout: the planned one, later when its muscles are still tired. A workout that was done late
  * keeps its place in the plan, so the ones after it follow soon instead of waiting for their day in the next week.
@@ -172,7 +209,7 @@ export function nextDay(program: Program, sessions: Session[], dayIndex: number,
   let planned = today
   if (real(weekday)) {
     /** The day that the plan had for the last workout. */
-    let due = ''
+    let due = startOf(program) ? program.from!.date : ''
     for (const d of done) {
       if (!real(d.weekday)) continue
       const made = local(program.createdAt)
