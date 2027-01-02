@@ -1,7 +1,7 @@
 # Bodyweight Squat[bw]; Barbell Squat[back]; Pause Squat[back,pause]; Front Squat[front]; Barbell Banded Back Squat[back,bandb]; Barbell Box Squats[back,box]; Bodyweight Box Squat[bw,box]; Belt Squat[belt]; Dumbbell Squat[dbs]; Dumbbell Sumo Squat[dblow,sumo]; Dumbbell Front Squat[dbsh]; Dumbbell Front Squat (Tempo)[dbsh,tempo]; Heel Elevated Dumbbell Front Squat[dbsh,heel]; Dumbbell Goblet Squat[gob]; Kettlebell Goblet Squat[kbgob]; Dumbbell Overhead Squat[oh,ohd]; Band Squat[band]; Zercher Squat[zer]; Smith Machine Squat[smith]; Smith Machine Front Squat[smithf]
 @ Barbell Squat; Bodyweight Squat; Front Barbell Squat; Goblet Squat; Box Squat; Zercher Squats; Smith Machine Squat; Squats - With Bands
-z {h} / 双脚与肩同宽或略宽，脚尖稍微朝外。吸气，收紧肚子 / 屁股往后往下坐，膝盖和脚尖朝同一个方向，背挺直 / 蹲到大腿接近水平就行。腰开始弯了，说明太低了 / 踩实整个脚掌站起来，同时呼气
-e {h} / Feet at shoulder width or slightly wider, toes turned out a little. Breathe in and brace the belly / Sit back and down with the knees in line with the toes and a straight back / Go down until the thighs are about level. If the lower back rounds, that is too deep / Press through the whole foot to stand up, breathing out
+z {h} / 双脚与肩同宽或略宽，脚尖稍微朝外。先把气吐光，再吸气，绷紧肚子 / 屁股往后往下坐，膝盖和脚尖朝同一个方向，背挺直 / 能蹲到底就蹲到底，至少大腿接近水平。脚跟抬起来或腰开始卷，就停在那之前 / 踩实整个脚掌站起来，同时呼气
+e {h} / Feet at shoulder width or slightly wider, toes turned out a little. Breathe all the way out, then in, and brace the belly / Sit back and down with the knees in line with the toes and a straight back / Go all the way down if you can, at least until the thighs are about level. Stop before the heels lift or the lower back curls / Press through the whole foot to stand up, breathing out
 # Barbell Hack Squat
 @ Barbell Hack Squat
 z 杠铃放在脚后跟后面，双脚与肩同宽 / 背挺直蹲下，双手从身后握住杠铃，手心朝后 / 踩实地面站起来，杠铃贴着腿后面往上走，同时呼气 / 站直后，慢慢蹲下，把杠铃放回地面 / 先用轻的重量，杠铃容易碰到小腿

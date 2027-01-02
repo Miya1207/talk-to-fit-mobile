@@ -32,8 +32,8 @@ z 躺下，手轻轻放在耳边，肩膀和双腿抬离地面 / 一边膝盖靠
 e Lie down with the hands lightly by the ears, shoulders and legs off the floor / Bring one knee in and straighten the other leg while turning the opposite shoulder toward the knee / Switch sides, like pedalling slowly / Keep the lower back down, do not pull on the head, and go slowly
 # Dead Bug; Dead Bug Weighted[-,dbw]
 @ Dead Bug
-z 躺下，手臂指向天花板，膝盖弯成 90 度抬起来 / 鼻子吸气鼓起肚子，再慢慢把气吐完，肋骨往下掉，腰自然贴向地面，全程保持 / 慢慢呼气，把一只手往头上放，同时把对侧的腿慢慢伸直 / 快碰到地面时吸气收回来，重新收紧，换另一边 / 腰要离地了，就把幅度做小
-e Lie down with the arms pointing to the ceiling and the knees up at 90° / Breathe in through the nose to fill the belly, then breathe all the way out. The ribs drop and the lower back settles on the floor. Keep it there / Breathe out slowly as you reach one arm overhead and straighten the opposite leg / Just before they touch the floor, breathe in and come back, tighten again and change sides / Make it smaller if the lower back is about to lift
+z 躺下，手臂指向天花板，膝盖弯成 90 度抬起来 / 先慢慢把气吐光，肋骨往下掉，腰自然贴向地面。再用鼻子吸气鼓起肚子和腰两侧，绷紧，全程保持 / 慢慢呼气，把一只手往头上放，同时把对侧的腿慢慢伸直 / 快碰到地面时吸气收回来，重新收紧，换另一边 / 腰要离地了，就把幅度做小
+e Lie down with the arms pointing to the ceiling and the knees up at 90° / Breathe all the way out first. The ribs drop and the lower back settles on the floor. Then breathe in through the nose until belly and sides swell, tighten and keep it there / Breathe out slowly as you reach one arm overhead and straighten the opposite leg / Just before they touch the floor, breathe in and come back, tighten again and change sides / Make it smaller if the lower back is about to lift
 # Bodyweight Russian Twist; Dumbbell Russian Twist[-,rtw]
 @ Russian Twist
 z 坐在地上，膝盖弯曲，上身后仰一点，背挺直 / 双手合在胸前，收紧肚子 / 用肚子带着胸口转向一边，不是只动手，同时呼气 / 慢慢转到另一边 / 脚踩地更轻松。腰不舒服就换成帕洛夫推
@@ -108,8 +108,8 @@ z 双手握住单杠，手臂伸直，把气吐完，肋骨往下收，收紧身
 e Hang with straight arms, breathe all the way out, ribs down, whole body tight / Pull the shoulders down and the bar slightly back / Breathe out, curl the pelvis first and bring the toes to the bar / Breathe in and lower slowly without swinging / Get good at hanging leg raises first
 # Dip Bar Knee Raise; Captain's Chair Knee Raise[-,cap]
 @ Knee/Hip Raise On Parallel Bars
-z 双手撑在双杠上，手臂伸直，肩膀往下沉 / 鼻子吸气鼓起肚子，再慢慢把气吐完，肋骨往下掉，肚子深处收紧，双腿自然垂下 / 呼气，先把骨盆往上卷，再带着膝盖往胸口走，超过胯的高度 / 停 1 秒，吸气慢慢放下，不要甩，腰不要拱起来
-e Support yourself on the bars with straight arms, shoulders down / Breathe in through the nose to fill the belly, then slowly out until the air is gone. The ribs drop, the deep belly tightens, the legs hang / Breathe out, curl the pelvis up first and let the knees follow to the chest, higher than the hips / Hold for 1 second, breathe in and lower slowly without swinging or arching
+z 双手撑在双杠上，手臂伸直，肩膀往下沉 / 先慢慢把气吐光，肋骨往下掉，再用鼻子吸气鼓起肚子，肚子深处收紧，双腿自然垂下 / 呼气，先把骨盆往上卷，再带着膝盖往胸口走，超过胯的高度 / 停 1 秒，吸气慢慢放下，不要甩，腰不要拱起来
+e Support yourself on the bars with straight arms, shoulders down / Breathe slowly out until the air is gone and the ribs drop, then in through the nose to fill the belly. The deep belly tightens, the legs hang / Breathe out, curl the pelvis up first and let the knees follow to the chest, higher than the hips / Hold for 1 second, breathe in and lower slowly without swinging or arching
 # Weighted Parallel Bar Straight Leg Raise
 @ Knee/Hip Raise On Parallel Bars
 z 双脚夹稳一只很轻的哑铃，双手撑在双杠上，肩膀往下沉 / 双腿并拢伸直，慢慢把气吐完，肋骨往下收，肚子深处收紧 / 呼气，先把骨盆往上卷，再把腿抬到和地面平行 / 停 1 秒，吸气慢慢放下，腰不要拱起来 / 先不加重量练熟。哑铃夹不稳就不要做

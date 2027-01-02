@@ -127,7 +127,9 @@ it('has short tips in both languages for every exercise, and warnings that fit t
   for (const list of Object.values(who)) for (const c of list) expect(c in CONDITIONS, c).toBe(true)
   const at = (id: string) => zh.kinds[of[id]]
   expect(at('captains-chair-knee-raise').p.join()).toContain('腹横肌')
-  expect(at('dead-bug').p.join()).toContain('把气吐完')
+  expect(at('dead-bug').p.join()).toMatch(/吐光.*吸气/)
+  expect(at('captains-chair-knee-raise').p.join()).toMatch(/吐光.*吸气/)
+  expect(at('barbell-squat').k.join()).toContain('蹲到底')
   // Nobody may lie under a barbell without having read this.
   for (const id of ['barbell-bench-press', 'barbell-incline-bench-press', 'decline-barbell-bench-press', 'smith-machine-bench-press']) expect(at(id).d!.join(), id).toMatch(/保险杠|保护|挡块/)
   for (const id of ['barbell-squat', 'barbell-deadlift', 'barbell-bench-press']) expect(tags[of[id]], id).toContain('breath')
